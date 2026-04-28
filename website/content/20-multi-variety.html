@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>多品种组合 - AI + 期货量化交易教程</title>
+  <meta name="description" content="学习期货量化交易 多品种组合 的完整教程">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+  <style>
+    :root {
+      --primary: #D97706;
+      --secondary: #059669;
+      --bg: #ffffff;
+      --bg-dark: #1f2937;
+      --text: #1f2937;
+      --text-dark: #f3f4f6;
+      --border: #e5e7eb;
+      --border-dark: #374151;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: var(--bg-dark);
+        --text: var(--text-dark);
+        --border: var(--border-dark);
+      }
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 1rem; }
+
+    nav {
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    nav .container {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      height: 64px;
+    }
+
+    nav a { text-decoration: none; color: var(--text); }
+    nav a:hover { color: var(--primary); }
+
+    .nav-links { display: flex; gap: 1.5rem; list-style: none; }
+    .nav-links a { font-weight: 500; }
+    .nav-links a.active { color: var(--primary); }
+
+    main { padding: 2rem 0; min-height: calc(100vh - 200px); }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+      font-size: 0.875rem;
+      font-weight: 500;
+    }
+
+    .badge-beginner { background: #dcfce7; color: #166534; }
+    .badge-intermediate { background: #fef3c7; color: #92400e; }
+    .badge-advanced { background: #fee2e2; color: #991b1b; }
+
+    .breadcrumb {
+      margin-bottom: 1rem;
+      font-size: 0.875rem;
+      color: #6b7280;
+    }
+
+    .breadcrumb a { color: var(--primary); text-decoration: none; }
+    .breadcrumb a:hover { text-decoration: underline; }
+
+    .meta {
+      margin-bottom: 1.5rem;
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .content {
+      max-width: 800px;
+    }
+
+    .content h1 { font-size: 2rem; margin-bottom: 1rem; color: var(--text); }
+    .content h2 { font-size: 1.5rem; margin-top: 2rem; margin-bottom: 1rem; color: var(--primary); border-bottom: 2px solid var(--primary); padding-bottom: 0.5rem; }
+    .content h3 { font-size: 1.25rem; margin-top: 1.5rem; margin-bottom: 0.75rem; }
+    .content h4 { font-size: 1.1rem; margin-top: 1.25rem; margin-bottom: 0.5rem; }
+
+    .content p { margin-bottom: 1rem; }
+
+    .content ul, .content ol { margin-bottom: 1rem; padding-left: 1.5rem; }
+    .content li { margin-bottom: 0.5rem; }
+
+    .content pre {
+      background: #1f2937;
+      color: #f3f4f6;
+      padding: 1rem;
+      border-radius: 0.5rem;
+      overflow-x: auto;
+      margin-bottom: 1rem;
+    }
+
+    .content code {
+      font-family: 'Monaco', 'Menlo', monospace;
+      font-size: 0.9rem;
+    }
+
+    .content :not(pre) > code {
+      background: #f3f4f6;
+      padding: 0.2rem 0.4rem;
+      border-radius: 0.25rem;
+      color: var(--primary);
+    }
+
+    .content blockquote {
+      border-left: 4px solid var(--primary);
+      padding-left: 1rem;
+      margin: 1rem 0;
+      color: #6b7280;
+      background: #f9fafb;
+      padding: 1rem;
+      border-radius: 0 0.5rem 0.5rem 0;
+    }
+
+    .content table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 1rem;
+    }
+
+    .content th, .content td {
+      border: 1px solid var(--border);
+      padding: 0.75rem;
+      text-align: left;
+    }
+
+    .content th {
+      background: #f9fafb;
+      font-weight: 600;
+    }
+
+    .content a { color: var(--primary); text-decoration: none; }
+    .content a:hover { text-decoration: underline; }
+
+    .content hr {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 2rem 0;
+    }
+
+    /* 布局 */
+    .layout-wrapper {
+      display: flex;
+      gap: 2rem;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .sidebar-toc {
+      width: 260px;
+      flex-shrink: 0;
+      position: sticky;
+      top: 80px;
+      height: calc(100vh - 100px);
+      overflow-y: auto;
+      padding-right: 1rem;
+    }
+
+    .sidebar-toc-inner {
+      background: #f9fafb;
+      padding: 1rem;
+      border-radius: 0.5rem;
+    }
+
+    .sidebar-toc h3 {
+      font-size: 1rem;
+      margin-bottom: 0.75rem;
+      color: var(--text);
+    }
+
+    .toc-list {
+      list-style: none;
+      padding: 0;
+    }
+
+    .toc-item {
+      margin-bottom: 0.5rem;
+    }
+
+    .toc-item a {
+      color: #6b7280;
+      text-decoration: none;
+      font-size: 0.875rem;
+    }
+
+    .toc-item a:hover {
+      color: var(--primary);
+    }
+
+    .toc-h3 { padding-left: 1rem; }
+    .toc-h4 { padding-left: 2rem; }
+
+    .main-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    /* 导航按钮 */
+    .nav-buttons {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 3rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .nav-buttons a {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.75rem 1.5rem;
+      background: var(--primary);
+      color: white;
+      border-radius: 0.5rem;
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .nav-buttons a:hover { background: #b45309; }
+
+    /* 响应式设计 */
+    @media (max-width: 1024px) {
+      .sidebar-toc {
+        display: none;
+      }
+    }
+
+    @media (max-width: 768px) {
+      nav .container {
+        flex-direction: column;
+        height: auto;
+        padding: 1rem;
+      }
+
+      .nav-links {
+        margin-top: 1rem;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+
+      .content h1 { font-size: 1.5rem; }
+      .content h2 { font-size: 1.25rem; }
+    }
+
+    /* Mermaid 图表 */
+    .mermaid {
+      background: #f9fafb;
+      padding: 1rem;
+      border-radius: 0.5rem;
+      margin-bottom: 1rem;
+      text-align: center;
+    }
+
+    footer {
+      background: #1f2937;
+      color: #f3f4f6;
+      padding: 2rem 0;
+      margin-top: 4rem;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="container">
+      <a href="/index.html" style="font-weight: bold; font-size: 1.25rem;">AI + 期货量化交易教程</a>
+      <ul class="nav-links">
+        <li><a href="/index.html">首页</a></li>
+        <li><a href="/content/modules.html">教程目录</a></li>
+        <li><a href="/content/appendix-varieties.html">品种速查</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main>
+    <div class="container">
+      
+      <div class="layout-wrapper">
+        
+      <aside class="sidebar-toc">
+        <div class="sidebar-toc-inner">
+          <h3>📑 目录</h3>
+          <ul class="toc-list"><li class="toc-item toc-h2"><a href="#为什么要多品种组合">为什么要多品种组合？</a></li><li class="toc-item toc-h3"><a href="#单品种的问题">单品种的问题</a></li><li class="toc-item toc-h3"><a href="#多品种的优势">多品种的优势</a></li><li class="toc-item toc-h3"><a href="#多品种的挑战">多品种的挑战</a></li><li class="toc-item toc-h2"><a href="#一-品种相关性分析">一、品种相关性分析</a></li><li class="toc-item toc-h3"><a href="#什么是相关性">什么是相关性？</a></li><li class="toc-item toc-h3"><a href="#相关性计算">相关性计算</a></li><li class="toc-item toc-h3"><a href="#常见品种相关性">常见品种相关性</a></li><li class="toc-item toc-h3"><a href="#选择组合原则">选择组合原则</a></li><li class="toc-item toc-h2"><a href="#二-多品种策略实现">二、多品种策略实现</a></li><li class="toc-item toc-h3"><a href="#统一参数策略">统一参数策略</a></li><li class="toc-item toc-h3"><a href="#差异化参数策略">差异化参数策略</a></li><li class="toc-item toc-h2"><a href="#三-资金分配">三、资金分配</a></li><li class="toc-item toc-h3"><a href="#等权分配">等权分配</a></li><li class="toc-item toc-h3"><a href="#风险平价">风险平价</a></li><li class="toc-item toc-h3"><a href="#简单资金分配代码">简单资金分配代码</a></li><li class="toc-item toc-h2"><a href="#四-组合效果评估">四、组合效果评估</a></li><li class="toc-item toc-h3"><a href="#组合指标">组合指标</a></li><li class="toc-item toc-h3"><a href="#对比单品种">对比单品种</a></li><li class="toc-item toc-h2"><a href="#try-it-now">🎯 Try It Now</a></li><li class="toc-item toc-h3"><a href="#练习-1-计算品种相关性">练习 1：计算品种相关性</a></li><li class="toc-item toc-h3"><a href="#练习-2-运行多品种策略">练习 2：运行多品种策略</a></li><li class="toc-item toc-h3"><a href="#练习-3-用ai分析组合">练习 3：用AI分析组合</a></li><li class="toc-item toc-h2"><a href="#常见问题">常见问题</a></li><li class="toc-item toc-h3"><a href="#q-多品种组合需要更多资金吗">Q: 多品种组合需要更多资金吗？</a></li><li class="toc-item toc-h3"><a href="#q-如何选择组合品种">Q: 如何选择组合品种？</a></li><li class="toc-item toc-h3"><a href="#q-组合会降低收益吗">Q: 组合会降低收益吗？</a></li><li class="toc-item toc-h2"><a href="#下一章预告">下一章预告</a></li></ul>
+        </div>
+      </aside>
+    
+        <div class="main-content">
+          <article>
+            <nav class="breadcrumb">
+              <a href="/index.html">首页</a> / <a href="/content/modules.html">教程</a> / 多品种组合
+            </nav>
+
+            <div class="meta">
+              <span class="badge badge-intermediate">
+                🟡 中级
+              </span>
+            </div>
+
+            <div class="content">
+              <blockquote>🟡 <strong>中级</strong> | ⏱ 85 分钟</blockquote>
+<strong>你将学会：</strong> 理解多品种组合的优势，学会品种相关性分析，实现简单的多品种策略。
+<h1>多品种组合</h1>
+<h2 id="为什么要多品种组合">为什么要多品种组合？</h2>
+<h3 id="单品种的问题">单品种的问题</h3>
+<pre><code class="language-">单品种策略的风险：
+
+1. 品种特性风险
+   - 某些时期不适合该策略
+   - 如震荡市不适合趋势策略
+
+2. 流动性风险
+   - 某些时期成交量下降
+   - 可能无法及时买卖
+
+3. 政策风险
+   - 品种相关政策变化
+   - 可能影响策略效果
+
+4. 波动集中
+   - 盈亏集中在一个品种
+   - 风险过于集中
+</code></pre>
+<h3 id="多品种的优势">多品种的优势</h3>
+<table>
+<thead>
+<tr>
+<th>优势</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>分散风险</strong></td>
+<td>不同品种不同时间表现</td>
+</tr>
+<tr>
+<td><strong>平滑收益</strong></td>
+<td>盈亏可以相互抵消</td>
+</tr>
+<tr>
+<td><strong>捕捉更多机会</strong></td>
+<td>不同品种不同机会</td>
+</tr>
+<tr>
+<td><strong>降低单一风险</strong></td>
+<td>不依赖单一品种</td>
+</tr>
+</tbody>
+</table>
+<h3 id="多品种的挑战">多品种的挑战</h3>
+<pre><code class="language-">多品种的挑战：
+
+1. 管理复杂度
+   - 需要同时监控多个品种
+   - 需要更多时间精力
+
+2. 相关性风险
+   - 某些品种高度相关
+   - 可能同时亏损
+
+3. 资金分配
+   - 如何分配各品种资金
+   - 如何平衡风险收益
+
+4. 参数差异
+   - 不同品种可能需要不同参数
+   - 优化更复杂
+</code></pre>
+<h2 id="一-品种相关性分析">一、品种相关性分析</h2>
+<h3 id="什么是相关性">什么是相关性？</h3>
+<strong>相关性 = 两个品种价格变动的关联程度</strong>
+<pre><code class="language-">相关性范围：-1 到 1
+
+相关性 = 1：完全正相关
+- A涨，B也涨
+- 变动方向完全一致
+
+相关性 = 0：不相关
+- A涨跌与B无关
+
+相关性 = -1：完全负相关
+- A涨，B跌
+- 变动方向相反
+</code></pre>
+<h3 id="相关性计算">相关性计算</h3>
+<pre><code class="language-python">&quot;&quot;&quot;
+品种相关性分析
+文件：correlation.py
+&quot;&quot;&quot;
+
+import pandas as pd
+import numpy as np
+import akshare as ak
+
+def get_price_data(symbols, start_date, end_date):
+    &quot;&quot;&quot;
+    获取多个品种的价格数据
+    
+    参数：
+    - symbols: 品种代码列表
+    - start_date: 开始日期
+    - end_date: 结束日期
+    
+    返回：
+    - 收盘价DataFrame
+    &quot;&quot;&quot;
+    prices = {}
+    
+    for symbol in symbols:
+        df = ak.futures_main_sina(symbol=symbol)
+        df.columns = [&#039;日期&#039;, &#039;开盘价&#039;, &#039;最高价&#039;, &#039;最低价&#039;, &#039;收盘价&#039;, &#039;成交量&#039;, &#039;持仓量&#039;]
+        df[&#039;日期&#039;] = pd.to_datetime(df[&#039;日期&#039;])
+        df = df.sort_values(&#039;日期&#039;)
+        df = df[(df[&#039;日期&#039;] &gt;= start_date) &amp; (df[&#039;日期&#039;] &lt;= end_date)]
+        prices[symbol] = df.set_index(&#039;日期&#039;)[&#039;收盘价&#039;]
+    
+    return pd.DataFrame(prices)
+
+def calculate_correlation(price_df):
+    &quot;&quot;&quot;
+    计算品种间相关性
+    
+    参数：
+    - price_df: 价格DataFrame
+    
+    返回：
+    - 相关性矩阵
+    &quot;&quot;&quot;
+    # 计算收益率
+    returns = price_df.pct_change()
+    
+    # 计算相关性
+    correlation = returns.corr()
+    
+    return correlation
+
+def plot_correlation_heatmap(correlation):
+    &quot;&quot;&quot;绘制相关性热力图&quot;&quot;&quot;
+    import matplotlib.pyplot as plt
+    import seaborn as sns
+    
+    plt.figure(figsize=(10, 8))
+    sns.heatmap(correlation, annot=True, cmap=&#039;RdYlGn&#039;, center=0,
+                fmt=&#039;.2f&#039;, square=True)
+    plt.title(&#039;品种相关性矩阵&#039;)
+    plt.tight_layout()
+    plt.show()
+
+# 使用示例
+if __name__ == &quot;__main__&quot;:
+    # 品种列表
+    symbols = [&#039;RB0&#039;, &#039;HC0&#039;, &#039;I0&#039;, &#039;M0&#039;, &#039;AU0&#039;]  # 螺纹钢、热卷、铁矿石、豆粕、黄金
+    
+    # 获取数据
+    prices = get_price_data(symbols, &#039;2023-01-01&#039;, &#039;2024-12-31&#039;)
+    
+    # 计算相关性
+    corr = calculate_correlation(prices)
+    
+    print(&quot;品种相关性矩阵：&quot;)
+    print(corr)
+    
+    # 绘制热力图
+    plot_correlation_heatmap(corr)
+</code></pre>
+<h3 id="常见品种相关性">常见品种相关性</h3>
+<table>
+<thead>
+<tr>
+<th>品种组</th>
+<th>相关性</th>
+<th>原因</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>螺纹钢-热卷</td>
+<td>高正相关</td>
+<td>同属钢材，下游相似</td>
+</tr>
+<tr>
+<td>螺纹钢-铁矿石</td>
+<td>中正相关</td>
+<td>产业链上下游</td>
+</tr>
+<tr>
+<td>豆粕-豆油</td>
+<td>中相关</td>
+<td>同源产品</td>
+</tr>
+<tr>
+<td>黄金-白银</td>
+<td>高正相关</td>
+<td>同属贵金属</td>
+</tr>
+<tr>
+<td>螺纹钢-黄金</td>
+<td>低相关</td>
+<td>不同板块</td>
+</tr>
+</tbody>
+</table>
+<h3 id="选择组合原则">选择组合原则</h3>
+<pre><code class="language-">组合选择原则：
+
+1. 低相关性优先
+   - 选择相关性低的品种
+   - 如螺纹钢 + 豆粕 + 黄金
+
+2. 流动性好
+   - 选择成交量大的品种
+   - 确保能及时买卖
+
+3. 自己熟悉
+   - 选择自己了解的品种
+   - 能理解价格波动原因
+
+4. 资金适中
+   - 各品种保证金要求相近
+   - 便于资金分配
+
+示例组合：
+组合A（低相关性）：
+- 螺纹钢（黑色系）
+- 豆粕（农产品）
+- 黄金（贵金属）
+
+组合B（产业链）：
+- 螺纹钢 + 铁矿石 + 焦炭（黑色产业链）
+
+组合C（分散）：
+- 螺纹钢 + 铜 + 豆粕 + 黄金（多个板块）
+</code></pre>
+<h2 id="二-多品种策略实现">二、多品种策略实现</h2>
+<h3 id="统一参数策略">统一参数策略</h3>
+<pre><code class="language-python">&quot;&quot;&quot;
+多品种统一策略
+文件：multi_variety_strategy.py
+&quot;&quot;&quot;
+
+import pandas as pd
+from ma_strategy import MAStrategy
+from backtest import Backtest
+
+class MultiVarietyStrategy:
+    &quot;&quot;&quot;多品种策略&quot;&quot;&quot;
+    
+    def __init__(self, symbols, strategy_params):
+        &quot;&quot;&quot;
+        参数：
+        - symbols: 品种列表
+        - strategy_params: 策略参数（所有品种统一）
+        &quot;&quot;&quot;
+        self.symbols = symbols
+        self.strategy_params = strategy_params
+        self.results = {}
+    
+    def run(self, start_date, end_date):
+        &quot;&quot;&quot;运行多品种策略&quot;&quot;&quot;
+        total_profit = 0
+        total_trades = 0
+        
+        print(&quot;=&quot; * 60)
+        print(&quot;多品种策略运行&quot;)
+        print(&quot;=&quot; * 60)
+        
+        for symbol in self.symbols:
+            print(f&quot;\n处理 {symbol}...&quot;)
+            
+            # 运行策略
+            strategy = MAStrategy(symbol, **self.strategy_params)
+            result = strategy.run(start_date, end_date)
+            
+            # 回测
+            backtest = Backtest()
+            backtest_result = backtest.run(result)
+            
+            # 记录结果
+            self.results[symbol] = {
+                &#039;收益率&#039;: backtest_result[&#039;收益率&#039;],
+                &#039;胜率&#039;: backtest_result[&#039;胜率&#039;],
+                &#039;盈亏比&#039;: backtest_result[&#039;盈亏比&#039;],
+                &#039;交易次数&#039;: backtest_result[&#039;交易次数&#039;],
+                &#039;总盈亏&#039;: backtest_result[&#039;总盈亏&#039;]
+            }
+            
+            total_profit += backtest_result[&#039;总盈亏&#039;]
+            total_trades += backtest_result[&#039;交易次数&#039;]
+            
+            print(f&quot;  收益率: {backtest_result[&#039;收益率&#039;]:.2f}%&quot;)
+            print(f&quot;  胜率: {backtest_result[&#039;胜率&#039;]:.2f}%&quot;)
+        
+        # 汇总
+        print(&quot;\n&quot; + &quot;=&quot; * 60)
+        print(&quot;汇总结果&quot;)
+        print(&quot;=&quot; * 60)
+        print(f&quot;总交易次数: {total_trades}&quot;)
+        print(f&quot;总盈亏: {total_profit:.2f} 元&quot;)
+        
+        return self.results
+    
+    def analyze_results(self):
+        &quot;&quot;&quot;分析各品种结果&quot;&quot;&quot;
+        if not self.results:
+            print(&quot;请先运行策略&quot;)
+            return
+        
+        print(&quot;\n&quot; + &quot;=&quot; * 60)
+        print(&quot;各品种表现对比&quot;)
+        print(&quot;=&quot; * 60)
+        
+        df = pd.DataFrame(self.results).T
+        df = df.sort_values(&#039;收益率&#039;, ascending=False)
+        
+        print(df)
+        
+        # 分析
+        best = df[&#039;收益率&#039;].idxmax()
+        worst = df[&#039;收益率&#039;].idxmin()
+        
+        print(f&quot;\n最佳品种: {best} ({df.loc[best, &#039;收益率&#039;]:.2f}%)&quot;)
+        print(f&quot;最差品种: {worst} ({df.loc[worst, &#039;收益率&#039;]:.2f}%)&quot;)
+        print(f&quot;平均收益: {df[&#039;收益率&#039;].mean():.2f}%&quot;)
+        print(f&quot;收益率标准差: {df[&#039;收益率&#039;].std():.2f}%&quot;)
+
+# 使用示例
+if __name__ == &quot;__main__&quot;:
+    symbols = [&#039;RB0&#039;, &#039;M0&#039;, &#039;AU0&#039;]  # 螺纹钢、豆粕、黄金
+    params = {
+        &#039;ma_window&#039;: 20,
+        &#039;stop_loss_pct&#039;: 0.03,
+        &#039;stop_profit_pct&#039;: 0.05
+    }
+    
+    strategy = MultiVarietyStrategy(symbols, params)
+    results = strategy.run(&quot;2023-01-01&quot;, &quot;2024-12-31&quot;)
+    strategy.analyze_results()
+</code></pre>
+<h3 id="差异化参数策略">差异化参数策略</h3>
+<pre><code class="language-python">&quot;&quot;&quot;
+多品种差异化参数策略
+不同品种可以使用不同参数
+&quot;&quot;&quot;
+
+class AdaptiveMultiStrategy:
+    &quot;&quot;&quot;自适应多品种策略&quot;&quot;&quot;
+    
+    def __init__(self, symbol_params):
+        &quot;&quot;&quot;
+        参数：
+        - symbol_params: 字典，{品种: 参数}
+        &quot;&quot;&quot;
+        self.symbol_params = symbol_params
+        self.results = {}
+    
+    def run(self, start_date, end_date):
+        &quot;&quot;&quot;运行策略&quot;&quot;&quot;
+        for symbol, params in self.symbol_params.items():
+            strategy = MAStrategy(symbol, **params)
+            result = strategy.run(start_date, end_date)
+            
+            backtest = Backtest()
+            backtest_result = backtest.run(result)
+            
+            self.results[symbol] = backtest_result
+        
+        return self.results
+    
+    def print_results(self):
+        &quot;&quot;&quot;打印结果&quot;&quot;&quot;
+        print(&quot;各品种表现：&quot;)
+        for symbol, result in self.results.items():
+            print(f&quot;\n{symbol}:&quot;)
+            print(f&quot;  参数: {self.symbol_params[symbol]}&quot;)
+            print(f&quot;  收益率: {result[&#039;收益率&#039;]:.2f}%&quot;)
+            print(f&quot;  胜率: {result[&#039;胜率&#039;]:.2f}%&quot;)
+
+# 使用示例
+if __name__ == &quot;__main__&quot;:
+    # 不同品种使用不同参数
+    symbol_params = {
+        &#039;RB0&#039;: {&#039;ma_window&#039;: 20, &#039;stop_loss_pct&#039;: 0.03, &#039;stop_profit_pct&#039;: 0.05},
+        &#039;M0&#039;: {&#039;ma_window&#039;: 30, &#039;stop_loss_pct&#039;: 0.02, &#039;stop_profit_pct&#039;: 0.04},  # 豆粕波动小
+        &#039;I0&#039;: {&#039;ma_window&#039;: 20, &#039;stop_loss_pct&#039;: 0.05, &#039;stop_profit_pct&#039;: 0.08},  # 铁矿石波动大
+    }
+    
+    strategy = AdaptiveMultiStrategy(symbol_params)
+    results = strategy.run(&quot;2023-01-01&quot;, &quot;2024-12-31&quot;)
+    strategy.print_results()
+</code></pre>
+<h2 id="三-资金分配">三、资金分配</h2>
+<h3 id="等权分配">等权分配</h3>
+<pre><code class="language-">等权分配：
+
+假设资金10万，3个品种：
+- 每个品种分配 10万 / 3 = 3.3万
+- 每个品种交易手数相近
+
+优点：
+- 简单易操作
+- 分散均匀
+
+缺点：
+- 未考虑品种风险差异
+- 未考虑品种表现差异
+</code></pre>
+<h3 id="风险平价">风险平价</h3>
+<pre><code class="language-">风险平价：
+
+让每个品种的风险贡献相等
+
+波动大的品种 → 小仓位
+波动小的品种 → 大仓位
+
+公式：
+仓位 = 目标风险 / 品种波动率
+
+例子：
+- 铁矿石波动率 20% → 仓位 = 5% / 20% = 0.25
+- 豆粕波动率 10% → 仓位 = 5% / 10% = 0.5
+
+实现较复杂，新手可以先用等权分配。
+</code></pre>
+<h3 id="简单资金分配代码">简单资金分配代码</h3>
+<pre><code class="language-python">def calculate_position_size(capital, symbol_prices, risk_per_trade=0.02):
+    &quot;&quot;&quot;
+    计算各品种仓位
+    
+    参数：
+    - capital: 总资金
+    - symbol_prices: 各品种当前价格
+    - risk_per_trade: 每笔交易风险比例
+    
+    返回：
+    - 各品种手数字典
+    &quot;&quot;&quot;
+    positions = {}
+    
+    # 等权分配
+    per_symbol_capital = capital / len(symbol_prices)
+    
+    for symbol, price in symbol_prices.items():
+        # 简单计算：每手保证金约价格*10*10%
+        margin_per_lot = price * 10 * 0.1
+        
+        # 可买手数
+        lots = int(per_symbol_capital / margin_per_lot)
+        
+        positions[symbol] = lots
+    
+    return positions
+</code></pre>
+<h2 id="四-组合效果评估">四、组合效果评估</h2>
+<h3 id="组合指标">组合指标</h3>
+<pre><code class="language-python">def evaluate_portfolio(results, initial_capital):
+    &quot;&quot;&quot;
+    评估组合效果
+    
+    参数：
+    - results: 各品种结果
+    - initial_capital: 初始资金
+    
+    返回：
+    - 组合评估指标
+    &quot;&quot;&quot;
+    # 总收益
+    total_profit = sum(r[&#039;总盈亏&#039;] for r in results.values())
+    
+    # 收益率
+    portfolio_return = total_profit / initial_capital * 100
+    
+    # 各品种收益
+    returns = [r[&#039;收益率&#039;] for r in results.values()]
+    
+    # 分散效果
+    # 如果各品种收益差异大，说明分散效果好
+    return_std = np.std(returns)
+    
+    # 盈利品种占比
+    profitable = sum(1 for r in results.values() if r[&#039;收益率&#039;] &gt; 0)
+    profitable_ratio = profitable / len(results) * 100
+    
+    return {
+        &#039;组合收益率&#039;: portfolio_return,
+        &#039;总盈亏&#039;: total_profit,
+        &#039;盈利品种占比&#039;: profitable_ratio,
+        &#039;收益分散度&#039;: return_std
+    }
+</code></pre>
+<h3 id="对比单品种">对比单品种</h3>
+<pre><code class="language-python">def compare_single_vs_portfolio(single_result, portfolio_result):
+    &quot;&quot;&quot;
+    对比单品种与组合
+    
+    参数：
+    - single_result: 单品种结果
+    - portfolio_result: 组合结果
+    &quot;&quot;&quot;
+    print(&quot;=&quot; * 60)
+    print(&quot;单品种 vs 组合对比&quot;)
+    print(&quot;=&quot; * 60)
+    
+    print(&quot;\n单品种表现：&quot;)
+    print(f&quot;  收益率: {single_result[&#039;收益率&#039;]:.2f}%&quot;)
+    print(f&quot;  最大回撤: {single_result[&#039;最大回撤&#039;]:.2f}%&quot;)
+    
+    print(&quot;\n组合表现：&quot;)
+    print(f&quot;  收益率: {portfolio_result[&#039;组合收益率&#039;]:.2f}%&quot;)
+    print(f&quot;  盈利品种占比: {portfolio_result[&#039;盈利品种占比&#039;]:.1f}%&quot;)
+    
+    # 分析
+    if portfolio_result[&#039;盈利品种占比&#039;] &gt; 50:
+        print(&quot;\n✅ 组合中多数品种盈利，分散效果较好&quot;)
+    else:
+        print(&quot;\n⚠️ 组合中多数品种亏损，需要优化品种选择&quot;)
+</code></pre>
+<h2 id="try-it-now">🎯 Try It Now</h2>
+<h3 id="练习-1-计算品种相关性">练习 1：计算品种相关性</h3>
+<pre><code class="language-python">from correlation import get_price_data, calculate_correlation
+
+symbols = [&#039;RB0&#039;, &#039;M0&#039;, &#039;AU0&#039;, &#039;I0&#039;]
+prices = get_price_data(symbols, &#039;2023-01-01&#039;, &#039;2024-12-31&#039;)
+corr = calculate_correlation(prices)
+print(corr)
+</code></pre>
+<h3 id="练习-2-运行多品种策略">练习 2：运行多品种策略</h3>
+<pre><code class="language-python">from multi_variety_strategy import MultiVarietyStrategy
+
+symbols = [&#039;RB0&#039;, &#039;M0&#039;]
+params = {&#039;ma_window&#039;: 20, &#039;stop_loss_pct&#039;: 0.03}
+
+strategy = MultiVarietyStrategy(symbols, params)
+results = strategy.run(&quot;2024-01-01&quot;, &quot;2024-12-31&quot;)
+strategy.analyze_results()
+</code></pre>
+<h3 id="练习-3-用ai分析组合">练习 3：用AI分析组合</h3>
+<pre><code class="language-">我的多品种组合测试结果：
+
+螺纹钢：收益率5%
+豆粕：收益率3%
+黄金：收益率-2%
+
+请帮我分析：
+1. 这个组合表现如何？
+2. 品种选择是否合理？
+3. 有什么改进建议？
+</code></pre>
+<h2 id="常见问题">常见问题</h2>
+<h3 id="q-多品种组合需要更多资金吗">Q: 多品种组合需要更多资金吗？</h3>
+<strong>A: 是的，但可以控制。</strong>
+<ul><li>可以每个品种只做1手</li>
+<li>根据资金选择品种数量</li>
+<li>新手建议2-3个品种</li>
+
+</ul>
+<h3 id="q-如何选择组合品种">Q: 如何选择组合品种？</h3>
+<strong>A: 选择低相关性品种。</strong>
+<ul><li>不同板块（黑色、农产品、贵金属）</li>
+<li>相关性低（<0.5）</li>
+<li>流动性好</li>
+
+</ul>
+<h3 id="q-组合会降低收益吗">Q: 组合会降低收益吗？</h3>
+<strong>A: 可能降低单边收益，但降低风险。</strong>
+<ul><li>好的时候不如单品种满仓</li>
+<li>差的时候比单品种安全</li>
+<li>长期更稳定</li>
+
+</ul>
+<h2 id="下一章预告">下一章预告</h2>
+<p>你已经掌握多品种组合了。下一章学习如何用Python自动化整个交易流程。</p>
+<p>下一章，我们学习 <strong>Python自动化</strong>：</p>
+<ul><li>自动获取数据</li>
+<li>自动生成信号</li>
+<li>自动发送提醒</li>
+
+</ul>
+<p>继续 → <a href="21-python-automation.html">Python自动化</a></p>
+            </div>
+
+            
+    <div class="nav-buttons">
+      <a href="/content/19-feedback-loop.html">← 结果反馈与改进</a>
+      <a href="/content/21-python-automation.html">Python自动化 →</a>
+    </div>
+  
+          </article>
+        </div>
+      </div>
+    
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>© 2026 AI + 期货量化交易教程</p>
+    </div>
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-python.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-bash.min.js"></script>
+</body>
+</html>

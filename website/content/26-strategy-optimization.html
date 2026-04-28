@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>策略优化进阶 - AI + 期货量化交易教程</title>
+  <meta name="description" content="学习期货量化交易 策略优化进阶 的完整教程">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+  <style>
+    :root {
+      --primary: #D97706;
+      --secondary: #059669;
+      --bg: #ffffff;
+      --bg-dark: #1f2937;
+      --text: #1f2937;
+      --text-dark: #f3f4f6;
+      --border: #e5e7eb;
+      --border-dark: #374151;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: var(--bg-dark);
+        --text: var(--text-dark);
+        --border: var(--border-dark);
+      }
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 1rem; }
+
+    nav {
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    nav .container {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      height: 64px;
+    }
+
+    nav a { text-decoration: none; color: var(--text); }
+    nav a:hover { color: var(--primary); }
+
+    .nav-links { display: flex; gap: 1.5rem; list-style: none; }
+    .nav-links a { font-weight: 500; }
+    .nav-links a.active { color: var(--primary); }
+
+    main { padding: 2rem 0; min-height: calc(100vh - 200px); }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+      font-size: 0.875rem;
+      font-weight: 500;
+    }
+
+    .badge-beginner { background: #dcfce7; color: #166534; }
+    .badge-intermediate { background: #fef3c7; color: #92400e; }
+    .badge-advanced { background: #fee2e2; color: #991b1b; }
+
+    .breadcrumb {
+      margin-bottom: 1rem;
+      font-size: 0.875rem;
+      color: #6b7280;
+    }
+
+    .breadcrumb a { color: var(--primary); text-decoration: none; }
+    .breadcrumb a:hover { text-decoration: underline; }
+
+    .meta {
+      margin-bottom: 1.5rem;
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .content {
+      max-width: 800px;
+    }
+
+    .content h1 { font-size: 2rem; margin-bottom: 1rem; color: var(--text); }
+    .content h2 { font-size: 1.5rem; margin-top: 2rem; margin-bottom: 1rem; color: var(--primary); border-bottom: 2px solid var(--primary); padding-bottom: 0.5rem; }
+    .content h3 { font-size: 1.25rem; margin-top: 1.5rem; margin-bottom: 0.75rem; }
+    .content h4 { font-size: 1.1rem; margin-top: 1.25rem; margin-bottom: 0.5rem; }
+
+    .content p { margin-bottom: 1rem; }
+
+    .content ul, .content ol { margin-bottom: 1rem; padding-left: 1.5rem; }
+    .content li { margin-bottom: 0.5rem; }
+
+    .content pre {
+      background: #1f2937;
+      color: #f3f4f6;
+      padding: 1rem;
+      border-radius: 0.5rem;
+      overflow-x: auto;
+      margin-bottom: 1rem;
+    }
+
+    .content code {
+      font-family: 'Monaco', 'Menlo', monospace;
+      font-size: 0.9rem;
+    }
+
+    .content :not(pre) > code {
+      background: #f3f4f6;
+      padding: 0.2rem 0.4rem;
+      border-radius: 0.25rem;
+      color: var(--primary);
+    }
+
+    .content blockquote {
+      border-left: 4px solid var(--primary);
+      padding-left: 1rem;
+      margin: 1rem 0;
+      color: #6b7280;
+      background: #f9fafb;
+      padding: 1rem;
+      border-radius: 0 0.5rem 0.5rem 0;
+    }
+
+    .content table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 1rem;
+    }
+
+    .content th, .content td {
+      border: 1px solid var(--border);
+      padding: 0.75rem;
+      text-align: left;
+    }
+
+    .content th {
+      background: #f9fafb;
+      font-weight: 600;
+    }
+
+    .content a { color: var(--primary); text-decoration: none; }
+    .content a:hover { text-decoration: underline; }
+
+    .content hr {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 2rem 0;
+    }
+
+    /* 布局 */
+    .layout-wrapper {
+      display: flex;
+      gap: 2rem;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .sidebar-toc {
+      width: 260px;
+      flex-shrink: 0;
+      position: sticky;
+      top: 80px;
+      height: calc(100vh - 100px);
+      overflow-y: auto;
+      padding-right: 1rem;
+    }
+
+    .sidebar-toc-inner {
+      background: #f9fafb;
+      padding: 1rem;
+      border-radius: 0.5rem;
+    }
+
+    .sidebar-toc h3 {
+      font-size: 1rem;
+      margin-bottom: 0.75rem;
+      color: var(--text);
+    }
+
+    .toc-list {
+      list-style: none;
+      padding: 0;
+    }
+
+    .toc-item {
+      margin-bottom: 0.5rem;
+    }
+
+    .toc-item a {
+      color: #6b7280;
+      text-decoration: none;
+      font-size: 0.875rem;
+    }
+
+    .toc-item a:hover {
+      color: var(--primary);
+    }
+
+    .toc-h3 { padding-left: 1rem; }
+    .toc-h4 { padding-left: 2rem; }
+
+    .main-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    /* 导航按钮 */
+    .nav-buttons {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 3rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .nav-buttons a {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.75rem 1.5rem;
+      background: var(--primary);
+      color: white;
+      border-radius: 0.5rem;
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .nav-buttons a:hover { background: #b45309; }
+
+    /* 响应式设计 */
+    @media (max-width: 1024px) {
+      .sidebar-toc {
+        display: none;
+      }
+    }
+
+    @media (max-width: 768px) {
+      nav .container {
+        flex-direction: column;
+        height: auto;
+        padding: 1rem;
+      }
+
+      .nav-links {
+        margin-top: 1rem;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+
+      .content h1 { font-size: 1.5rem; }
+      .content h2 { font-size: 1.25rem; }
+    }
+
+    /* Mermaid 图表 */
+    .mermaid {
+      background: #f9fafb;
+      padding: 1rem;
+      border-radius: 0.5rem;
+      margin-bottom: 1rem;
+      text-align: center;
+    }
+
+    footer {
+      background: #1f2937;
+      color: #f3f4f6;
+      padding: 2rem 0;
+      margin-top: 4rem;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="container">
+      <a href="/index.html" style="font-weight: bold; font-size: 1.25rem;">AI + 期货量化交易教程</a>
+      <ul class="nav-links">
+        <li><a href="/index.html">首页</a></li>
+        <li><a href="/content/modules.html">教程目录</a></li>
+        <li><a href="/content/appendix-varieties.html">品种速查</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main>
+    <div class="container">
+      
+      <div class="layout-wrapper">
+        
+      <aside class="sidebar-toc">
+        <div class="sidebar-toc-inner">
+          <h3>📑 目录</h3>
+          <ul class="toc-list"><li class="toc-item toc-h2"><a href="#一-多策略组合">一、多策略组合</a></li><li class="toc-item toc-h3"><a href="#为什么需要多策略">为什么需要多策略？</a></li><li class="toc-item toc-h3"><a href="#多策略组合方法">多策略组合方法</a></li><li class="toc-item toc-h3"><a href="#投票组合实现">投票组合实现</a></li><li class="toc-item toc-h2"><a href="#二-动态参数调整">二、动态参数调整</a></li><li class="toc-item toc-h3"><a href="#为什么需要动态调整">为什么需要动态调整？</a></li><li class="toc-item toc-h3"><a href="#市场状态识别">市场状态识别</a></li><li class="toc-item toc-h3"><a href="#波动率调整">波动率调整</a></li><li class="toc-item toc-h2"><a href="#三-适应市场变化">三、适应市场变化</a></li><li class="toc-item toc-h3"><a href="#策略轮动">策略轮动</a></li><li class="toc-item toc-h3"><a href="#市场环境适应">市场环境适应</a></li><li class="toc-item toc-h2"><a href="#四-持续优化流程">四、持续优化流程</a></li><li class="toc-item toc-h3"><a href="#优化循环">优化循环</a></li><li class="toc-item toc-h3"><a href="#优化记录">优化记录</a></li><li class="toc-item toc-h2"><a href="#try-it-now">🎯 Try It Now</a></li><li class="toc-item toc-h3"><a href="#练习-1-多策略投票">练习 1：多策略投票</a></li><li class="toc-item toc-h3"><a href="#练习-2-动态参数调整">练习 2：动态参数调整</a></li><li class="toc-item toc-h3"><a href="#练习-3-策略轮动">练习 3：策略轮动</a></li><li class="toc-item toc-h2"><a href="#常见问题">常见问题</a></li><li class="toc-item toc-h3"><a href="#q-多策略一定比单策略好吗">Q: 多策略一定比单策略好吗？</a></li><li class="toc-item toc-h3"><a href="#q-动态调整会不会太复杂">Q: 动态调整会不会太复杂？</a></li><li class="toc-item toc-h3"><a href="#q-多久优化一次策略">Q: 多久优化一次策略？</a></li><li class="toc-item toc-h2"><a href="#下一章预告">下一章预告</a></li></ul>
+        </div>
+      </aside>
+    
+        <div class="main-content">
+          <article>
+            <nav class="breadcrumb">
+              <a href="/index.html">首页</a> / <a href="/content/modules.html">教程</a> / 策略优化进阶
+            </nav>
+
+            <div class="meta">
+              <span class="badge badge-advanced">
+                🔴 高级
+              </span>
+            </div>
+
+            <div class="content">
+              <blockquote>🔴 <strong>高级</strong> | ⏱ 90 分钟</blockquote>
+<strong>你将学会：</strong> 多策略组合方法，动态参数调整，适应市场变化的策略设计。
+<h1>策略优化进阶</h1>
+<h2 id="一-多策略组合">一、多策略组合</h2>
+<h3 id="为什么需要多策略">为什么需要多策略？</h3>
+<pre><code class="language-">单策略的局限：
+
+1. 适应性有限
+   - 趋势策略在震荡市亏损
+   - 震荡策略在趋势市亏损
+
+2. 稳定性不足
+   - 某段时间效果好，某段时间差
+   - 收益波动大
+
+多策略的优势：
+
+1. 适应性强
+   - 趋势策略 + 震荡策略
+   - 不同行情下都有策略适用
+
+2. 风险分散
+   - 策略A亏，策略B可能赚
+   - 整体收益更平稳
+</code></pre>
+<h3 id="多策略组合方法">多策略组合方法</h3>
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>说明</th>
+<th>特点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>简单投票</strong></td>
+<td>多策略投票决定</td>
+<td>简单民主</td>
+</tr>
+<tr>
+<td><strong>加权投票</strong></td>
+<td>根据策略表现加权</td>
+<td>表现好的权重高</td>
+</tr>
+<tr>
+<td><strong>独立运行</strong></td>
+<td>各策略独立运行</td>
+<td>分散但复杂</td>
+</tr>
+<tr>
+<td><strong>动态选择</strong></td>
+<td>根据市场状态选择策略</td>
+<td>智能但难度高</td>
+</tr>
+</tbody>
+</table>
+<h3 id="投票组合实现">投票组合实现</h3>
+<pre><code class="language-python">&quot;&quot;&quot;
+多策略投票组合
+文件：strategy_combination.py
+&quot;&quot;&quot;
+
+from collections import Counter
+
+class StrategyVoting:
+    &quot;&quot;&quot;策略投票组合&quot;&quot;&quot;
+    
+    def __init__(self, strategies, min_votes=2):
+        &quot;&quot;&quot;
+        参数：
+        - strategies: 策略字典 {名称: 策略实例}
+        - min_votes: 最小同意票数
+        &quot;&quot;&quot;
+        self.strategies = strategies
+        self.min_votes = min_votes
+    
+    def generate_signal(self, df):
+        &quot;&quot;&quot;
+        生成组合信号
+        
+        参数：
+        - df: 价格数据
+        
+        返回：
+        - 最终信号
+        &quot;&quot;&quot;
+        votes = []
+        
+        for name, strategy in self.strategies.items():
+            result = strategy.generate_signals(df)
+            latest_signal = result[&#039;信号&#039;].iloc[-1]
+            
+            # 只统计买入和卖出
+            if latest_signal == &#039;买入&#039;:
+                votes.append(&#039;买入&#039;)
+            elif latest_signal == &#039;卖出&#039;:
+                votes.append(&#039;卖出&#039;)
+            
+            print(f&quot;  {name}: {latest_signal}&quot;)
+        
+        # 计票
+        counter = Counter(votes)
+        
+        # 判断最终信号
+        if counter[&#039;买入&#039;] &gt;= self.min_votes:
+            return &#039;买入&#039;
+        elif counter[&#039;卖出&#039;] &gt;= self.min_votes:
+            return &#039;卖出&#039;
+        else:
+            return &#039;持有&#039;
+
+
+class WeightedVoting:
+    &quot;&quot;&quot;加权投票组合&quot;&quot;&quot;
+    
+    def __init__(self, strategies, weights=None):
+        &quot;&quot;&quot;
+        参数：
+        - strategies: 策略字典
+        - weights: 权重字典
+        &quot;&quot;&quot;
+        self.strategies = strategies
+        
+        if weights is None:
+            # 等权重
+            self.weights = {name: 1/len(strategies) for name in strategies}
+        else:
+            self.weights = weights
+    
+    def update_weights(self, performance):
+        &quot;&quot;&quot;
+        根据表现更新权重
+        
+        参数：
+        - performance: 各策略表现 {名称: 收益率}
+        &quot;&quot;&quot;
+        total = sum(max(0, r) for r in performance.values())
+        
+        if total &gt; 0:
+            new_weights = {}
+            for name in self.strategies:
+                score = max(0, performance.get(name, 0))
+                new_weights[name] = score / total
+            self.weights = new_weights
+    
+    def generate_signal(self, df):
+        &quot;&quot;&quot;生成加权信号&quot;&quot;&quot;
+        buy_score = 0
+        sell_score = 0
+        
+        for name, strategy in self.strategies.items():
+            result = strategy.generate_signals(df)
+            latest_signal = result[&#039;信号&#039;].iloc[-1]
+            weight = self.weights.get(name, 0)
+            
+            if latest_signal == &#039;买入&#039;:
+                buy_score += weight
+            elif latest_signal == &#039;卖出&#039;:
+                sell_score += weight
+        
+        # 比较
+        if buy_score &gt; sell_score and buy_score &gt; 0.3:
+            return &#039;买入&#039;
+        elif sell_score &gt; buy_score and sell_score &gt; 0.3:
+            return &#039;卖出&#039;
+        else:
+            return &#039;持有&#039;
+</code></pre>
+<h2 id="二-动态参数调整">二、动态参数调整</h2>
+<h3 id="为什么需要动态调整">为什么需要动态调整？</h3>
+<pre><code class="language-">静态参数的问题：
+
+- 固定20日均线
+- 震荡市：频繁止损
+- 趋势市：入场太晚
+
+动态调整的好处：
+
+- 震荡市：用更短的均线
+- 趋势市：用更长的均线
+- 适应不同市场状态
+</code></pre>
+<h3 id="市场状态识别">市场状态识别</h3>
+<pre><code class="language-python">&quot;&quot;&quot;
+市场状态识别
+文件：market_state.py
+&quot;&quot;&quot;
+
+import numpy as np
+import pandas as pd
+
+class MarketStateDetector:
+    &quot;&quot;&quot;市场状态识别&quot;&quot;&quot;
+    
+    def __init__(self, lookback=20):
+        &quot;&quot;&quot;
+        参数：
+        - lookback: 回看周期
+        &quot;&quot;&quot;
+        self.lookback = lookback
+    
+    def detect_state(self, df):
+        &quot;&quot;&quot;
+        识别市场状态
+        
+        返回：
+        - &#039;trending_up&#039;: 上升趋势
+        - &#039;trending_down&#039;: 下降趋势
+        - &#039;ranging&#039;: 震荡
+        &quot;&quot;&quot;
+        if len(df) &lt; self.lookback:
+            return &#039;unknown&#039;
+        
+        recent = df.tail(self.lookback)
+        
+        # 计算趋势强度
+        returns = recent[&#039;收盘价&#039;].pct_change().dropna()
+        
+        # 方法1：价格与均线关系
+        ma = recent[&#039;收盘价&#039;].mean()
+        current_price = recent[&#039;收盘价&#039;].iloc[-1]
+        
+        # 方法2：收益率方向一致性
+        positive_returns = (returns &gt; 0).sum()
+        negative_returns = (returns &lt; 0).sum()
+        
+        # 方法3：波动率
+        volatility = returns.std()
+        
+        # 判断
+        if positive_returns &gt; self.lookback * 0.65:
+            return &#039;trending_up&#039;
+        elif negative_returns &gt; self.lookback * 0.65:
+            return &#039;trending_down&#039;
+        elif volatility &lt; 0.02:  # 低波动
+            return &#039;ranging&#039;
+        else:
+            return &#039;ranging&#039;  # 默认震荡
+
+
+class AdaptiveMAStrategy:
+    &quot;&quot;&quot;自适应均线策略&quot;&quot;&quot;
+    
+    def __init__(self):
+        self.state_detector = MarketStateDetector()
+    
+    def get_ma_window(self, state):
+        &quot;&quot;&quot;根据市场状态选择均线周期&quot;&quot;&quot;
+        if state == &#039;trending_up&#039; or state == &#039;trending_down&#039;:
+            return 20  # 趋势市用较短均线
+        else:
+            return 60  # 震荡市用较长均线
+    
+    def generate_signals(self, df):
+        &quot;&quot;&quot;生成信号&quot;&quot;&quot;
+        df = df.copy()
+        
+        # 识别市场状态
+        state = self.state_detector.detect_state(df)
+        
+        # 选择均线周期
+        ma_window = self.get_ma_window(state)
+        
+        # 计算均线
+        df[&#039;MA&#039;] = df[&#039;收盘价&#039;].rolling(window=ma_window).mean()
+        df[&#039;市场状态&#039;] = state
+        
+        # 生成信号
+        signals = []
+        for i in range(len(df)):
+            if pd.isna(df[&#039;MA&#039;].iloc[i]):
+                signals.append(&#039;等待&#039;)
+            elif df[&#039;收盘价&#039;].iloc[i] &gt; df[&#039;MA&#039;].iloc[i]:
+                signals.append(&#039;买入&#039;)
+            else:
+                signals.append(&#039;卖出&#039;)
+        
+        df[&#039;信号&#039;] = signals
+        return df
+</code></pre>
+<h3 id="波动率调整">波动率调整</h3>
+<pre><code class="language-python">class VolatilityAdjustedStrategy:
+    &quot;&quot;&quot;波动率调整策略&quot;&quot;&quot;
+    
+    def __init__(self, base_ma_window=20):
+        self.base_ma_window = base_ma_window
+    
+    def calculate_volatility(self, df, window=20):
+        &quot;&quot;&quot;计算波动率&quot;&quot;&quot;
+        returns = df[&#039;收盘价&#039;].pct_change()
+        volatility = returns.rolling(window=window).std()
+        return volatility
+    
+    def adjust_parameters(self, volatility):
+        &quot;&quot;&quot;根据波动率调整参数&quot;&quot;&quot;
+        avg_vol = volatility.iloc[-1]
+        
+        # 高波动：更宽的止损
+        if avg_vol &gt; 0.02:
+            return {
+                &#039;ma_window&#039;: 15,
+                &#039;stop_loss_pct&#039;: 0.05,
+                &#039;stop_profit_pct&#039;: 0.10
+            }
+        # 低波动：更窄的止损
+        elif avg_vol &lt; 0.01:
+            return {
+                &#039;ma_window&#039;: 30,
+                &#039;stop_loss_pct&#039;: 0.02,
+                &#039;stop_profit_pct&#039;: 0.04
+            }
+        else:
+            return {
+                &#039;ma_window&#039;: 20,
+                &#039;stop_loss_pct&#039;: 0.03,
+                &#039;stop_profit_pct&#039;: 0.05
+            }
+    
+    def generate_signals(self, df):
+        &quot;&quot;&quot;生成信号&quot;&quot;&quot;
+        volatility = self.calculate_volatility(df)
+        params = self.adjust_parameters(volatility)
+        
+        df = df.copy()
+        df[&#039;MA&#039;] = df[&#039;收盘价&#039;].rolling(window=params[&#039;ma_window&#039;]).mean()
+        df[&#039;波动率&#039;] = volatility
+        
+        # 生成信号
+        signals = []
+        for i in range(len(df)):
+            if pd.isna(df[&#039;MA&#039;].iloc[i]):
+                signals.append(&#039;等待&#039;)
+            elif df[&#039;收盘价&#039;].iloc[i] &gt; df[&#039;MA&#039;].iloc[i]:
+                signals.append(&#039;买入&#039;)
+            else:
+                signals.append(&#039;卖出&#039;)
+        
+        df[&#039;信号&#039;] = signals
+        return df
+</code></pre>
+<h2 id="三-适应市场变化">三、适应市场变化</h2>
+<h3 id="策略轮动">策略轮动</h3>
+<pre><code class="language-python">&quot;&quot;&quot;
+策略轮动
+&quot;&quot;&quot;
+
+class StrategyRotation:
+    &quot;&quot;&quot;策略轮动&quot;&quot;&quot;
+    
+    def __init__(self, strategies, evaluation_window=60):
+        &quot;&quot;&quot;
+        参数：
+        - strategies: 策略列表
+        - evaluation_window: 评估窗口
+        &quot;&quot;&quot;
+        self.strategies = strategies
+        self.evaluation_window = evaluation_window
+        self.performance = {}
+    
+    def evaluate_strategies(self, df):
+        &quot;&quot;&quot;评估各策略表现&quot;&quot;&quot;
+        for name, strategy in self.strategies.items():
+            result = strategy.generate_signals(df)
+            
+            # 计算近期表现
+            recent = result.tail(self.evaluation_window)
+            
+            # 简单计算：信号正确率
+            correct = 0
+            total = 0
+            
+            for i in range(len(recent) - 1):
+                signal = recent[&#039;信号&#039;].iloc[i]
+                current_price = recent[&#039;收盘价&#039;].iloc[i]
+                next_price = recent[&#039;收盘价&#039;].iloc[i + 1]
+                
+                if signal == &#039;买入&#039; and next_price &gt; current_price:
+                    correct += 1
+                    total += 1
+                elif signal == &#039;卖出&#039; and next_price &lt; current_price:
+                    correct += 1
+                    total += 1
+                elif signal in [&#039;买入&#039;, &#039;卖出&#039;]:
+                    total += 1
+            
+            accuracy = correct / total if total &gt; 0 else 0
+            self.performance[name] = accuracy
+        
+        return self.performance
+    
+    def select_best_strategy(self):
+        &quot;&quot;&quot;选择最佳策略&quot;&quot;&quot;
+        if not self.performance:
+            return None
+        
+        best_name = max(self.performance, key=self.performance.get)
+        return best_name, self.strategies[best_name]
+    
+    def generate_signal(self, df):
+        &quot;&quot;&quot;生成信号&quot;&quot;&quot;
+        # 评估策略
+        self.evaluate_strategies(df)
+        
+        # 选择最佳
+        best_name, best_strategy = self.select_best_strategy()
+        
+        # 用最佳策略生成信号
+        result = best_strategy.generate_signals(df)
+        
+        print(f&quot;当前最佳策略: {best_name} (准确率: {self.performance[best_name]:.2%})&quot;)
+        
+        return result[&#039;信号&#039;].iloc[-1]
+</code></pre>
+<h3 id="市场环境适应">市场环境适应</h3>
+<pre><code class="language-python">class MarketAdaptiveStrategy:
+    &quot;&quot;&quot;市场自适应策略&quot;&quot;&quot;
+    
+    def __init__(self):
+        self.trend_strategy = MAStrategy(ma_window=20)
+        self.range_strategy = None  # 布林带策略
+        self.state_detector = MarketStateDetector()
+    
+    def generate_signals(self, df):
+        &quot;&quot;&quot;根据市场状态选择策略&quot;&quot;&quot;
+        state = self.state_detector.detect_state(df)
+        
+        if state in [&#039;trending_up&#039;, &#039;trending_down&#039;]:
+            # 使用趋势策略
+            result = self.trend_strategy.generate_signals(df)
+            result[&#039;使用策略&#039;] = &#039;趋势策略&#039;
+        else:
+            # 使用震荡策略
+            # result = self.range_strategy.generate_signals(df)
+            result = self.trend_strategy.generate_signals(df)
+            result[&#039;使用策略&#039;] = &#039;震荡策略&#039;
+        
+        result[&#039;市场状态&#039;] = state
+        return result
+</code></pre>
+<h2 id="四-持续优化流程">四、持续优化流程</h2>
+<h3 id="优化循环">优化循环</h3>
+<pre><code class="language-">持续优化循环：
+
+         ┌────────────┐
+         │  策略运行  │
+         └──────┬─────┘
+                │
+         ┌──────▼─────┐
+         │  收集数据  │
+         └──────┬─────┘
+                │
+         ┌──────▼─────┐
+         │  分析表现  │
+         └──────┬─────┘
+                │
+         ┌──────▼─────┐
+         │  识别问题  │
+         └──────┬─────┘
+                │
+         ┌──────▼─────┐
+         │  调整优化  │
+         └──────┬─────┘
+                │
+         └────────────┘ (回到策略运行)
+</code></pre>
+<h3 id="优化记录">优化记录</h3>
+<pre><code class="language-python">class OptimizationLog:
+    &quot;&quot;&quot;优化记录&quot;&quot;&quot;
+    
+    def __init__(self, filepath=&#039;optimization_log.csv&#039;):
+        self.filepath = filepath
+        self.records = []
+    
+    def log_optimization(self, strategy_name, old_params, new_params, reason, result):
+        &quot;&quot;&quot;记录优化&quot;&quot;&quot;
+        record = {
+            &#039;日期&#039;: datetime.now().strftime(&#039;%Y-%m-%d %H:%M&#039;),
+            &#039;策略&#039;: strategy_name,
+            &#039;原参数&#039;: str(old_params),
+            &#039;新参数&#039;: str(new_params),
+            &#039;优化原因&#039;: reason,
+            &#039;优化结果&#039;: result
+        }
+        self.records.append(record)
+        
+        # 保存
+        df = pd.DataFrame(self.records)
+        df.to_csv(self.filepath, index=False)
+    
+    def show_history(self, n=10):
+        &quot;&quot;&quot;显示历史&quot;&quot;&quot;
+        df = pd.DataFrame(self.records)
+        print(df.tail(n))
+</code></pre>
+<h2 id="try-it-now">🎯 Try It Now</h2>
+<h3 id="练习-1-多策略投票">练习 1：多策略投票</h3>
+<pre><code class="language-python">from strategy_combination import StrategyVoting
+from strategy_base import MAStrategy
+
+strategies = {
+    &#039;短期均线&#039;: MAStrategy(ma_window=10),
+    &#039;中期均线&#039;: MAStrategy(ma_window=20),
+    &#039;长期均线&#039;: MAStrategy(ma_window=60)
+}
+
+voting = StrategyVoting(strategies, min_votes=2)
+signal = voting.generate_signal(df)
+print(f&quot;最终信号: {signal}&quot;)
+</code></pre>
+<h3 id="练习-2-动态参数调整">练习 2：动态参数调整</h3>
+<pre><code class="language-python">from market_state import AdaptiveMAStrategy
+
+strategy = AdaptiveMAStrategy()
+result = strategy.generate_signals(df)
+print(result[[&#039;日期&#039;, &#039;收盘价&#039;, &#039;市场状态&#039;, &#039;信号&#039;]].tail())
+</code></pre>
+<h3 id="练习-3-策略轮动">练习 3：策略轮动</h3>
+<pre><code class="language-python">from strategy_rotation import StrategyRotation
+
+strategies = {
+    &#039;均线20&#039;: MAStrategy(20),
+    &#039;均线60&#039;: MAStrategy(60)
+}
+
+rotation = StrategyRotation(strategies)
+signal = rotation.generate_signal(df)
+</code></pre>
+<h2 id="常见问题">常见问题</h2>
+<h3 id="q-多策略一定比单策略好吗">Q: 多策略一定比单策略好吗？</h3>
+<strong>A: 不一定，取决于策略组合。</strong>
+<ul><li>相关性高的策略组合效果有限</li>
+<li>相关性低的策略组合效果好</li>
+<li>需要测试验证</li>
+
+</ul>
+<h3 id="q-动态调整会不会太复杂">Q: 动态调整会不会太复杂？</h3>
+<strong>A: 可以从简单开始。</strong>
+<ul><li>先固定参数</li>
+<li>熟悉后再动态调整</li>
+<li>逐步增加复杂度</li>
+
+</ul>
+<h3 id="q-多久优化一次策略">Q: 多久优化一次策略？</h3>
+<strong>A: 建议1-3个月评估一次。</strong>
+<ul><li>太频繁：噪音影响</li>
+<li>太少：错过改进机会</li>
+
+</ul>
+<h2 id="下一章预告">下一章预告</h2>
+<p>你已经掌握策略优化方法了。下一章学习如何分析实盘数据，持续改进。</p>
+<p>下一章，我们学习 <strong>实盘数据分析</strong>：</p>
+<ul><li>交易记录分析</li>
+<li>策略表现评估</li>
+<li>改进方向识别</li>
+
+</ul>
+<p>继续 → <a href="27-performance-analysis.html">实盘数据分析</a></p>
+            </div>
+
+            
+    <div class="nav-buttons">
+      <a href="/content/25-auto-trading-system.html">← 自动化交易系统</a>
+      <a href="/content/27-performance-analysis.html">实盘数据分析 →</a>
+    </div>
+  
+          </article>
+        </div>
+      </div>
+    
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>© 2026 AI + 期货量化交易教程</p>
+    </div>
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-python.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-bash.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>基本面量化 - AI + 期货量化交易教程</title>
+  <meta name="description" content="学习期货量化交易 基本面量化 的完整教程">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+  <style>
+    :root {
+      --primary: #D97706;
+      --secondary: #059669;
+      --bg: #ffffff;
+      --bg-dark: #1f2937;
+      --text: #1f2937;
+      --text-dark: #f3f4f6;
+      --border: #e5e7eb;
+      --border-dark: #374151;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: var(--bg-dark);
+        --text: var(--text-dark);
+        --border: var(--border-dark);
+      }
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 1rem; }
+
+    nav {
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    nav .container {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      height: 64px;
+    }
+
+    nav a { text-decoration: none; color: var(--text); }
+    nav a:hover { color: var(--primary); }
+
+    .nav-links { display: flex; gap: 1.5rem; list-style: none; }
+    .nav-links a { font-weight: 500; }
+    .nav-links a.active { color: var(--primary); }
+
+    main { padding: 2rem 0; min-height: calc(100vh - 200px); }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+      font-size: 0.875rem;
+      font-weight: 500;
+    }
+
+    .badge-beginner { background: #dcfce7; color: #166534; }
+    .badge-intermediate { background: #fef3c7; color: #92400e; }
+    .badge-advanced { background: #fee2e2; color: #991b1b; }
+
+    .breadcrumb {
+      margin-bottom: 1rem;
+      font-size: 0.875rem;
+      color: #6b7280;
+    }
+
+    .breadcrumb a { color: var(--primary); text-decoration: none; }
+    .breadcrumb a:hover { text-decoration: underline; }
+
+    .meta {
+      margin-bottom: 1.5rem;
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .content {
+      max-width: 800px;
+    }
+
+    .content h1 { font-size: 2rem; margin-bottom: 1rem; color: var(--text); }
+    .content h2 { font-size: 1.5rem; margin-top: 2rem; margin-bottom: 1rem; color: var(--primary); border-bottom: 2px solid var(--primary); padding-bottom: 0.5rem; }
+    .content h3 { font-size: 1.25rem; margin-top: 1.5rem; margin-bottom: 0.75rem; }
+    .content h4 { font-size: 1.1rem; margin-top: 1.25rem; margin-bottom: 0.5rem; }
+
+    .content p { margin-bottom: 1rem; }
+
+    .content ul, .content ol { margin-bottom: 1rem; padding-left: 1.5rem; }
+    .content li { margin-bottom: 0.5rem; }
+
+    .content pre {
+      background: #1f2937;
+      color: #f3f4f6;
+      padding: 1rem;
+      border-radius: 0.5rem;
+      overflow-x: auto;
+      margin-bottom: 1rem;
+    }
+
+    .content code {
+      font-family: 'Monaco', 'Menlo', monospace;
+      font-size: 0.9rem;
+    }
+
+    .content :not(pre) > code {
+      background: #f3f4f6;
+      padding: 0.2rem 0.4rem;
+      border-radius: 0.25rem;
+      color: var(--primary);
+    }
+
+    .content blockquote {
+      border-left: 4px solid var(--primary);
+      padding-left: 1rem;
+      margin: 1rem 0;
+      color: #6b7280;
+      background: #f9fafb;
+      padding: 1rem;
+      border-radius: 0 0.5rem 0.5rem 0;
+    }
+
+    .content table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 1rem;
+    }
+
+    .content th, .content td {
+      border: 1px solid var(--border);
+      padding: 0.75rem;
+      text-align: left;
+    }
+
+    .content th {
+      background: #f9fafb;
+      font-weight: 600;
+    }
+
+    .content a { color: var(--primary); text-decoration: none; }
+    .content a:hover { text-decoration: underline; }
+
+    .content hr {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 2rem 0;
+    }
+
+    /* 布局 */
+    .layout-wrapper {
+      display: flex;
+      gap: 2rem;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .sidebar-toc {
+      width: 260px;
+      flex-shrink: 0;
+      position: sticky;
+      top: 80px;
+      height: calc(100vh - 100px);
+      overflow-y: auto;
+      padding-right: 1rem;
+    }
+
+    .sidebar-toc-inner {
+      background: #f9fafb;
+      padding: 1rem;
+      border-radius: 0.5rem;
+    }
+
+    .sidebar-toc h3 {
+      font-size: 1rem;
+      margin-bottom: 0.75rem;
+      color: var(--text);
+    }
+
+    .toc-list {
+      list-style: none;
+      padding: 0;
+    }
+
+    .toc-item {
+      margin-bottom: 0.5rem;
+    }
+
+    .toc-item a {
+      color: #6b7280;
+      text-decoration: none;
+      font-size: 0.875rem;
+    }
+
+    .toc-item a:hover {
+      color: var(--primary);
+    }
+
+    .toc-h3 { padding-left: 1rem; }
+    .toc-h4 { padding-left: 2rem; }
+
+    .main-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    /* 导航按钮 */
+    .nav-buttons {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 3rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .nav-buttons a {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.75rem 1.5rem;
+      background: var(--primary);
+      color: white;
+      border-radius: 0.5rem;
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .nav-buttons a:hover { background: #b45309; }
+
+    /* 响应式设计 */
+    @media (max-width: 1024px) {
+      .sidebar-toc {
+        display: none;
+      }
+    }
+
+    @media (max-width: 768px) {
+      nav .container {
+        flex-direction: column;
+        height: auto;
+        padding: 1rem;
+      }
+
+      .nav-links {
+        margin-top: 1rem;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+
+      .content h1 { font-size: 1.5rem; }
+      .content h2 { font-size: 1.25rem; }
+    }
+
+    /* Mermaid 图表 */
+    .mermaid {
+      background: #f9fafb;
+      padding: 1rem;
+      border-radius: 0.5rem;
+      margin-bottom: 1rem;
+      text-align: center;
+    }
+
+    footer {
+      background: #1f2937;
+      color: #f3f4f6;
+      padding: 2rem 0;
+      margin-top: 4rem;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="container">
+      <a href="/index.html" style="font-weight: bold; font-size: 1.25rem;">AI + 期货量化交易教程</a>
+      <ul class="nav-links">
+        <li><a href="/index.html">首页</a></li>
+        <li><a href="/content/modules.html">教程目录</a></li>
+        <li><a href="/content/appendix-varieties.html">品种速查</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main>
+    <div class="container">
+      
+      <div class="layout-wrapper">
+        
+      <aside class="sidebar-toc">
+        <div class="sidebar-toc-inner">
+          <h3>📑 目录</h3>
+          <ul class="toc-list"><li class="toc-item toc-h2"><a href="#什么是基本面量化">什么是基本面量化？</a></li><li class="toc-item toc-h2"><a href="#一-基本面因素">一、基本面因素</a></li><li class="toc-item toc-h3"><a href="#主要因素分类">主要因素分类</a></li><li class="toc-item toc-h3"><a href="#各品种关键因素">各品种关键因素</a></li><li class="toc-item toc-h2"><a href="#二-数据获取">二、数据获取</a></li><li class="toc-item toc-h3"><a href="#免费数据源">免费数据源</a></li><li class="toc-item toc-h3"><a href="#数据获取代码">数据获取代码</a></li><li class="toc-item toc-h3"><a href="#手动数据整理">手动数据整理</a></li><li class="toc-item toc-h2"><a href="#三-基本面模型">三、基本面模型</a></li><li class="toc-item toc-h3"><a href="#供需平衡模型">供需平衡模型</a></li><li class="toc-item toc-h3"><a href="#库存周期模型">库存周期模型</a></li><li class="toc-item toc-h2"><a href="#四-基差分析">四、基差分析</a></li><li class="toc-item toc-h3"><a href="#什么是基差">什么是基差？</a></li><li class="toc-item toc-h3"><a href="#基差策略">基差策略</a></li><li class="toc-item toc-h2"><a href="#五-用ai辅助基本面分析">五、用AI辅助基本面分析</a></li><li class="toc-item toc-h3"><a href="#让ai分析数据">让AI分析数据</a></li><li class="toc-item toc-h3"><a href="#让ai推荐模型">让AI推荐模型</a></li><li class="toc-item toc-h2"><a href="#try-it-now">🎯 Try It Now</a></li><li class="toc-item toc-h3"><a href="#练习-1-获取库存数据">练习 1：获取库存数据</a></li><li class="toc-item toc-h3"><a href="#练习-2-理解供需模型">练习 2：理解供需模型</a></li><li class="toc-item toc-h3"><a href="#练习-3-设计简单模型">练习 3：设计简单模型</a></li><li class="toc-item toc-h2"><a href="#常见问题">常见问题</a></li><li class="toc-item toc-h3"><a href="#q-基本面数据很难获取怎么办">Q: 基本面数据很难获取怎么办？</a></li><li class="toc-item toc-h3"><a href="#q-基本面模型效果好吗">Q: 基本面模型效果好吗？</a></li><li class="toc-item toc-h3"><a href="#q-基本面和技术面怎么结合">Q: 基本面和技术面怎么结合？</a></li><li class="toc-item toc-h2"><a href="#下一章预告">下一章预告</a></li></ul>
+        </div>
+      </aside>
+    
+        <div class="main-content">
+          <article>
+            <nav class="breadcrumb">
+              <a href="/index.html">首页</a> / <a href="/content/modules.html">教程</a> / 基本面量化
+            </nav>
+
+            <div class="meta">
+              <span class="badge badge-advanced">
+                🔴 高级
+              </span>
+            </div>
+
+            <div class="content">
+              <blockquote>🔴 <strong>高级</strong> | ⏱ 90 分钟</blockquote>
+<strong>你将学会：</strong> 理解基本面量化方法，学会获取和处理基本面数据，实现简单的供需模型。
+<h1>基本面量化</h1>
+<h2 id="什么是基本面量化">什么是基本面量化？</h2>
+<pre><code class="language-">基本面量化 = 把基本面因素转化为可量化的指标和模型
+
+传统基本面分析：
+- 读研报、看新闻
+- 凭经验判断
+- 主观性强
+
+基本面量化：
+- 收集数据
+- 建立模型
+- 客观判断
+</code></pre>
+<h2 id="一-基本面因素">一、基本面因素</h2>
+<h3 id="主要因素分类">主要因素分类</h3>
+<table>
+<thead>
+<tr>
+<th>类别</th>
+<th>因素</th>
+<th>影响方式</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>供给</strong></td>
+<td>产量、库存、进口</td>
+<td>供给增加→价格跌</td>
+</tr>
+<tr>
+<td><strong>需求</strong></td>
+<td>消费、出口、下游开工</td>
+<td>需求增加→价格涨</td>
+</tr>
+<tr>
+<td><strong>成本</strong></td>
+<td>原料价格、运费、加工费</td>
+<td>成本上升→价格涨</td>
+</tr>
+<tr>
+<td><strong>宏观</strong></td>
+<td>利率、汇率、政策</td>
+<td>间接影响</td>
+</tr>
+</tbody>
+</table>
+<h3 id="各品种关键因素">各品种关键因素</h3>
+<pre><code class="language-">螺纹钢：
+- 供给：钢厂开工率、产量
+- 需求：房地产开工、基建投资
+- 库存：社会库存、钢厂库存
+
+豆粕：
+- 供给：美豆产量、进口量
+- 需求：生猪存栏、饲料需求
+- 库存：油厂库存
+
+铜：
+- 供给：智利产量、国内产量
+- 需求：电力、家电、汽车
+- 宏观：全球经济、美元走势
+</code></pre>
+<h2 id="二-数据获取">二、数据获取</h2>
+<h3 id="免费数据源">免费数据源</h3>
+<table>
+<thead>
+<tr>
+<th>数据类型</th>
+<th>来源</th>
+<th>获取方式</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>价格数据</strong></td>
+<td>AkShare</td>
+<td>Python库免费获取</td>
+</tr>
+<tr>
+<td><strong>库存数据</strong></td>
+<td>交易所官网</td>
+<td>手动下载或爬虫</td>
+</tr>
+<tr>
+<td><strong>产量数据</strong></td>
+<td>统计局</td>
+<td>定期发布</td>
+</tr>
+<tr>
+<td><strong>宏观数据</strong></td>
+<td>东方财富</td>
+<td>网站获取</td>
+</tr>
+</tbody>
+</table>
+<h3 id="数据获取代码">数据获取代码</h3>
+<pre><code class="language-python">&quot;&quot;&quot;
+基本面数据获取
+文件：fundamental_data.py
+&quot;&quot;&quot;
+
+import akshare as ak
+import pandas as pd
+
+class FundamentalDataFetcher:
+    &quot;&quot;&quot;基本面数据获取&quot;&quot;&quot;
+    
+    def get_inventory_data(self, variety):
+        &quot;&quot;&quot;
+        获取库存数据
+        
+        参数：
+        - variety: 品种名称
+        
+        返回：
+        - 库存数据DataFrame
+        &quot;&quot;&quot;
+        # 不同品种使用不同接口
+        try:
+            if variety == &#039;螺纹钢&#039;:
+                # 社会库存
+                df = ak.stock_rebar_social_inventory()
+                return df
+            elif variety == &#039;铜&#039;:
+                # 期货库存
+                df = ak.get_shfe_inventory(&#039;cu&#039;)
+                return df
+            else:
+                print(f&quot;暂不支持 {variety} 库存数据&quot;)
+                return None
+        except Exception as e:
+            print(f&quot;获取数据失败: {e}&quot;)
+            return None
+    
+    def get_supply_demand_data(self, variety):
+        &quot;&quot;&quot;
+        获取供需数据
+        
+        注：部分数据需要付费或手动获取
+        &quot;&quot;&quot;
+        # 这里提供框架，实际数据源需要自己找
+        data = {
+            &#039;date&#039;: [],
+            &#039;production&#039;: [],  # 产量
+            &#039;consumption&#039;: [],  # 消费
+            &#039;inventory&#039;: []     # 库存
+        }
+        return pd.DataFrame(data)
+
+# 使用示例
+if __name__ == &quot;__main__&quot;:
+    fetcher = FundamentalDataFetcher()
+    df = fetcher.get_inventory_data(&#039;螺纹钢&#039;)
+    if df is not None:
+        print(df.tail())
+</code></pre>
+<h3 id="手动数据整理">手动数据整理</h3>
+<pre><code class="language-">很多基本面数据需要手动收集整理：
+
+步骤1：找到数据来源
+- 交易所官网每周库存数据
+- 行业网站（我的钢铁网等）
+- 研报中的数据
+
+步骤2：整理到Excel
+- 统一日期格式
+- 统一单位
+- 补充缺失数据
+
+步骤3：导入Python使用
+- 保存为CSV
+- 用pandas读取
+</code></pre>
+<h2 id="三-基本面模型">三、基本面模型</h2>
+<h3 id="供需平衡模型">供需平衡模型</h3>
+<pre><code class="language-python">&quot;&quot;&quot;
+供需平衡模型
+文件：supply_demand_model.py
+&quot;&quot;&quot;
+
+import pandas as pd
+import numpy as np
+
+class SupplyDemandModel:
+    &quot;&quot;&quot;供需平衡模型&quot;&quot;&quot;
+    
+    def __init__(self):
+        self.data = None
+    
+    def load_data(self, filepath):
+        &quot;&quot;&quot;加载数据&quot;&quot;&quot;
+        self.data = pd.read_csv(filepath)
+        self.data[&#039;日期&#039;] = pd.to_datetime(self.data[&#039;日期&#039;])
+        return self.data
+    
+    def calculate_balance(self):
+        &quot;&quot;&quot;计算供需平衡&quot;&quot;&quot;
+        # 供需缺口 = 需求 - 供给
+        self.data[&#039;供需缺口&#039;] = self.data[&#039;消费&#039;] - self.data[&#039;产量&#039;]
+        
+        # 缺口比例
+        self.data[&#039;缺口比例&#039;] = self.data[&#039;供需缺口&#039;] / self.data[&#039;消费&#039;] * 100
+        
+        return self.data
+    
+    def generate_signals(self, threshold=0.05):
+        &quot;&quot;&quot;
+        生成交易信号
+        
+        参数：
+        - threshold: 缺口比例阈值
+        
+        返回：
+        - 信号DataFrame
+        &quot;&quot;&quot;
+        signals = []
+        
+        for i in range(len(self.data)):
+            gap_ratio = self.data[&#039;缺口比例&#039;].iloc[i]
+            
+            if gap_ratio &gt; threshold * 100:
+                # 供给紧缺
+                signals.append(&#039;买入&#039;)
+            elif gap_ratio &lt; -threshold * 100:
+                # 供给过剩
+                signals.append(&#039;卖出&#039;)
+            else:
+                signals.append(&#039;持有&#039;)
+        
+        self.data[&#039;信号&#039;] = signals
+        return self.data
+    
+    def analyze_effectiveness(self):
+        &quot;&quot;&quot;分析信号有效性&quot;&quot;&quot;
+        # 计算未来N日收益率
+        self.data[&#039;未来收益&#039;] = self.data[&#039;收盘价&#039;].pct_change(5).shift(-5)
+        
+        # 按信号分组
+        buy_returns = self.data[self.data[&#039;信号&#039;] == &#039;买入&#039;][&#039;未来收益&#039;]
+        sell_returns = self.data[self.data[&#039;信号&#039;] == &#039;卖出&#039;][&#039;未来收益&#039;]
+        
+        print(&quot;买入信号后平均收益:&quot;, buy_returns.mean() * 100, &quot;%&quot;)
+        print(&quot;卖出信号后平均收益:&quot;, sell_returns.mean() * 100, &quot;%&quot;)
+
+# 使用示例
+if __name__ == &quot;__main__&quot;:
+    model = SupplyDemandModel()
+    
+    # 需要准备好数据文件
+    # df = model.load_data(&#039;supply_demand_data.csv&#039;)
+    # model.calculate_balance()
+    # signals = model.generate_signals()
+    # model.analyze_effectiveness()
+</code></pre>
+<h3 id="库存周期模型">库存周期模型</h3>
+<pre><code class="language-python">&quot;&quot;&quot;
+库存周期模型
+&quot;&quot;&quot;
+
+class InventoryCycleModel:
+    &quot;&quot;&quot;库存周期模型&quot;&quot;&quot;
+    
+    def __init__(self):
+        self.data = None
+    
+    def load_data(self, price_data, inventory_data):
+        &quot;&quot;&quot;
+        加载价格和库存数据
+        
+        参数：
+        - price_data: 价格数据
+        - inventory_data: 库存数据
+        &quot;&quot;&quot;
+        # 合并数据
+        self.data = pd.merge(price_data, inventory_data, on=&#039;日期&#039;, how=&#039;inner&#039;)
+        return self.data
+    
+    def calculate_cycle(self, window=20):
+        &quot;&quot;&quot;
+        计算库存周期
+        
+        参数：
+        - window: 移动窗口
+        &quot;&quot;&quot;
+        # 库存变化
+        self.data[&#039;库存变化&#039;] = self.data[&#039;库存&#039;].diff()
+        
+        # 价格变化
+        self.data[&#039;价格变化&#039;] = self.data[&#039;收盘价&#039;].diff()
+        
+        # 库存增速
+        self.data[&#039;库存增速&#039;] = self.data[&#039;库存&#039;].pct_change()
+        
+        return self.data
+    
+    def identify_phase(self):
+        &quot;&quot;&quot;
+        识别库存周期阶段
+        
+        四个阶段：
+        1. 主动补库：库存↑ 价格↑
+        2. 被动补库：库存↑ 价格↓
+        3. 主动去库：库存↓ 价格↓
+        4. 被动去库：库存↓ 价格↑
+        &quot;&quot;&quot;
+        phases = []
+        
+        for i in range(len(self.data)):
+            inv_change = self.data[&#039;库存变化&#039;].iloc[i]
+            price_change = self.data[&#039;价格变化&#039;].iloc[i]
+            
+            if pd.isna(inv_change) or pd.isna(price_change):
+                phases.append(&#039;未知&#039;)
+            elif inv_change &gt; 0 and price_change &gt; 0:
+                phases.append(&#039;主动补库&#039;)
+            elif inv_change &gt; 0 and price_change &lt;= 0:
+                phases.append(&#039;被动补库&#039;)
+            elif inv_change &lt;= 0 and price_change &lt;= 0:
+                phases.append(&#039;主动去库&#039;)
+            else:
+                phases.append(&#039;被动去库&#039;)
+        
+        self.data[&#039;周期阶段&#039;] = phases
+        return self.data
+    
+    def generate_signals(self):
+        &quot;&quot;&quot;根据周期阶段生成信号&quot;&quot;&quot;
+        signal_map = {
+            &#039;被动去库&#039;: &#039;买入&#039;,   # 需求好转，库存下降
+            &#039;主动补库&#039;: &#039;持有&#039;,   # 需求旺盛
+            &#039;主动去库&#039;: &#039;卖出&#039;,   # 需求下滑
+            &#039;被动补库&#039;: &#039;卖出&#039;,   # 需求疲软
+            &#039;未知&#039;: &#039;持有&#039;
+        }
+        
+        self.data[&#039;信号&#039;] = self.data[&#039;周期阶段&#039;].map(signal_map)
+        return self.data
+
+# 使用示例
+if __name__ == &quot;__main__&quot;:
+    model = InventoryCycleModel()
+    
+    # 需要准备数据
+    # model.load_data(price_df, inventory_df)
+    # model.calculate_cycle()
+    # model.identify_phase()
+    # model.generate_signals()
+</code></pre>
+<h2 id="四-基差分析">四、基差分析</h2>
+<h3 id="什么是基差">什么是基差？</h3>
+<pre><code class="language-">基差 = 现货价格 - 期货价格
+
+基差为正（现货 &gt; 期货）：
+- 市场供不应求
+- 可能期货被低估
+
+基差为负（现货 &lt; 期货）：
+- 市场供过于求
+- 可能期货被高估
+</code></pre>
+<h3 id="基差策略">基差策略</h3>
+<pre><code class="language-python">&quot;&quot;&quot;
+基差分析
+文件：basis_analysis.py
+&quot;&quot;&quot;
+
+class BasisAnalysis:
+    &quot;&quot;&quot;基差分析&quot;&quot;&quot;
+    
+    def __init__(self):
+        self.data = None
+    
+    def calculate_basis(self, spot_price, futures_price):
+        &quot;&quot;&quot;
+        计算基差
+        
+        参数：
+        - spot_price: 现货价格
+        - futures_price: 期货价格
+        &quot;&quot;&quot;
+        self.data[&#039;基差&#039;] = spot_price - futures_price
+        self.data[&#039;基差率&#039;] = self.data[&#039;基差&#039;] / futures_price * 100
+        return self.data
+    
+    def generate_signals(self, basis_threshold=0.02):
+        &quot;&quot;&quot;
+        根据基差生成信号
+        
+        参数：
+        - basis_threshold: 基差率阈值
+        &quot;&quot;&quot;
+        signals = []
+        
+        for i in range(len(self.data)):
+            basis_rate = self.data[&#039;基差率&#039;].iloc[i]
+            
+            if basis_rate &gt; basis_threshold * 100:
+                # 基差过大，期货可能被低估
+                signals.append(&#039;买入&#039;)
+            elif basis_rate &lt; -basis_threshold * 100:
+                # 基差过小，期货可能被高估
+                signals.append(&#039;卖出&#039;)
+            else:
+                signals.append(&#039;持有&#039;)
+        
+        self.data[&#039;信号&#039;] = signals
+        return self.data
+</code></pre>
+<h2 id="五-用ai辅助基本面分析">五、用AI辅助基本面分析</h2>
+<h3 id="让ai分析数据">让AI分析数据</h3>
+<pre><code class="language-">请帮我分析以下基本面数据：
+
+品种：螺纹钢
+时间：2024年3月
+供给数据：
+- 钢厂开工率：78%
+- 产量：XXX万吨
+- 社会库存：XXX万吨
+
+需求数据：
+- 房地产开工面积：同比-15%
+- 基建投资：同比+5%
+
+请帮我：
+1. 分析当前供需状况
+2. 判断价格可能的方向
+3. 建议交易策略
+</code></pre>
+<h3 id="让ai推荐模型">让AI推荐模型</h3>
+<pre><code class="language-">我想构建一个螺纹钢基本面量化模型：
+
+我有以下数据：
+- 每周库存数据
+- 每月产量数据
+- 房地产开工数据
+
+请帮我：
+1. 设计一个简单的量化模型
+2. 说明如何生成交易信号
+3. 给出Python代码框架
+</code></pre>
+<h2 id="try-it-now">🎯 Try It Now</h2>
+<h3 id="练习-1-获取库存数据">练习 1：获取库存数据</h3>
+<pre><code class="language-python">from fundamental_data import FundamentalDataFetcher
+
+fetcher = FundamentalDataFetcher()
+df = fetcher.get_inventory_data(&#039;螺纹钢&#039;)
+print(df)
+</code></pre>
+<h3 id="练习-2-理解供需模型">练习 2：理解供需模型</h3>
+<p>用自己的话向AI解释：</p>
+<pre><code class="language-">请解释供需平衡模型的逻辑：
+1. 什么是供需缺口？
+2. 供需缺口如何影响价格？
+3. 如何用供需缺口生成交易信号？
+</code></pre>
+<h3 id="练习-3-设计简单模型">练习 3：设计简单模型</h3>
+<pre><code class="language-">请帮我设计一个简单的基本面量化模型：
+
+品种：豆粕
+可用数据：库存、进口量、生猪存栏
+
+请给出：
+1. 模型逻辑
+2. 信号生成规则
+3. Python代码框架
+</code></pre>
+<h2 id="常见问题">常见问题</h2>
+<h3 id="q-基本面数据很难获取怎么办">Q: 基本面数据很难获取怎么办？</h3>
+<strong>A: 可以从免费渠道开始。</strong>
+<ul><li>交易所官网的库存数据</li>
+<li>统计局的宏观数据</li>
+<li>行业公众号的公开数据</li>
+
+</ul>
+<p>付费数据更全面，但新手可以先免费。</p>
+<h3 id="q-基本面模型效果好吗">Q: 基本面模型效果好吗？</h3>
+<strong>A: 取决于数据质量和模型设计。</strong>
+<ul><li>数据要准确、及时</li>
+<li>模型逻辑要合理</li>
+<li>要和价格走势有相关性</li>
+
+</ul>
+<p>建议：先用历史数据回测验证。</p>
+<h3 id="q-基本面和技术面怎么结合">Q: 基本面和技术面怎么结合？</h3>
+<strong>A: 可以用基本面判断方向，技术面择时。</strong>
+<ul><li>基本面：判断大方向</li>
+<li>技术面：选择入场时机</li>
+<li>两者配合使用</li>
+
+</ul>
+<h2 id="下一章预告">下一章预告</h2>
+<p>你已经了解基本面量化了。下一章学习如何系统管理风险。</p>
+<p>下一章，我们学习 <strong>风险管理</strong>：</p>
+<ul><li>仓位管理</li>
+<li>止损策略</li>
+<li>资金管理</li>
+
+</ul>
+<p>继续 → <a href="23-risk-management.html">风险管理</a></p>
+            </div>
+
+            
+    <div class="nav-buttons">
+      <a href="/content/21-python-automation.html">← Python自动化</a>
+      <a href="/content/23-risk-management.html">风险管理 →</a>
+    </div>
+  
+          </article>
+        </div>
+      </div>
+    
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>© 2026 AI + 期货量化交易教程</p>
+    </div>
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-python.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-bash.min.js"></script>
+</body>
+</html>

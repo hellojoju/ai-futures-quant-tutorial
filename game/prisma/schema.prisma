@@ -1,0 +1,306 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id          String   @id @default(uuid())
+  username    String   @unique
+  password    String
+  nickname    String
+  position    String   @default("apprentice")
+  level       Int      @default(1)
+  experience  Int      @default(0)
+  money       Float    @default(10000)
+  skillPoints Int      @default(0)
+  createdAt   DateTime @default(now())
+  lastLoginAt DateTime @default(now())
+
+  tasks              Task[]
+  orders             Order[]
+  positions          Position[]
+  tradeRecords       TradeRecord[]
+  strategies         Strategy[]
+  achievements       Achievement[]
+  skills             UserSkill[]
+  userIntels         UserIntel[]
+  idempotencyRecords IdempotencyRecord[]
+  runs               Run[]
+  contractAttempts   ContractAttempt[]
+  runCards           RunCard[]
+
+  // 坑位系统：记录玩家踩过的坑和规避历史
+  pitfallHistory Json? // { encountered: [{pitfallId, questId, avoided, timestamp}], stats: {total: n, avoided: n} }
+
+  // NPC 信任系统：记录玩家对每个NPC的信任评分
+  trustScores Json? // { npc_lao_wang: 0.8, npc_da_v: 0.1, ... }
+  reputation  Json? // 各大阵营的声望 (JSON 格式)
+
+  // 心理状态系统：当前心理状态影响决策
+  psychologicalState Json? // { state: 'normal'|'overconfident'|'frustrated'|'fearful'|'revenge'|'fomo', intensity: 0-1, triggeredBy: string }
+}
+
+model Task {
+  id          String    @id @default(uuid())
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name        String
+  description String?
+  status      String    @default("pending")
+  type        String    @default("main")
+  createdAt   DateTime  @default(now())
+  completedAt DateTime?
+}
+
+model Order {
+  id              String           @id @default(uuid())
+  userId          String
+  user            User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  runId           String?
+  run             Run?             @relation(fields: [runId], references: [id], onDelete: SetNull)
+  attemptId       String?
+  attempt         ContractAttempt? @relation(fields: [attemptId], references: [id], onDelete: SetNull)
+  code            String // 合约代码 e.g., RB0
+  direction       String // "LONG" (做多) | "SHORT" (做空)
+  action          String // "OPEN" (开仓) | "CLOSE" (平仓)
+  type            String           @default("MARKET") // "MARKET" (市价) | "LIMIT" (限价) | "STOP" (止损/条件单)
+  price           Float? // 限价单或条件单的触发价格
+  stopPrice       Float? // 止损触发价
+  takeProfitPrice Float? // 止盈触发价
+  quantity        Int // 手数
+  leverage        Int              @default(10) // 杠杆倍数
+  status          String           @default("PENDING") // "PENDING" | "FILLED" | "CANCELED" | "REJECTED"
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+
+  @@index([userId, createdAt])
+  @@index([runId, createdAt])
+  @@index([attemptId, createdAt])
+}
+
+model Position {
+  id              String           @id @default(uuid())
+  userId          String
+  user            User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  runId           String?
+  run             Run?             @relation(fields: [runId], references: [id], onDelete: SetNull)
+  attemptId       String?
+  attempt         ContractAttempt? @relation(fields: [attemptId], references: [id], onDelete: SetNull)
+  code            String // 合约代码 e.g., RB0
+  direction       String // "LONG" | "SHORT"
+  quantity        Int // 当前持仓手数
+  avgPrice        Float // 持仓均价
+  leverage        Int              @default(10) // 杠杆倍数
+  margin          Float // 占用保证金
+  unrealizedPnl   Float            @default(0) // 未实现盈亏
+  stopLossPrice   Float? // 止损价 (针对持仓的硬止损)
+  takeProfitPrice Float? // 止盈价 (针对持仓的硬止盈)
+  status          String           @default("OPEN") // "OPEN" | "CLOSED" | "LIQUIDATED" (爆仓)
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+
+  @@index([userId, status, updatedAt])
+  @@index([runId, status, updatedAt])
+  @@index([attemptId, status, updatedAt])
+}
+
+model TradeRecord {
+  id          String           @id @default(uuid())
+  userId      String
+  user        User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  runId       String?
+  run         Run?             @relation(fields: [runId], references: [id], onDelete: SetNull)
+  attemptId   String?
+  attempt     ContractAttempt? @relation(fields: [attemptId], references: [id], onDelete: SetNull)
+  orderId     String? // 关联的委托单 ID（若是系统爆仓可为空）
+  code        String
+  direction   String // "LONG" | "SHORT"
+  action      String // "OPEN" | "CLOSE" | "LIQUIDATE" | "STOP_LOSS" | "TAKE_PROFIT"
+  price       Float // 成交价格
+  quantity    Int // 成交手数
+  realizedPnl Float            @default(0) // 实现盈亏（平仓时产生）
+  fee         Float            @default(0) // 手续费
+  slippage    Float            @default(0) // 滑点（不利价格偏差）
+  fundingFee  Float            @default(0) // 资金费率扣除
+  createdAt   DateTime         @default(now())
+
+  @@index([userId, createdAt])
+  @@index([runId, createdAt])
+  @@index([attemptId, createdAt])
+}
+
+model Strategy {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name      String
+  code      String
+  template  String?
+  returns   Float    @default(0)
+  sharpe    Float    @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Achievement {
+  id       String   @id @default(uuid())
+  userId   String
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type     String
+  name     String
+  earnedAt DateTime @default(now())
+}
+
+model UserSkill {
+  id         String    @id @default(uuid())
+  userId     String
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  skillId    String
+  branch     String
+  level      String
+  unlocked   Boolean   @default(false)
+  unlockedAt DateTime?
+
+  @@unique([userId, skillId])
+}
+
+model UserProgress {
+  id            String   @id @default(uuid())
+  userId        String   @unique
+  questProgress Json?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+model IdempotencyRecord {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  scope     String
+  key       String
+  response  Json
+  createdAt DateTime @default(now())
+
+  @@unique([userId, scope, key])
+  @@index([createdAt])
+}
+
+model Kline {
+  id        String   @id @default(uuid())
+  code      String
+  open      Float
+  high      Float
+  low       Float
+  close     Float
+  volume    Float
+  timestamp DateTime
+  createdAt DateTime @default(now())
+
+  @@unique([code, timestamp])
+  @@index([code, timestamp])
+}
+
+model UserIntel {
+  id       String   @id @default(uuid())
+  userId   String
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  newsId   String
+  news     News     @relation(fields: [newsId], references: [id], onDelete: Cascade)
+  boughtAt DateTime @default(now())
+
+  @@unique([userId, newsId])
+}
+
+model News {
+  id        String   @id @default(uuid())
+  title     String
+  content   String?
+  source    String   @default("System")
+  level     String   @default("info") // 'info' | 'warning' | 'urgent'
+  tier      String   @default("T2") // 'T0' | 'T1' | 'T2'
+  variety   String? // 相关品种，如 'RB'，可为空表示宏观
+  timestamp DateTime
+  releaseAt DateTime @default(now())
+  createdAt DateTime @default(now())
+
+  userIntels UserIntel[]
+
+  @@index([timestamp])
+  @@index([releaseAt])
+}
+
+model Run {
+  id         String    @id @default(uuid())
+  userId     String
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  seed       String?
+  difficulty String    @default("rookie")
+  status     String    @default("RUNNING")
+  activeKey  String?   @unique
+  score      Float     @default(0)
+  grade      String?
+  summary    Json?
+  metadata   Json?
+  startedAt  DateTime  @default(now())
+  finishedAt DateTime?
+
+  contractAttempts ContractAttempt[]
+  runCards         RunCard[]
+  orders           Order[]
+  positions        Position[]
+  tradeRecords     TradeRecord[]
+
+  @@index([userId, startedAt])
+  @@index([userId, status])
+}
+
+model ContractAttempt {
+  id              String    @id @default(uuid())
+  userId          String
+  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  runId           String
+  run             Run       @relation(fields: [runId], references: [id], onDelete: Cascade)
+  templateId      String
+  templateVersion String?
+  status          String    @default("IN_PROGRESS")
+  params          Json?
+  passed          Boolean?
+  score           Float     @default(0)
+  grade           String?
+  scoreBreakdown  Json?
+  runtimeSummary  Json?
+  linkedEntities  Json?
+  startedAt       DateTime  @default(now())
+  finishedAt      DateTime?
+
+  orders       Order[]
+  positions    Position[]
+  tradeRecords TradeRecord[]
+
+  @@index([userId, startedAt])
+  @@index([runId, startedAt])
+}
+
+model RunCard {
+  id         String    @id @default(uuid())
+  userId     String
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  runId      String
+  run        Run       @relation(fields: [runId], references: [id], onDelete: Cascade)
+  cardId     String
+  cardType   String
+  level      Int       @default(1)
+  source     String?
+  consumed   Boolean   @default(false)
+  consumedAt DateTime?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  @@unique([runId, cardId])
+  @@index([runId, cardType])
+  @@index([userId, createdAt])
+}

@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>风险管理 - AI + 期货量化交易教程</title>
+  <meta name="description" content="学习期货量化交易 风险管理 的完整教程">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+  <style>
+    :root {
+      --primary: #D97706;
+      --secondary: #059669;
+      --bg: #ffffff;
+      --bg-dark: #1f2937;
+      --text: #1f2937;
+      --text-dark: #f3f4f6;
+      --border: #e5e7eb;
+      --border-dark: #374151;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: var(--bg-dark);
+        --text: var(--text-dark);
+        --border: var(--border-dark);
+      }
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 1rem; }
+
+    nav {
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    nav .container {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      height: 64px;
+    }
+
+    nav a { text-decoration: none; color: var(--text); }
+    nav a:hover { color: var(--primary); }
+
+    .nav-links { display: flex; gap: 1.5rem; list-style: none; }
+    .nav-links a { font-weight: 500; }
+    .nav-links a.active { color: var(--primary); }
+
+    main { padding: 2rem 0; min-height: calc(100vh - 200px); }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+      font-size: 0.875rem;
+      font-weight: 500;
+    }
+
+    .badge-beginner { background: #dcfce7; color: #166534; }
+    .badge-intermediate { background: #fef3c7; color: #92400e; }
+    .badge-advanced { background: #fee2e2; color: #991b1b; }
+
+    .breadcrumb {
+      margin-bottom: 1rem;
+      font-size: 0.875rem;
+      color: #6b7280;
+    }
+
+    .breadcrumb a { color: var(--primary); text-decoration: none; }
+    .breadcrumb a:hover { text-decoration: underline; }
+
+    .meta {
+      margin-bottom: 1.5rem;
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .content {
+      max-width: 800px;
+    }
+
+    .content h1 { font-size: 2rem; margin-bottom: 1rem; color: var(--text); }
+    .content h2 { font-size: 1.5rem; margin-top: 2rem; margin-bottom: 1rem; color: var(--primary); border-bottom: 2px solid var(--primary); padding-bottom: 0.5rem; }
+    .content h3 { font-size: 1.25rem; margin-top: 1.5rem; margin-bottom: 0.75rem; }
+    .content h4 { font-size: 1.1rem; margin-top: 1.25rem; margin-bottom: 0.5rem; }
+
+    .content p { margin-bottom: 1rem; }
+
+    .content ul, .content ol { margin-bottom: 1rem; padding-left: 1.5rem; }
+    .content li { margin-bottom: 0.5rem; }
+
+    .content pre {
+      background: #1f2937;
+      color: #f3f4f6;
+      padding: 1rem;
+      border-radius: 0.5rem;
+      overflow-x: auto;
+      margin-bottom: 1rem;
+    }
+
+    .content code {
+      font-family: 'Monaco', 'Menlo', monospace;
+      font-size: 0.9rem;
+    }
+
+    .content :not(pre) > code {
+      background: #f3f4f6;
+      padding: 0.2rem 0.4rem;
+      border-radius: 0.25rem;
+      color: var(--primary);
+    }
+
+    .content blockquote {
+      border-left: 4px solid var(--primary);
+      padding-left: 1rem;
+      margin: 1rem 0;
+      color: #6b7280;
+      background: #f9fafb;
+      padding: 1rem;
+      border-radius: 0 0.5rem 0.5rem 0;
+    }
+
+    .content table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 1rem;
+    }
+
+    .content th, .content td {
+      border: 1px solid var(--border);
+      padding: 0.75rem;
+      text-align: left;
+    }
+
+    .content th {
+      background: #f9fafb;
+      font-weight: 600;
+    }
+
+    .content a { color: var(--primary); text-decoration: none; }
+    .content a:hover { text-decoration: underline; }
+
+    .content hr {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 2rem 0;
+    }
+
+    /* 布局 */
+    .layout-wrapper {
+      display: flex;
+      gap: 2rem;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .sidebar-toc {
+      width: 260px;
+      flex-shrink: 0;
+      position: sticky;
+      top: 80px;
+      height: calc(100vh - 100px);
+      overflow-y: auto;
+      padding-right: 1rem;
+    }
+
+    .sidebar-toc-inner {
+      background: #f9fafb;
+      padding: 1rem;
+      border-radius: 0.5rem;
+    }
+
+    .sidebar-toc h3 {
+      font-size: 1rem;
+      margin-bottom: 0.75rem;
+      color: var(--text);
+    }
+
+    .toc-list {
+      list-style: none;
+      padding: 0;
+    }
+
+    .toc-item {
+      margin-bottom: 0.5rem;
+    }
+
+    .toc-item a {
+      color: #6b7280;
+      text-decoration: none;
+      font-size: 0.875rem;
+    }
+
+    .toc-item a:hover {
+      color: var(--primary);
+    }
+
+    .toc-h3 { padding-left: 1rem; }
+    .toc-h4 { padding-left: 2rem; }
+
+    .main-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    /* 导航按钮 */
+    .nav-buttons {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 3rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .nav-buttons a {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.75rem 1.5rem;
+      background: var(--primary);
+      color: white;
+      border-radius: 0.5rem;
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .nav-buttons a:hover { background: #b45309; }
+
+    /* 响应式设计 */
+    @media (max-width: 1024px) {
+      .sidebar-toc {
+        display: none;
+      }
+    }
+
+    @media (max-width: 768px) {
+      nav .container {
+        flex-direction: column;
+        height: auto;
+        padding: 1rem;
+      }
+
+      .nav-links {
+        margin-top: 1rem;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+
+      .content h1 { font-size: 1.5rem; }
+      .content h2 { font-size: 1.25rem; }
+    }
+
+    /* Mermaid 图表 */
+    .mermaid {
+      background: #f9fafb;
+      padding: 1rem;
+      border-radius: 0.5rem;
+      margin-bottom: 1rem;
+      text-align: center;
+    }
+
+    footer {
+      background: #1f2937;
+      color: #f3f4f6;
+      padding: 2rem 0;
+      margin-top: 4rem;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="container">
+      <a href="/index.html" style="font-weight: bold; font-size: 1.25rem;">AI + 期货量化交易教程</a>
+      <ul class="nav-links">
+        <li><a href="/index.html">首页</a></li>
+        <li><a href="/content/modules.html">教程目录</a></li>
+        <li><a href="/content/appendix-varieties.html">品种速查</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main>
+    <div class="container">
+      
+      <div class="layout-wrapper">
+        
+      <aside class="sidebar-toc">
+        <div class="sidebar-toc-inner">
+          <h3>📑 目录</h3>
+          <ul class="toc-list"><li class="toc-item toc-h2"><a href="#为什么风险管理重要">为什么风险管理重要？</a></li><li class="toc-item toc-h2"><a href="#一-仓位管理">一、仓位管理</a></li><li class="toc-item toc-h3"><a href="#什么是仓位">什么是仓位？</a></li><li class="toc-item toc-h3"><a href="#仓位管理方法">仓位管理方法</a></li><li class="toc-item toc-h3"><a href="#固定比例仓位">固定比例仓位</a></li><li class="toc-item toc-h3"><a href="#波动率调整仓位">波动率调整仓位</a></li><li class="toc-item toc-h2"><a href="#二-止损策略">二、止损策略</a></li><li class="toc-item toc-h3"><a href="#止损类型">止损类型</a></li><li class="toc-item toc-h3"><a href="#固定比例止损">固定比例止损</a></li><li class="toc-item toc-h3"><a href="#atr止损">ATR止损</a></li><li class="toc-item toc-h3"><a href="#移动止损">移动止损</a></li><li class="toc-item toc-h2"><a href="#三-资金管理">三、资金管理</a></li><li class="toc-item toc-h3"><a href="#资金管理原则">资金管理原则</a></li><li class="toc-item toc-h3"><a href="#资金管理器">资金管理器</a></li><li class="toc-item toc-h2"><a href="#四-风险监控">四、风险监控</a></li><li class="toc-item toc-h3"><a href="#风险监控指标">风险监控指标</a></li><li class="toc-item toc-h3"><a href="#风险监控代码">风险监控代码</a></li><li class="toc-item toc-h2"><a href="#try-it-now">🎯 Try It Now</a></li><li class="toc-item toc-h3"><a href="#练习-1-计算仓位">练习 1：计算仓位</a></li><li class="toc-item toc-h3"><a href="#练习-2-设置止损">练习 2：设置止损</a></li><li class="toc-item toc-h3"><a href="#练习-3-使用资金管理器">练习 3：使用资金管理器</a></li><li class="toc-item toc-h2"><a href="#常见问题">常见问题</a></li><li class="toc-item toc-h3"><a href="#q-止损比例设多少合适">Q: 止损比例设多少合适？</a></li><li class="toc-item toc-h3"><a href="#q-止损后价格反弹怎么办">Q: 止损后价格反弹怎么办？</a></li><li class="toc-item toc-h3"><a href="#q-仓位太轻赚不到钱">Q: 仓位太轻赚不到钱？</a></li><li class="toc-item toc-h2"><a href="#下一章预告">下一章预告</a></li></ul>
+        </div>
+      </aside>
+    
+        <div class="main-content">
+          <article>
+            <nav class="breadcrumb">
+              <a href="/index.html">首页</a> / <a href="/content/modules.html">教程</a> / 风险管理
+            </nav>
+
+            <div class="meta">
+              <span class="badge badge-advanced">
+                🔴 高级
+              </span>
+            </div>
+
+            <div class="content">
+              <blockquote>🔴 <strong>高级</strong> | ⏱ 80 分钟</blockquote>
+<strong>你将学会：</strong> 理解风险管理的重要性，学会仓位管理和止损策略，建立资金管理体系。
+<h1>风险管理</h1>
+<h2 id="为什么风险管理重要">为什么风险管理重要？</h2>
+<pre><code class="language-">交易真相：
+
+10次交易，9次盈利，每次赚10%：
+总盈利 = 10% × 9 = 90%
+
+但如果1次亏损50%：
+最终资金 = (1 + 90%) × (1 - 50%) = 95%
+
+即使90%胜率，一次大亏损可能抹平所有盈利！
+
+风险管理的目的：
+1. 避免单次大亏损
+2. 控制整体风险
+3. 保护本金，长期生存
+</code></pre>
+<h2 id="一-仓位管理">一、仓位管理</h2>
+<h3 id="什么是仓位">什么是仓位？</h3>
+<pre><code class="language-">仓位 = 实际投入资金 / 总资金
+
+例子：
+总资金：10万
+做1手螺纹钢（保证金4000）
+仓位 = 4000 / 100000 = 4%
+</code></pre>
+<h3 id="仓位管理方法">仓位管理方法</h3>
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>说明</th>
+<th>特点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>固定仓位</strong></td>
+<td>每次交易固定手数</td>
+<td>简单，但风险不均</td>
+</tr>
+<tr>
+<td><strong>固定比例</strong></td>
+<td>每次用总资金的固定比例</td>
+<td>风险均匀</td>
+</tr>
+<tr>
+<td><strong>凯利公式</strong></td>
+<td>根据胜率和赔率计算</td>
+<td>理论最优，实际难用</td>
+</tr>
+<tr>
+<td><strong>风险平价</strong></td>
+<td>根据波动分配</td>
+<td>专业常用</td>
+</tr>
+</tbody>
+</table>
+<h3 id="固定比例仓位">固定比例仓位</h3>
+<pre><code class="language-python">&quot;&quot;&quot;
+固定比例仓位管理
+文件：position_management.py
+&quot;&quot;&quot;
+
+class FixedRatioPosition:
+    &quot;&quot;&quot;固定比例仓位管理&quot;&quot;&quot;
+    
+    def __init__(self, total_capital, risk_ratio=0.02):
+        &quot;&quot;&quot;
+        参数：
+        - total_capital: 总资金
+        - risk_ratio: 单笔风险比例（默认2%）
+        &quot;&quot;&quot;
+        self.total_capital = total_capital
+        self.risk_ratio = risk_ratio
+    
+    def calculate_position(self, entry_price, stop_loss_price, lot_size=10):
+        &quot;&quot;&quot;
+        计算仓位
+        
+        参数：
+        - entry_price: 入场价格
+        - stop_loss_price: 止损价格
+        - lot_size: 每手数量
+        
+        返回：
+        - 建议手数
+        &quot;&quot;&quot;
+        # 单笔最大亏损
+        max_loss = self.total_capital * self.risk_ratio
+        
+        # 每手最大亏损
+        loss_per_lot = abs(entry_price - stop_loss_price) * lot_size
+        
+        # 计算手数
+        lots = int(max_loss / loss_per_lot) if loss_per_lot &gt; 0 else 0
+        
+        # 计算实际风险
+        actual_risk = lots * loss_per_lot
+        actual_risk_ratio = actual_risk / self.total_capital * 100
+        
+        return {
+            &#039;建议手数&#039;: lots,
+            &#039;最大亏损&#039;: max_loss,
+            &#039;每手亏损&#039;: loss_per_lot,
+            &#039;实际风险比例&#039;: actual_risk_ratio
+        }
+
+# 使用示例
+if __name__ == &quot;__main__&quot;:
+    position = FixedRatioPosition(100000, risk_ratio=0.02)
+    
+    result = position.calculate_position(
+        entry_price=3800,
+        stop_loss_price=3700,
+        lot_size=10
+    )
+    
+    print(f&quot;总资金: 100000元&quot;)
+    print(f&quot;入场价格: 3800&quot;)
+    print(f&quot;止损价格: 3700&quot;)
+    print(f&quot;建议手数: {result[&#039;建议手数&#039;]}&quot;)
+    print(f&quot;实际风险: {result[&#039;实际风险比例&#039;]:.2f}%&quot;)
+</code></pre>
+<h3 id="波动率调整仓位">波动率调整仓位</h3>
+<pre><code class="language-python">&quot;&quot;&quot;
+波动率调整仓位
+&quot;&quot;&quot;
+
+class VolatilityAdjustedPosition:
+    &quot;&quot;&quot;波动率调整仓位&quot;&quot;&quot;
+    
+    def __init__(self, total_capital, target_volatility=0.02):
+        &quot;&quot;&quot;
+        参数：
+        - total_capital: 总资金
+        - target_volatility: 目标波动率
+        &quot;&quot;&quot;
+        self.total_capital = total_capital
+        self.target_volatility = target_volatility
+    
+    def calculate_position(self, historical_prices, lot_size=10):
+        &quot;&quot;&quot;
+        根据历史波动率计算仓位
+        
+        参数：
+        - historical_prices: 历史价格序列
+        - lot_size: 每手数量
+        &quot;&quot;&quot;
+        import numpy as np
+        
+        # 计算日收益率
+        returns = historical_prices.pct_change().dropna()
+        
+        # 计算年化波动率
+        daily_vol = returns.std()
+        annual_vol = daily_vol * np.sqrt(252)
+        
+        # 计算仓位比例
+        position_ratio = self.target_volatility / annual_vol
+        
+        # 限制仓位比例
+        position_ratio = min(position_ratio, 0.3)  # 最高30%
+        
+        # 计算手数（假设当前价格）
+        current_price = historical_prices.iloc[-1]
+        margin_per_lot = current_price * lot_size * 0.1
+        max_lots = int(self.total_capital * position_ratio / margin_per_lot)
+        
+        return {
+            &#039;年化波动率&#039;: annual_vol,
+            &#039;建议仓位比例&#039;: position_ratio * 100,
+            &#039;建议手数&#039;: max_lots
+        }
+</code></pre>
+<h2 id="二-止损策略">二、止损策略</h2>
+<h3 id="止损类型">止损类型</h3>
+<table>
+<thead>
+<tr>
+<th>类型</th>
+<th>说明</th>
+<th>优点</th>
+<th>缺点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>固定比例止损</strong></td>
+<td>亏损X%止损</td>
+<td>简单</td>
+<td>可能太紧或太宽</td>
+</tr>
+<tr>
+<td><strong>技术止损</strong></td>
+<td>跌破支撑位止损</td>
+<td>结合技术</td>
+<td>支撑位可能失效</td>
+</tr>
+<tr>
+<td><strong>波动止损</strong></td>
+<td>基于ATR止损</td>
+<td>适应波动</td>
+<td>计算复杂</td>
+</tr>
+<tr>
+<td><strong>时间止损</strong></td>
+<td>持仓N天止损</td>
+<td>避免长期套牢</td>
+<td>可能错过反转</td>
+</tr>
+</tbody>
+</table>
+<h3 id="固定比例止损">固定比例止损</h3>
+<pre><code class="language-python">class FixedStopLoss:
+    &quot;&quot;&quot;固定比例止损&quot;&quot;&quot;
+    
+    def __init__(self, stop_loss_pct=0.03):
+        &quot;&quot;&quot;
+        参数：
+        - stop_loss_pct: 止损比例（默认3%）
+        &quot;&quot;&quot;
+        self.stop_loss_pct = stop_loss_pct
+    
+    def calculate_stop_price(self, entry_price, direction=&#039;long&#039;):
+        &quot;&quot;&quot;
+        计算止损价格
+        
+        参数：
+        - entry_price: 入场价格
+        - direction: 方向（long/short）
+        
+        返回：
+        - 止损价格
+        &quot;&quot;&quot;
+        if direction == &#039;long&#039;:
+            return entry_price * (1 - self.stop_loss_pct)
+        else:
+            return entry_price * (1 + self.stop_loss_pct)
+    
+    def check_stop_loss(self, entry_price, current_price, direction=&#039;long&#039;):
+        &quot;&quot;&quot;
+        检查是否触发止损
+        
+        返回：
+        - 是否触发止损
+        - 当前盈亏比例
+        &quot;&quot;&quot;
+        if direction == &#039;long&#039;:
+            pnl_pct = (current_price - entry_price) / entry_price
+        else:
+            pnl_pct = (entry_price - current_price) / entry_price
+        
+        triggered = pnl_pct &lt;= -self.stop_loss_pct
+        
+        return triggered, pnl_pct
+</code></pre>
+<h3 id="atr止损">ATR止损</h3>
+<pre><code class="language-python">class ATRStopLoss:
+    &quot;&quot;&quot;ATR止损&quot;&quot;&quot;
+    
+    def __init__(self, atr_multiplier=2):
+        &quot;&quot;&quot;
+        参数：
+        - atr_multiplier: ATR倍数
+        &quot;&quot;&quot;
+        self.atr_multiplier = atr_multiplier
+    
+    def calculate_atr(self, high, low, close, period=14):
+        &quot;&quot;&quot;计算ATR&quot;&quot;&quot;
+        import numpy as np
+        
+        tr1 = high - low
+        tr2 = abs(high - close.shift(1))
+        tr3 = abs(low - close.shift(1))
+        
+        tr = pd.concat([tr1, tr2, tr3], axis=1).max(axis=1)
+        atr = tr.rolling(window=period).mean()
+        
+        return atr
+    
+    def calculate_stop_price(self, entry_price, atr, direction=&#039;long&#039;):
+        &quot;&quot;&quot;计算止损价格&quot;&quot;&quot;
+        if direction == &#039;long&#039;:
+            return entry_price - atr * self.atr_multiplier
+        else:
+            return entry_price + atr * self.atr_multiplier
+</code></pre>
+<h3 id="移动止损">移动止损</h3>
+<pre><code class="language-python">class TrailingStopLoss:
+    &quot;&quot;&quot;移动止损&quot;&quot;&quot;
+    
+    def __init__(self, trail_pct=0.03):
+        &quot;&quot;&quot;
+        参数：
+        - trail_pct: 移动止损比例
+        &quot;&quot;&quot;
+        self.trail_pct = trail_pct
+        self.highest_price = None
+    
+    def update(self, current_price, direction=&#039;long&#039;):
+        &quot;&quot;&quot;
+        更新止损
+        
+        参数：
+        - current_price: 当前价格
+        - direction: 方向
+        
+        返回：
+        - 是否触发止损
+        - 当前止损价格
+        &quot;&quot;&quot;
+        if self.highest_price is None:
+            self.highest_price = current_price
+            return False, self.calculate_stop_price()
+        
+        if direction == &#039;long&#039;:
+            # 多头：价格上涨时更新最高价
+            if current_price &gt; self.highest_price:
+                self.highest_price = current_price
+            
+            stop_price = self.highest_price * (1 - self.trail_pct)
+            triggered = current_price &lt;= stop_price
+        
+        else:
+            # 空头：价格下跌时更新最低价
+            if current_price &lt; self.highest_price:
+                self.highest_price = current_price
+            
+            stop_price = self.highest_price * (1 + self.trail_pct)
+            triggered = current_price &gt;= stop_price
+        
+        return triggered, stop_price
+    
+    def calculate_stop_price(self):
+        &quot;&quot;&quot;计算当前止损价格&quot;&quot;&quot;
+        if self.highest_price is None:
+            return None
+        return self.highest_price * (1 - self.trail_pct)
+</code></pre>
+<h2 id="三-资金管理">三、资金管理</h2>
+<h3 id="资金管理原则">资金管理原则</h3>
+<pre><code class="language-">原则1：不要满仓
+- 永远保留一部分现金
+- 应对意外情况和机会
+
+原则2：单笔风险有限
+- 单笔最大亏损不超过总资金2%
+- 避免一次交易重伤
+
+原则3：总风险有限
+- 所有持仓总风险不超过总资金10%
+- 避免系统性风险
+
+原则4：盈利后可加仓
+- 用盈利的钱加仓
+- 不要亏损加仓
+
+原则5：亏损后减仓
+- 连续亏损时减小仓位
+- 保护本金
+</code></pre>
+<h3 id="资金管理器">资金管理器</h3>
+<pre><code class="language-python">&quot;&quot;&quot;
+资金管理器
+文件：money_management.py
+&quot;&quot;&quot;
+
+class MoneyManager:
+    &quot;&quot;&quot;资金管理器&quot;&quot;&quot;
+    
+    def __init__(self, total_capital, 
+                 max_single_risk=0.02, 
+                 max_total_risk=0.10,
+                 max_position_ratio=0.30):
+        &quot;&quot;&quot;
+        参数：
+        - total_capital: 总资金
+        - max_single_risk: 单笔最大风险比例
+        - max_total_risk: 总风险比例
+        - max_position_ratio: 最大仓位比例
+        &quot;&quot;&quot;
+        self.total_capital = total_capital
+        self.max_single_risk = max_single_risk
+        self.max_total_risk = max_total_risk
+        self.max_position_ratio = max_position_ratio
+        
+        self.positions = {}  # 持仓记录
+        self.current_risk = 0  # 当前总风险
+    
+    def can_open_position(self, symbol, risk_amount):
+        &quot;&quot;&quot;
+        检查是否可以开仓
+        
+        参数：
+        - symbol: 品种代码
+        - risk_amount: 拟开仓风险金额
+        
+        返回：
+        - 是否可以开仓
+        - 原因
+        &quot;&quot;&quot;
+        # 检查单笔风险
+        if risk_amount &gt; self.total_capital * self.max_single_risk:
+            return False, &quot;单笔风险超过限制&quot;
+        
+        # 检查总风险
+        if self.current_risk + risk_amount &gt; self.total_capital * self.max_total_risk:
+            return False, &quot;总风险超过限制&quot;
+        
+        return True, &quot;可以开仓&quot;
+    
+    def open_position(self, symbol, lots, entry_price, stop_loss_price):
+        &quot;&quot;&quot;开仓&quot;&quot;&quot;
+        # 计算风险
+        risk_per_lot = abs(entry_price - stop_loss_price) * 10
+        total_risk = risk_per_lot * lots
+        
+        # 检查是否可以开仓
+        can_open, reason = self.can_open_position(symbol, total_risk)
+        
+        if can_open:
+            self.positions[symbol] = {
+                &#039;lots&#039;: lots,
+                &#039;entry_price&#039;: entry_price,
+                &#039;stop_loss_price&#039;: stop_loss_price,
+                &#039;risk&#039;: total_risk
+            }
+            self.current_risk += total_risk
+            return True, reason
+        else:
+            return False, reason
+    
+    def close_position(self, symbol):
+        &quot;&quot;&quot;平仓&quot;&quot;&quot;
+        if symbol in self.positions:
+            self.current_risk -= self.positions[symbol][&#039;risk&#039;]
+            del self.positions[symbol]
+    
+    def update_stop_loss(self, symbol, new_stop_loss):
+        &quot;&quot;&quot;更新止损&quot;&quot;&quot;
+        if symbol in self.positions:
+            pos = self.positions[symbol]
+            old_risk = pos[&#039;risk&#039;]
+            
+            # 重新计算风险
+            new_risk = abs(pos[&#039;entry_price&#039;] - new_stop_loss) * 10 * pos[&#039;lots&#039;]
+            
+            # 更新
+            pos[&#039;stop_loss_price&#039;] = new_stop_loss
+            pos[&#039;risk&#039;] = new_risk
+            
+            self.current_risk = self.current_risk - old_risk + new_risk
+    
+    def get_status(self):
+        &quot;&quot;&quot;获取当前状态&quot;&quot;&quot;
+        return {
+            &#039;总资金&#039;: self.total_capital,
+            &#039;当前持仓&#039;: len(self.positions),
+            &#039;当前风险&#039;: self.current_risk,
+            &#039;风险比例&#039;: self.current_risk / self.total_capital * 100,
+            &#039;可用资金&#039;: self.total_capital * self.max_position_ratio - self.current_risk
+        }
+</code></pre>
+<h2 id="四-风险监控">四、风险监控</h2>
+<h3 id="风险监控指标">风险监控指标</h3>
+<table>
+<thead>
+<tr>
+<th>指标</th>
+<th>说明</th>
+<th>警戒值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>单笔风险</strong></td>
+<td>单笔交易最大亏损占比</td>
+<td>> 2%</td>
+</tr>
+<tr>
+<td><strong>总风险</strong></td>
+<td>所有持仓风险占比</td>
+<td>> 10%</td>
+</tr>
+<tr>
+<td><strong>最大回撤</strong></td>
+<td>从高点到低点跌幅</td>
+<td>> 20%</td>
+</tr>
+<tr>
+<td><strong>连续亏损</strong></td>
+<td>连续亏损次数</td>
+<td>> 5次</td>
+</tr>
+<tr>
+<td><strong>仓位比例</strong></td>
+<td>总仓位/总资金</td>
+<td>> 50%</td>
+</tr>
+</tbody>
+</table>
+<h3 id="风险监控代码">风险监控代码</h3>
+<pre><code class="language-python">class RiskMonitor:
+    &quot;&quot;&quot;风险监控&quot;&quot;&quot;
+    
+    def __init__(self, money_manager):
+        self.money_manager = money_manager
+        self.alerts = []
+    
+    def check_risk(self, current_capital):
+        &quot;&quot;&quot;检查风险&quot;&quot;&quot;
+        status = self.money_manager.get_status()
+        
+        # 检查各项指标
+        self._check_drawdown(current_capital)
+        self._check_position_ratio(status)
+        self._check_risk_ratio(status)
+        
+        return self.alerts
+    
+    def _check_drawdown(self, current_capital):
+        &quot;&quot;&quot;检查回撤&quot;&quot;&quot;
+        drawdown = (self.money_manager.total_capital - current_capital) / self.money_manager.total_capital
+        
+        if drawdown &gt; 0.2:
+            self.alerts.append({
+                &#039;type&#039;: &#039;CRITICAL&#039;,
+                &#039;message&#039;: f&#039;回撤超过20%，当前回撤: {drawdown*100:.1f}%&#039;,
+                &#039;action&#039;: &#039;建议减仓或暂停交易&#039;
+            })
+        elif drawdown &gt; 0.1:
+            self.alerts.append({
+                &#039;type&#039;: &#039;WARNING&#039;,
+                &#039;message&#039;: f&#039;回撤超过10%，当前回撤: {drawdown*100:.1f}%&#039;,
+                &#039;action&#039;: &#039;注意风险控制&#039;
+            })
+    
+    def _check_position_ratio(self, status):
+        &quot;&quot;&quot;检查仓位比例&quot;&quot;&quot;
+        position_ratio = status[&#039;当前风险&#039;] / status[&#039;总资金&#039;]
+        
+        if position_ratio &gt; 0.3:
+            self.alerts.append({
+                &#039;type&#039;: &#039;WARNING&#039;,
+                &#039;message&#039;: f&#039;仓位比例较高: {position_ratio*100:.1f}%&#039;,
+                &#039;action&#039;: &#039;考虑降低仓位&#039;
+            })
+    
+    def _check_risk_ratio(self, status):
+        &quot;&quot;&quot;检查风险比例&quot;&quot;&quot;
+        if status[&#039;风险比例&#039;] &gt; 10:
+            self.alerts.append({
+                &#039;type&#039;: &#039;WARNING&#039;,
+                &#039;message&#039;: f&#039;总风险比例过高: {status[&quot;风险比例&quot;]:.1f}%&#039;,
+                &#039;action&#039;: &#039;考虑减少持仓&#039;
+            })
+</code></pre>
+<h2 id="try-it-now">🎯 Try It Now</h2>
+<h3 id="练习-1-计算仓位">练习 1：计算仓位</h3>
+<pre><code class="language-python">from position_management import FixedRatioPosition
+
+position = FixedRatioPosition(100000, risk_ratio=0.02)
+
+result = position.calculate_position(
+    entry_price=3800,
+    stop_loss_price=3700,
+    lot_size=10
+)
+
+print(result)
+</code></pre>
+<h3 id="练习-2-设置止损">练习 2：设置止损</h3>
+<pre><code class="language-python">from position_management import FixedStopLoss
+
+stop_loss = FixedStopLoss(stop_loss_pct=0.03)
+
+entry = 3800
+stop_price = stop_loss.calculate_stop_price(entry, direction=&#039;long&#039;)
+print(f&quot;入场: {entry}, 止损: {stop_price}&quot;)
+</code></pre>
+<h3 id="练习-3-使用资金管理器">练习 3：使用资金管理器</h3>
+<pre><code class="language-python">from money_management import MoneyManager
+
+manager = MoneyManager(100000)
+
+# 尝试开仓
+can_open, reason = manager.open_position(
+    symbol=&#039;RB0&#039;,
+    lots=2,
+    entry_price=3800,
+    stop_loss_price=3700
+)
+
+print(f&quot;开仓结果: {can_open}, 原因: {reason}&quot;)
+print(f&quot;当前状态: {manager.get_status()}&quot;)
+</code></pre>
+<h2 id="常见问题">常见问题</h2>
+<h3 id="q-止损比例设多少合适">Q: 止损比例设多少合适？</h3>
+<strong>A: 一般建议2%-5%。</strong>
+<ul><li>波动大的品种（镍、原油）：5%</li>
+<li>波动中的品种（螺纹钢）：3%</li>
+<li>波动小的品种（玉米）：2%</li>
+
+</ul>
+<h3 id="q-止损后价格反弹怎么办">Q: 止损后价格反弹怎么办？</h3>
+<strong>A: 这是正常现象，接受它。</strong>
+<ul><li>止损是为了保护本金</li>
+<li>有些止损会"假突破"</li>
+<li>长期看止损是必要的</li>
+
+</ul>
+<h3 id="q-仓位太轻赚不到钱">Q: 仓位太轻赚不到钱？</h3>
+<strong>A: 宁可少赚，不要大亏。</strong>
+<ul><li>小仓位可以长期生存</li>
+<li>大仓位一次就可能出局</li>
+<li>先活下来，再追求收益</li>
+
+</ul>
+<h2 id="下一章预告">下一章预告</h2>
+<p>你已经掌握风险管理了。下一章学习如何用机器学习提升策略。</p>
+<p>下一章，我们学习 <strong>机器学习应用</strong>：</p>
+<ul><li>机器学习基本概念</li>
+<li>用AI预测价格方向</li>
+<li>特征工程方法</li>
+
+</ul>
+<p>继续 → <a href="24-machine-learning.html">机器学习应用</a></p>
+            </div>
+
+            
+    <div class="nav-buttons">
+      <a href="/content/22-fundamental-quant.html">← 基本面量化</a>
+      <a href="/content/24-machine-learning.html">机器学习应用 →</a>
+    </div>
+  
+          </article>
+        </div>
+      </div>
+    
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>© 2026 AI + 期货量化交易教程</p>
+    </div>
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-python.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-bash.min.js"></script>
+</body>
+</html>

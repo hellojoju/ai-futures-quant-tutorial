@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>程序化交易接口 - AI + 期货量化交易教程</title>
+  <meta name="description" content="学习期货量化交易 程序化交易接口 的完整教程">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+  <style>
+    :root {
+      --primary: #D97706;
+      --secondary: #059669;
+      --bg: #ffffff;
+      --bg-dark: #1f2937;
+      --text: #1f2937;
+      --text-dark: #f3f4f6;
+      --border: #e5e7eb;
+      --border-dark: #374151;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: var(--bg-dark);
+        --text: var(--text-dark);
+        --border: var(--border-dark);
+      }
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 1rem; }
+
+    nav {
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    nav .container {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      height: 64px;
+    }
+
+    nav a { text-decoration: none; color: var(--text); }
+    nav a:hover { color: var(--primary); }
+
+    .nav-links { display: flex; gap: 1.5rem; list-style: none; }
+    .nav-links a { font-weight: 500; }
+    .nav-links a.active { color: var(--primary); }
+
+    main { padding: 2rem 0; min-height: calc(100vh - 200px); }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+      font-size: 0.875rem;
+      font-weight: 500;
+    }
+
+    .badge-beginner { background: #dcfce7; color: #166534; }
+    .badge-intermediate { background: #fef3c7; color: #92400e; }
+    .badge-advanced { background: #fee2e2; color: #991b1b; }
+
+    .breadcrumb {
+      margin-bottom: 1rem;
+      font-size: 0.875rem;
+      color: #6b7280;
+    }
+
+    .breadcrumb a { color: var(--primary); text-decoration: none; }
+    .breadcrumb a:hover { text-decoration: underline; }
+
+    .meta {
+      margin-bottom: 1.5rem;
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .content {
+      max-width: 800px;
+    }
+
+    .content h1 { font-size: 2rem; margin-bottom: 1rem; color: var(--text); }
+    .content h2 { font-size: 1.5rem; margin-top: 2rem; margin-bottom: 1rem; color: var(--primary); border-bottom: 2px solid var(--primary); padding-bottom: 0.5rem; }
+    .content h3 { font-size: 1.25rem; margin-top: 1.5rem; margin-bottom: 0.75rem; }
+    .content h4 { font-size: 1.1rem; margin-top: 1.25rem; margin-bottom: 0.5rem; }
+
+    .content p { margin-bottom: 1rem; }
+
+    .content ul, .content ol { margin-bottom: 1rem; padding-left: 1.5rem; }
+    .content li { margin-bottom: 0.5rem; }
+
+    .content pre {
+      background: #1f2937;
+      color: #f3f4f6;
+      padding: 1rem;
+      border-radius: 0.5rem;
+      overflow-x: auto;
+      margin-bottom: 1rem;
+    }
+
+    .content code {
+      font-family: 'Monaco', 'Menlo', monospace;
+      font-size: 0.9rem;
+    }
+
+    .content :not(pre) > code {
+      background: #f3f4f6;
+      padding: 0.2rem 0.4rem;
+      border-radius: 0.25rem;
+      color: var(--primary);
+    }
+
+    .content blockquote {
+      border-left: 4px solid var(--primary);
+      padding-left: 1rem;
+      margin: 1rem 0;
+      color: #6b7280;
+      background: #f9fafb;
+      padding: 1rem;
+      border-radius: 0 0.5rem 0.5rem 0;
+    }
+
+    .content table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 1rem;
+    }
+
+    .content th, .content td {
+      border: 1px solid var(--border);
+      padding: 0.75rem;
+      text-align: left;
+    }
+
+    .content th {
+      background: #f9fafb;
+      font-weight: 600;
+    }
+
+    .content a { color: var(--primary); text-decoration: none; }
+    .content a:hover { text-decoration: underline; }
+
+    .content hr {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 2rem 0;
+    }
+
+    /* 布局 */
+    .layout-wrapper {
+      display: flex;
+      gap: 2rem;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .sidebar-toc {
+      width: 260px;
+      flex-shrink: 0;
+      position: sticky;
+      top: 80px;
+      height: calc(100vh - 100px);
+      overflow-y: auto;
+      padding-right: 1rem;
+    }
+
+    .sidebar-toc-inner {
+      background: #f9fafb;
+      padding: 1rem;
+      border-radius: 0.5rem;
+    }
+
+    .sidebar-toc h3 {
+      font-size: 1rem;
+      margin-bottom: 0.75rem;
+      color: var(--text);
+    }
+
+    .toc-list {
+      list-style: none;
+      padding: 0;
+    }
+
+    .toc-item {
+      margin-bottom: 0.5rem;
+    }
+
+    .toc-item a {
+      color: #6b7280;
+      text-decoration: none;
+      font-size: 0.875rem;
+    }
+
+    .toc-item a:hover {
+      color: var(--primary);
+    }
+
+    .toc-h3 { padding-left: 1rem; }
+    .toc-h4 { padding-left: 2rem; }
+
+    .main-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    /* 导航按钮 */
+    .nav-buttons {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 3rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .nav-buttons a {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.75rem 1.5rem;
+      background: var(--primary);
+      color: white;
+      border-radius: 0.5rem;
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .nav-buttons a:hover { background: #b45309; }
+
+    /* 响应式设计 */
+    @media (max-width: 1024px) {
+      .sidebar-toc {
+        display: none;
+      }
+    }
+
+    @media (max-width: 768px) {
+      nav .container {
+        flex-direction: column;
+        height: auto;
+        padding: 1rem;
+      }
+
+      .nav-links {
+        margin-top: 1rem;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+
+      .content h1 { font-size: 1.5rem; }
+      .content h2 { font-size: 1.25rem; }
+    }
+
+    /* Mermaid 图表 */
+    .mermaid {
+      background: #f9fafb;
+      padding: 1rem;
+      border-radius: 0.5rem;
+      margin-bottom: 1rem;
+      text-align: center;
+    }
+
+    footer {
+      background: #1f2937;
+      color: #f3f4f6;
+      padding: 2rem 0;
+      margin-top: 4rem;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="container">
+      <a href="/index.html" style="font-weight: bold; font-size: 1.25rem;">AI + 期货量化交易教程</a>
+      <ul class="nav-links">
+        <li><a href="/index.html">首页</a></li>
+        <li><a href="/content/modules.html">教程目录</a></li>
+        <li><a href="/content/appendix-varieties.html">品种速查</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main>
+    <div class="container">
+      
+      <div class="layout-wrapper">
+        
+      <aside class="sidebar-toc">
+        <div class="sidebar-toc-inner">
+          <h3>📑 目录</h3>
+          <ul class="toc-list"><li class="toc-item toc-h2"><a href="#什么是程序化交易">什么是程序化交易？</a></li><li class="toc-item toc-h2"><a href="#一-国内期货api概述">一、国内期货API概述</a></li><li class="toc-item toc-h3"><a href="#主要接口类型">主要接口类型</a></li><li class="toc-item toc-h3"><a href="#ctp接口">CTP接口</a></li><li class="toc-item toc-h2"><a href="#二-ctp接口基础">二、CTP接口基础</a></li><li class="toc-item toc-h3"><a href="#架构介绍">架构介绍</a></li><li class="toc-item toc-h3"><a href="#python-ctp封装">Python CTP封装</a></li><li class="toc-item toc-h3"><a href="#行情接口">行情接口</a></li><li class="toc-item toc-h2"><a href="#三-自动交易系统">三、自动交易系统</a></li><li class="toc-item toc-h3"><a href="#完整系统架构">完整系统架构</a></li><li class="toc-item toc-h2"><a href="#四-风险管理">四、风险管理</a></li><li class="toc-item toc-h3"><a href="#自动风控">自动风控</a></li><li class="toc-item toc-h2"><a href="#五-注意事项">五、注意事项</a></li><li class="toc-item toc-h3"><a href="#开通条件">开通条件</a></li><li class="toc-item toc-h3"><a href="#风险提示">风险提示</a></li><li class="toc-item toc-h2"><a href="#try-it-now">🎯 Try It Now</a></li><li class="toc-item toc-h3"><a href="#练习-1-了解ctp">练习 1：了解CTP</a></li><li class="toc-item toc-h3"><a href="#练习-2-模拟接口调用">练习 2：模拟接口调用</a></li><li class="toc-item toc-h3"><a href="#练习-3-设计风控系统">练习 3：设计风控系统</a></li><li class="toc-item toc-h2"><a href="#常见问题">常见问题</a></li><li class="toc-item toc-h3"><a href="#q-没有资金门槛怎么办">Q: 没有资金门槛怎么办？</a></li><li class="toc-item toc-h3"><a href="#q-ctp-api难学吗">Q: CTP API难学吗？</a></li><li class="toc-item toc-h3"><a href="#q-程序化交易合法吗">Q: 程序化交易合法吗？</a></li><li class="toc-item toc-h2"><a href="#下一章预告">下一章预告</a></li></ul>
+        </div>
+      </aside>
+    
+        <div class="main-content">
+          <article>
+            <nav class="breadcrumb">
+              <a href="/index.html">首页</a> / <a href="/content/modules.html">教程</a> / 程序化交易接口
+            </nav>
+
+            <div class="meta">
+              <span class="badge badge-expert">
+                🔵 专家
+              </span>
+            </div>
+
+            <div class="content">
+              <blockquote>🔵 <strong>专家</strong> | ⏱ 120 分钟</blockquote>
+<strong>你将学会：</strong> 了解期货程序化交易接口，学会API调用方法，实现自动下单功能。
+<h1>程序化交易接口</h1>
+<h2 id="什么是程序化交易">什么是程序化交易？</h2>
+<pre><code class="language-">程序化交易 = 计算机自动执行交易
+
+手动交易：
+- 人看盘
+- 人决策
+- 人下单
+
+程序化交易：
+- 程序监控行情
+- 程序生成信号
+- 程序自动下单
+
+优势：
+- 速度快
+- 无情绪
+- 24小时运行
+</code></pre>
+<h2 id="一-国内期货api概述">一、国内期货API概述</h2>
+<h3 id="主要接口类型">主要接口类型</h3>
+<table>
+<thead>
+<tr>
+<th>类型</th>
+<th>说明</th>
+<th>适用人群</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>CTP</strong></td>
+<td>期货公司标准接口</td>
+<td>专业交易者</td>
+</tr>
+<tr>
+<td><strong>期货公司API</strong></td>
+<td>各期货公司自有接口</td>
+<td>需要特定功能者</td>
+</tr>
+<tr>
+<td><strong>第三方平台</strong></td>
+<td>如易盛、飞马</td>
+<td>追求便捷性者</td>
+</tr>
+</tbody>
+</table>
+<h3 id="ctp接口">CTP接口</h3>
+<pre><code class="language-">CTP = Comprehensice Transaction Platform
+
+特点：
+- 上海期货交易所开发
+- 国内期货公司标准接口
+- 免费、稳定、功能全
+
+功能：
+- 行情订阅
+- 下单撤单
+- 持仓查询
+- 资金查询
+
+门槛：
+- 通常需要50万以上资金
+- 部分期货公司门槛较低
+</code></pre>
+<h2 id="二-ctp接口基础">二、CTP接口基础</h2>
+<h3 id="架构介绍">架构介绍</h3>
+<pre><code class="language-">CTP架构：
+
+┌─────────────────┐
+│   你的程序      │
+└────────┬────────┘
+         │ API调用
+┌────────▼────────┐
+│   CTP API       │
+└────────┬────────┘
+         │ 网络连接
+┌────────▼────────┐
+│   期货公司柜台  │
+└────────┬────────┘
+         │
+┌────────▼────────┐
+│   交易所        │
+└─────────────────┘
+</code></pre>
+<h3 id="python-ctp封装">Python CTP封装</h3>
+<pre><code class="language-python">&quot;&quot;&quot;
+CTP接口使用示例
+文件：ctp_trading.py
+
+注：实际使用需要安装CTP API和对应Python封装
+如：pip install pyctp (或其他封装库)
+&quot;&quot;&quot;
+
+# 以下是概念性代码，实际API调用可能略有不同
+
+class CTPTrader:
+    &quot;&quot;&quot;CTP交易接口&quot;&quot;&quot;
+    
+    def __init__(self, front_address, broker_id, investor_id, password):
+        &quot;&quot;&quot;
+        参数：
+        - front_address: 期货公司前置地址
+        - broker_id: 经纪商代码
+        - investor_id: 投资者账号
+        - password: 密码
+        &quot;&quot;&quot;
+        self.front_address = front_address
+        self.broker_id = broker_id
+        self.investor_id = investor_id
+        self.password = password
+        
+        self.is_connected = False
+        self.is_login = False
+    
+    def connect(self):
+        &quot;&quot;&quot;连接服务器&quot;&quot;&quot;
+        # 实际代码：调用CTP API连接
+        print(f&quot;连接服务器: {self.front_address}&quot;)
+        # api.RegisterFront(self.front_address)
+        # api.Init()
+    
+    def login(self):
+        &quot;&quot;&quot;登录&quot;&quot;&quot;
+        # 实际代码：发送登录请求
+        print(f&quot;登录账号: {self.investor_id}&quot;)
+        # api.ReqUserLogin(...)
+    
+    def query_account(self):
+        &quot;&quot;&quot;查询账户&quot;&quot;&quot;
+        # 实际代码：请求账户信息
+        print(&quot;查询账户资金...&quot;)
+        # api.ReqQryTradingAccount(...)
+    
+    def query_position(self):
+        &quot;&quot;&quot;查询持仓&quot;&quot;&quot;
+        # 实际代码：请求持仓信息
+        print(&quot;查询持仓...&quot;)
+        # api.ReqQryInvestorPosition(...)
+    
+    def insert_order(self, instrument_id, direction, offset, price, volume):
+        &quot;&quot;&quot;
+        下单
+        
+        参数：
+        - instrument_id: 合约代码
+        - direction: 方向（买/卖）
+        - offset: 开平（开仓/平仓）
+        - price: 价格
+        - volume: 数量
+        &quot;&quot;&quot;
+        print(f&quot;下单: {instrument_id} {direction} {offset} {volume}手 @ {price}&quot;)
+        # 实际代码：构造订单请求并发送
+        # api.ReqOrderInsert(...)
+    
+    def cancel_order(self, order_ref):
+        &quot;&quot;&quot;撤单&quot;&quot;&quot;
+        print(f&quot;撤单: {order_ref}&quot;)
+        # api.ReqOrderAction(...)
+</code></pre>
+<h3 id="行情接口">行情接口</h3>
+<pre><code class="language-python">class CTPMarketData:
+    &quot;&quot;&quot;CTP行情接口&quot;&quot;&quot;
+    
+    def __init__(self, front_address):
+        self.front_address = front_address
+        self.subscribed = []
+    
+    def connect(self):
+        &quot;&quot;&quot;连接行情服务器&quot;&quot;&quot;
+        print(f&quot;连接行情服务器: {self.front_address}&quot;)
+    
+    def subscribe(self, instruments):
+        &quot;&quot;&quot;
+        订阅行情
+        
+        参数：
+        - instruments: 合约代码列表
+        &quot;&quot;&quot;
+        self.subscribed.extend(instruments)
+        print(f&quot;订阅行情: {instruments}&quot;)
+        # api.SubscribeMarketData(instruments)
+    
+    def on_tick(self, tick_data):
+        &quot;&quot;&quot;
+        行情回调
+        
+        参数：
+        - tick_data: 行情数据
+        &quot;&quot;&quot;
+        # 行情到达时自动调用
+        instrument = tick_data[&#039;InstrumentID&#039;]
+        last_price = tick_data[&#039;LastPrice&#039;]
+        print(f&quot;{instrument}: {last_price}&quot;)
+
+
+# 使用示例
+if __name__ == &quot;__main__&quot;:
+    # 配置（从期货公司获取）
+    CONFIG = {
+        &#039;front_address&#039;: &#039;tcp://180.168.146.187:10201&#039;,  # 示例地址
+        &#039;broker_id&#039;: &#039;9999&#039;,
+        &#039;investor_id&#039;: &#039;your_account&#039;,
+        &#039;password&#039;: &#039;your_password&#039;
+    }
+    
+    # 创建交易接口
+    trader = CTPTrader(
+        CONFIG[&#039;front_address&#039;],
+        CONFIG[&#039;broker_id&#039;],
+        CONFIG[&#039;investor_id&#039;],
+        CONFIG[&#039;password&#039;]
+    )
+    
+    # 连接登录
+    trader.connect()
+    trader.login()
+    
+    # 查询
+    trader.query_account()
+    trader.query_position()
+    
+    # 下单
+    trader.insert_order(&#039;rb2505&#039;, &#039;buy&#039;, &#039;open&#039;, 3800, 1)
+</code></pre>
+<h2 id="三-自动交易系统">三、自动交易系统</h2>
+<h3 id="完整系统架构">完整系统架构</h3>
+<pre><code class="language-python">&quot;&quot;&quot;
+自动交易系统
+文件：auto_trading_system.py
+&quot;&quot;&quot;
+
+class AutoTradingSystem:
+    &quot;&quot;&quot;自动交易系统&quot;&quot;&quot;
+    
+    def __init__(self, config, strategy):
+        &quot;&quot;&quot;
+        参数：
+        - config: 配置
+        - strategy: 策略实例
+        &quot;&quot;&quot;
+        self.config = config
+        self.strategy = strategy
+        
+        # 初始化接口
+        self.market_api = None
+        self.trader_api = None
+        
+        # 状态
+        self.positions = {}
+        self.orders = {}
+        self.running = False
+    
+    def initialize(self):
+        &quot;&quot;&quot;初始化&quot;&quot;&quot;
+        # 连接行情
+        self.market_api = CTPMarketData(self.config[&#039;market_front&#039;])
+        self.market_api.connect()
+        
+        # 连接交易
+        self.trader_api = CTPTrader(
+            self.config[&#039;trader_front&#039;],
+            self.config[&#039;broker_id&#039;],
+            self.config[&#039;investor_id&#039;],
+            self.config[&#039;password&#039;]
+        )
+        self.trader_api.connect()
+        self.trader_api.login()
+        
+        # 查询初始状态
+        self.trader_api.query_account()
+        self.trader_api.query_position()
+        
+        print(&quot;系统初始化完成&quot;)
+    
+    def on_tick(self, tick_data):
+        &quot;&quot;&quot;
+        行情处理
+        
+        参数：
+        - tick_data: 行情数据
+        &quot;&quot;&quot;
+        instrument = tick_data[&#039;InstrumentID&#039;]
+        last_price = tick_data[&#039;LastPrice&#039;]
+        
+        # 更新行情数据
+        self.strategy.update_price(instrument, last_price)
+        
+        # 检查信号
+        signal = self.strategy.check_signal(instrument)
+        
+        # 执行交易
+        if signal:
+            self.execute_signal(instrument, signal, last_price)
+    
+    def execute_signal(self, instrument, signal, price):
+        &quot;&quot;&quot;执行交易信号&quot;&quot;&quot;
+        if signal == &#039;buy&#039;:
+            self.trader_api.insert_order(
+                instrument, &#039;buy&#039;, &#039;open&#039;, price, 1
+            )
+        
+        elif signal == &#039;sell&#039;:
+            if instrument in self.positions:
+                self.trader_api.insert_order(
+                    instrument, &#039;sell&#039;, &#039;close&#039;, price, 
+                    self.positions[instrument][&#039;volume&#039;]
+                )
+    
+    def start(self, instruments):
+        &quot;&quot;&quot;启动系统&quot;&quot;&quot;
+        # 订阅行情
+        self.market_api.subscribe(instruments)
+        
+        self.running = True
+        print(&quot;自动交易系统已启动&quot;)
+    
+    def stop(self):
+        &quot;&quot;&quot;停止系统&quot;&quot;&quot;
+        self.running = False
+        print(&quot;自动交易系统已停止&quot;)
+</code></pre>
+<h2 id="四-风险管理">四、风险管理</h2>
+<h3 id="自动风控">自动风控</h3>
+<pre><code class="language-python">class AutoRiskControl:
+    &quot;&quot;&quot;自动风控&quot;&quot;&quot;
+    
+    def __init__(self, max_position=5, max_daily_loss=10000):
+        &quot;&quot;&quot;
+        参数：
+        - max_position: 最大持仓手数
+        - max_daily_loss: 日最大亏损
+        &quot;&quot;&quot;
+        self.max_position = max_position
+        self.max_daily_loss = max_daily_loss
+        
+        self.daily_pnl = 0
+        self.current_position = 0
+    
+    def can_trade(self, direction):
+        &quot;&quot;&quot;检查是否可以交易&quot;&quot;&quot;
+        # 检查持仓限制
+        if direction == &#039;buy&#039;:
+            if self.current_position &gt;= self.max_position:
+                print(&quot;风控：持仓已达上限&quot;)
+                return False
+        
+        # 检查日亏损限制
+        if self.daily_pnl &lt; -self.max_daily_loss:
+            print(&quot;风控：已达日亏损上限&quot;)
+            return False
+        
+        return True
+    
+    def update_position(self, direction, volume):
+        &quot;&quot;&quot;更新持仓&quot;&quot;&quot;
+        if direction == &#039;buy&#039;:
+            self.current_position += volume
+        else:
+            self.current_position -= volume
+    
+    def update_pnl(self, pnl):
+        &quot;&quot;&quot;更新盈亏&quot;&quot;&quot;
+        self.daily_pnl += pnl
+    
+    def reset_daily(self):
+        &quot;&quot;&quot;每日重置&quot;&quot;&quot;
+        self.daily_pnl = 0
+</code></pre>
+<h2 id="五-注意事项">五、注意事项</h2>
+<h3 id="开通条件">开通条件</h3>
+<pre><code class="language-">程序化交易开通条件：
+
+1. 资金门槛
+   - 一般50万以上
+   - 部分期货公司较低
+
+2. 签署协议
+   - 程序化交易风险揭示书
+   - 授权协议
+
+3. 技术准备
+   - 固定IP地址
+   - 稳定网络环境
+
+4. 合规要求
+   - 遵守交易所规则
+   - 不得违规高频交易
+</code></pre>
+<h3 id="风险提示">风险提示</h3>
+<pre><code class="language-">程序化交易风险：
+
+1. 技术风险
+   - 网络中断
+   - 服务器故障
+   - 程序bug
+
+2. 策略风险
+   - 策略失效
+   - 参数错误
+   - 市场异常
+
+3. 操作风险
+   - 下单错误
+   - 撤单失败
+   - 持仓管理不当
+
+4. 合规风险
+   - 异常交易监控
+   - 报备要求
+   - 交易限制
+</code></pre>
+<h2 id="try-it-now">🎯 Try It Now</h2>
+<h3 id="练习-1-了解ctp">练习 1：了解CTP</h3>
+<pre><code class="language-">请向AI询问：
+
+1. 什么是CTP接口？
+2. 如何开通程序化交易权限？
+3. 需要什么技术准备？
+</code></pre>
+<h3 id="练习-2-模拟接口调用">练习 2：模拟接口调用</h3>
+<pre><code class="language-python"># 模拟接口调用流程
+trader = CTPTrader(&#039;tcp://xxx&#039;, &#039;broker&#039;, &#039;account&#039;, &#039;pwd&#039;)
+trader.connect()
+trader.login()
+trader.query_account()
+</code></pre>
+<h3 id="练习-3-设计风控系统">练习 3：设计风控系统</h3>
+<pre><code class="language-">请设计一个简单的风控系统：
+
+要求：
+1. 最大持仓限制
+2. 日亏损限制
+3. 异常情况处理
+</code></pre>
+<h2 id="常见问题">常见问题</h2>
+<h3 id="q-没有资金门槛怎么办">Q: 没有资金门槛怎么办？</h3>
+<strong>A: 可以使用模拟盘测试。</strong>
+<ul><li>期货公司提供模拟账号</li>
+<li>可以测试策略和代码</li>
+<li>熟悉后再实盘</li>
+
+</ul>
+<h3 id="q-ctp-api难学吗">Q: CTP API难学吗？</h3>
+<strong>A: 有一定门槛，但可以逐步学习。</strong>
+<ul><li>先用模拟盘熟悉</li>
+<li>参考官方文档和示例</li>
+<li>有问题问AI</li>
+
+</ul>
+<h3 id="q-程序化交易合法吗">Q: 程序化交易合法吗？</h3>
+<strong>A: 合法，但需要合规。</strong>
+<ul><li>向期货公司报备</li>
+<li>遵守交易所规则</li>
+<li>不得违规操作</li>
+
+</ul>
+<h2 id="下一章预告">下一章预告</h2>
+<p>你已经了解程序化交易接口了。下一章学习高频交易的基础知识。</p>
+<p>下一章，我们学习 <strong>高频交易基础</strong>：</p>
+<ul><li>高频交易概念</li>
+<li>延迟优化</li>
+<li>订单簿策略</li>
+
+</ul>
+<p>继续 → <a href="31-high-frequency.html">高频交易基础</a></p>
+            </div>
+
+            
+    <div class="nav-buttons">
+      <a href="/content/29-arbitrage.html">← 套利策略</a>
+      <a href="/content/31-high-frequency.html">高频交易基础 →</a>
+    </div>
+  
+          </article>
+        </div>
+      </div>
+    
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>© 2026 AI + 期货量化交易教程</p>
+    </div>
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-python.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-bash.min.js"></script>
+</body>
+</html>

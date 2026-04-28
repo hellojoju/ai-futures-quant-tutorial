@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>量化研究方法 - AI + 期货量化交易教程</title>
+  <meta name="description" content="学习期货量化交易 量化研究方法 的完整教程">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+  <style>
+    :root {
+      --primary: #D97706;
+      --secondary: #059669;
+      --bg: #ffffff;
+      --bg-dark: #1f2937;
+      --text: #1f2937;
+      --text-dark: #f3f4f6;
+      --border: #e5e7eb;
+      --border-dark: #374151;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: var(--bg-dark);
+        --text: var(--text-dark);
+        --border: var(--border-dark);
+      }
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 1rem; }
+
+    nav {
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    nav .container {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      height: 64px;
+    }
+
+    nav a { text-decoration: none; color: var(--text); }
+    nav a:hover { color: var(--primary); }
+
+    .nav-links { display: flex; gap: 1.5rem; list-style: none; }
+    .nav-links a { font-weight: 500; }
+    .nav-links a.active { color: var(--primary); }
+
+    main { padding: 2rem 0; min-height: calc(100vh - 200px); }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+      font-size: 0.875rem;
+      font-weight: 500;
+    }
+
+    .badge-beginner { background: #dcfce7; color: #166534; }
+    .badge-intermediate { background: #fef3c7; color: #92400e; }
+    .badge-advanced { background: #fee2e2; color: #991b1b; }
+
+    .breadcrumb {
+      margin-bottom: 1rem;
+      font-size: 0.875rem;
+      color: #6b7280;
+    }
+
+    .breadcrumb a { color: var(--primary); text-decoration: none; }
+    .breadcrumb a:hover { text-decoration: underline; }
+
+    .meta {
+      margin-bottom: 1.5rem;
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .content {
+      max-width: 800px;
+    }
+
+    .content h1 { font-size: 2rem; margin-bottom: 1rem; color: var(--text); }
+    .content h2 { font-size: 1.5rem; margin-top: 2rem; margin-bottom: 1rem; color: var(--primary); border-bottom: 2px solid var(--primary); padding-bottom: 0.5rem; }
+    .content h3 { font-size: 1.25rem; margin-top: 1.5rem; margin-bottom: 0.75rem; }
+    .content h4 { font-size: 1.1rem; margin-top: 1.25rem; margin-bottom: 0.5rem; }
+
+    .content p { margin-bottom: 1rem; }
+
+    .content ul, .content ol { margin-bottom: 1rem; padding-left: 1.5rem; }
+    .content li { margin-bottom: 0.5rem; }
+
+    .content pre {
+      background: #1f2937;
+      color: #f3f4f6;
+      padding: 1rem;
+      border-radius: 0.5rem;
+      overflow-x: auto;
+      margin-bottom: 1rem;
+    }
+
+    .content code {
+      font-family: 'Monaco', 'Menlo', monospace;
+      font-size: 0.9rem;
+    }
+
+    .content :not(pre) > code {
+      background: #f3f4f6;
+      padding: 0.2rem 0.4rem;
+      border-radius: 0.25rem;
+      color: var(--primary);
+    }
+
+    .content blockquote {
+      border-left: 4px solid var(--primary);
+      padding-left: 1rem;
+      margin: 1rem 0;
+      color: #6b7280;
+      background: #f9fafb;
+      padding: 1rem;
+      border-radius: 0 0.5rem 0.5rem 0;
+    }
+
+    .content table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 1rem;
+    }
+
+    .content th, .content td {
+      border: 1px solid var(--border);
+      padding: 0.75rem;
+      text-align: left;
+    }
+
+    .content th {
+      background: #f9fafb;
+      font-weight: 600;
+    }
+
+    .content a { color: var(--primary); text-decoration: none; }
+    .content a:hover { text-decoration: underline; }
+
+    .content hr {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 2rem 0;
+    }
+
+    /* 布局 */
+    .layout-wrapper {
+      display: flex;
+      gap: 2rem;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .sidebar-toc {
+      width: 260px;
+      flex-shrink: 0;
+      position: sticky;
+      top: 80px;
+      height: calc(100vh - 100px);
+      overflow-y: auto;
+      padding-right: 1rem;
+    }
+
+    .sidebar-toc-inner {
+      background: #f9fafb;
+      padding: 1rem;
+      border-radius: 0.5rem;
+    }
+
+    .sidebar-toc h3 {
+      font-size: 1rem;
+      margin-bottom: 0.75rem;
+      color: var(--text);
+    }
+
+    .toc-list {
+      list-style: none;
+      padding: 0;
+    }
+
+    .toc-item {
+      margin-bottom: 0.5rem;
+    }
+
+    .toc-item a {
+      color: #6b7280;
+      text-decoration: none;
+      font-size: 0.875rem;
+    }
+
+    .toc-item a:hover {
+      color: var(--primary);
+    }
+
+    .toc-h3 { padding-left: 1rem; }
+    .toc-h4 { padding-left: 2rem; }
+
+    .main-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    /* 导航按钮 */
+    .nav-buttons {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 3rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .nav-buttons a {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.75rem 1.5rem;
+      background: var(--primary);
+      color: white;
+      border-radius: 0.5rem;
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .nav-buttons a:hover { background: #b45309; }
+
+    /* 响应式设计 */
+    @media (max-width: 1024px) {
+      .sidebar-toc {
+        display: none;
+      }
+    }
+
+    @media (max-width: 768px) {
+      nav .container {
+        flex-direction: column;
+        height: auto;
+        padding: 1rem;
+      }
+
+      .nav-links {
+        margin-top: 1rem;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+
+      .content h1 { font-size: 1.5rem; }
+      .content h2 { font-size: 1.25rem; }
+    }
+
+    /* Mermaid 图表 */
+    .mermaid {
+      background: #f9fafb;
+      padding: 1rem;
+      border-radius: 0.5rem;
+      margin-bottom: 1rem;
+      text-align: center;
+    }
+
+    footer {
+      background: #1f2937;
+      color: #f3f4f6;
+      padding: 2rem 0;
+      margin-top: 4rem;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="container">
+      <a href="/index.html" style="font-weight: bold; font-size: 1.25rem;">AI + 期货量化交易教程</a>
+      <ul class="nav-links">
+        <li><a href="/index.html">首页</a></li>
+        <li><a href="/content/modules.html">教程目录</a></li>
+        <li><a href="/content/appendix-varieties.html">品种速查</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main>
+    <div class="container">
+      
+      <div class="layout-wrapper">
+        
+      <aside class="sidebar-toc">
+        <div class="sidebar-toc-inner">
+          <h3>📑 目录</h3>
+          <ul class="toc-list"><li class="toc-item toc-h2"><a href="#量化研究概述">量化研究概述</a></li><li class="toc-item toc-h2"><a href="#一-因子研究">一、因子研究</a></li><li class="toc-item toc-h3"><a href="#什么是因子">什么是因子？</a></li><li class="toc-item toc-h3"><a href="#因子类型">因子类型</a></li><li class="toc-item toc-h3"><a href="#因子构建">因子构建</a></li><li class="toc-item toc-h3"><a href="#因子有效性检验">因子有效性检验</a></li><li class="toc-item toc-h2"><a href="#二-回归分析">二、回归分析</a></li><li class="toc-item toc-h3"><a href="#线性回归">线性回归</a></li><li class="toc-item toc-h2"><a href="#三-统计检验">三、统计检验</a></li><li class="toc-item toc-h3"><a href="#常用检验方法">常用检验方法</a></li><li class="toc-item toc-h2"><a href="#四-研究报告撰写">四、研究报告撰写</a></li><li class="toc-item toc-h3"><a href="#报告结构">报告结构</a></li><li class="toc-item toc-h3"><a href="#用ai辅助研究">用AI辅助研究</a></li><li class="toc-item toc-h2"><a href="#try-it-now">🎯 Try It Now</a></li><li class="toc-item toc-h3"><a href="#练习-1-构建因子">练习 1：构建因子</a></li><li class="toc-item toc-h3"><a href="#练习-2-检验因子有效性">练习 2：检验因子有效性</a></li><li class="toc-item toc-h3"><a href="#练习-3-回归分析">练习 3：回归分析</a></li><li class="toc-item toc-h2"><a href="#常见问题">常见问题</a></li><li class="toc-item toc-h3"><a href="#q-ic多少算有效">Q: IC多少算有效？</a></li><li class="toc-item toc-h3"><a href="#q-因子研究要注意什么">Q: 因子研究要注意什么？</a></li><li class="toc-item toc-h3"><a href="#q-如何发现新因子">Q: 如何发现新因子？</a></li><li class="toc-item toc-h2"><a href="#下一章预告">下一章预告</a></li></ul>
+        </div>
+      </aside>
+    
+        <div class="main-content">
+          <article>
+            <nav class="breadcrumb">
+              <a href="/index.html">首页</a> / <a href="/content/modules.html">教程</a> / 量化研究方法
+            </nav>
+
+            <div class="meta">
+              <span class="badge badge-expert">
+                🔵 专家
+              </span>
+            </div>
+
+            <div class="content">
+              <blockquote>🔵 <strong>专家</strong> | ⏱ 100 分钟</blockquote>
+<strong>你将学会：</strong> 掌握量化研究的基本方法，学会因子研究和统计检验。
+<h1>量化研究方法</h1>
+<h2 id="量化研究概述">量化研究概述</h2>
+<pre><code class="language-">量化研究流程：
+
+1. 提出假设
+   &quot;某种因素影响价格&quot;
+
+2. 收集数据
+   获取相关历史数据
+
+3. 分析验证
+   统计检验假设是否成立
+
+4. 得出结论
+   接受或拒绝假设
+
+5. 应用实践
+   将发现用于策略
+</code></pre>
+<h2 id="一-因子研究">一、因子研究</h2>
+<h3 id="什么是因子">什么是因子？</h3>
+<pre><code class="language-">因子 = 影响收益的特征
+
+例子：
+- 动量因子：过去涨得多的继续涨
+- 波动因子：波动大的品种收益不同
+- 价值因子：低估的品种表现更好
+
+因子研究目的：
+找到能预测未来收益的因子
+</code></pre>
+<h3 id="因子类型">因子类型</h3>
+<table>
+<thead>
+<tr>
+<th>类型</th>
+<th>说明</th>
+<th>例子</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>动量因子</strong></td>
+<td>基于历史收益</td>
+<td>过去N日收益率</td>
+</tr>
+<tr>
+<td><strong>波动因子</strong></td>
+<td>基于波动特征</td>
+<td>波动率、ATR</td>
+</tr>
+<tr>
+<td><strong>流动性因子</strong></td>
+<td>基于交易活跃度</td>
+<td>成交量、换手率</td>
+</tr>
+<tr>
+<td><strong>技术因子</strong></td>
+<td>技术指标</td>
+<td>RSI、MACD、均线偏离</td>
+</tr>
+<tr>
+<td><strong>基本面因子</strong></td>
+<td>基本面特征</td>
+<td>库存变化、产量</td>
+</tr>
+</tbody>
+</table>
+<h3 id="因子构建">因子构建</h3>
+<pre><code class="language-python">&quot;&quot;&quot;
+因子构建
+文件：factor_builder.py
+&quot;&quot;&quot;
+
+import pandas as pd
+import numpy as np
+
+class FactorBuilder:
+    &quot;&quot;&quot;因子构建器&quot;&quot;&quot;
+    
+    def __init__(self, df):
+        &quot;&quot;&quot;
+        参数：
+        - df: 价格数据
+        &quot;&quot;&quot;
+        self.df = df.copy()
+    
+    def momentum_factor(self, window=20):
+        &quot;&quot;&quot;
+        动量因子
+        
+        参数：
+        - window: 回看窗口
+        &quot;&quot;&quot;
+        self.df[f&#039;动量_{window}&#039;] = self.df[&#039;收盘价&#039;].pct_change(window)
+        return self.df[f&#039;动量_{window}&#039;]
+    
+    def volatility_factor(self, window=20):
+        &quot;&quot;&quot;
+        波动因子
+        
+        参数：
+        - window: 计算窗口
+        &quot;&quot;&quot;
+        returns = self.df[&#039;收盘价&#039;].pct_change()
+        self.df[f&#039;波动率_{window}&#039;] = returns.rolling(window=window).std()
+        return self.df[f&#039;波动率_{window}&#039;]
+    
+    def volume_factor(self, window=20):
+        &quot;&quot;&quot;
+        成交量因子
+        &quot;&quot;&quot;
+        self.df[f&#039;成交量比_{window}&#039;] = (
+            self.df[&#039;成交量&#039;] / 
+            self.df[&#039;成交量&#039;].rolling(window=window).mean()
+        )
+        return self.df[f&#039;成交量比_{window}&#039;]
+    
+    def ma_deviation_factor(self, window=20):
+        &quot;&quot;&quot;
+        均线偏离因子
+        &quot;&quot;&quot;
+        ma = self.df[&#039;收盘价&#039;].rolling(window=window).mean()
+        self.df[f&#039;均线偏离_{window}&#039;] = (self.df[&#039;收盘价&#039;] - ma) / ma
+        return self.df[f&#039;均线偏离_{window}&#039;]
+    
+    def rsi_factor(self, window=14):
+        &quot;&quot;&quot;
+        RSI因子
+        &quot;&quot;&quot;
+        delta = self.df[&#039;收盘价&#039;].diff()
+        gain = (delta.where(delta &gt; 0, 0)).rolling(window=window).mean()
+        loss = (-delta.where(delta &lt; 0, 0)).rolling(window=window).mean()
+        
+        rs = gain / loss
+        self.df[&#039;RSI&#039;] = 100 - (100 / (1 + rs))
+        return self.df[&#039;RSI&#039;]
+    
+    def build_all_factors(self):
+        &quot;&quot;&quot;构建所有因子&quot;&quot;&quot;
+        self.momentum_factor(5)
+        self.momentum_factor(20)
+        self.volatility_factor(20)
+        self.volume_factor(20)
+        self.ma_deviation_factor(20)
+        self.rsi_factor(14)
+        
+        return self.df
+</code></pre>
+<h3 id="因子有效性检验">因子有效性检验</h3>
+<pre><code class="language-python">&quot;&quot;&quot;
+因子有效性检验
+文件：factor_test.py
+&quot;&quot;&quot;
+
+import pandas as pd
+import numpy as np
+from scipy import stats
+
+class FactorTester:
+    &quot;&quot;&quot;因子检验器&quot;&quot;&quot;
+    
+    def __init__(self, df):
+        self.df = df.copy()
+    
+    def ic_test(self, factor_col, forward_period=5):
+        &quot;&quot;&quot;
+        IC检验（信息系数）
+        
+        IC = 因子值与未来收益的相关系数
+        
+        参数：
+        - factor_col: 因子列名
+        - forward_period: 预测期
+        &quot;&quot;&quot;
+        # 计算未来收益
+        self.df[&#039;未来收益&#039;] = self.df[&#039;收盘价&#039;].pct_change(forward_period).shift(-forward_period)
+        
+        # 计算IC
+        valid_data = self.df[[factor_col, &#039;未来收益&#039;]].dropna()
+        
+        ic = valid_data[factor_col].corr(valid_data[&#039;未来收益&#039;])
+        
+        print(f&quot;因子: {factor_col}&quot;)
+        print(f&quot;IC: {ic:.4f}&quot;)
+        print(f&quot;IC绝对值: {abs(ic):.4f}&quot;)
+        
+        # IC评价
+        if abs(ic) &gt; 0.05:
+            print(&quot;评价: 有效因子&quot;)
+        elif abs(ic) &gt; 0.03:
+            print(&quot;评价: 较弱因子&quot;)
+        else:
+            print(&quot;评价: 无效因子&quot;)
+        
+        return ic
+    
+    def rank_ic_test(self, factor_col, forward_period=5):
+        &quot;&quot;&quot;
+        Rank IC检验
+        
+        使用秩相关系数
+        &quot;&quot;&quot;
+        self.df[&#039;未来收益&#039;] = self.df[&#039;收盘价&#039;].pct_change(forward_period).shift(-forward_period)
+        
+        valid_data = self.df[[factor_col, &#039;未来收益&#039;]].dropna()
+        
+        # 秩相关
+        rank_ic, pvalue = stats.spearmanr(
+            valid_data[factor_col],
+            valid_data[&#039;未来收益&#039;]
+        )
+        
+        print(f&quot;因子: {factor_col}&quot;)
+        print(f&quot;Rank IC: {rank_ic:.4f}&quot;)
+        print(f&quot;P值: {pvalue:.4f}&quot;)
+        
+        return rank_ic, pvalue
+    
+    def group_test(self, factor_col, n_groups=5, forward_period=5):
+        &quot;&quot;&quot;
+        分组测试
+        
+        将样本按因子值分组，比较各组收益
+        &quot;&quot;&quot;
+        self.df[&#039;未来收益&#039;] = self.df[&#039;收盘价&#039;].pct_change(forward_period).shift(-forward_period)
+        
+        valid_data = self.df[[factor_col, &#039;未来收益&#039;]].dropna().copy()
+        
+        # 分组
+        valid_data[&#039;分组&#039;] = pd.qcut(
+            valid_data[factor_col], 
+            q=n_groups, 
+            labels=[f&#039;第{i+1}组&#039; for i in range(n_groups)]
+        )
+        
+        # 计算各组平均收益
+        group_returns = valid_data.groupby(&#039;分组&#039;)[&#039;未来收益&#039;].mean()
+        
+        print(f&quot;\n分组测试结果:&quot;)
+        print(&quot;-&quot; * 40)
+        for group, ret in group_returns.items():
+            print(f&quot;{group}: {ret*100:.2f}%&quot;)
+        
+        # 单调性检验
+        returns_list = group_returns.values
+        is_monotonic = all(returns_list[i] &lt;= returns_list[i+1] for i in range(len(returns_list)-1)) or \
+                       all(returns_list[i] &gt;= returns_list[i+1] for i in range(len(returns_list)-1))
+        
+        print(f&quot;\n单调性: {&#039;是&#039; if is_monotonic else &#039;否&#039;}&quot;)
+        
+        return group_returns
+</code></pre>
+<h2 id="二-回归分析">二、回归分析</h2>
+<h3 id="线性回归">线性回归</h3>
+<pre><code class="language-python">&quot;&quot;&quot;
+回归分析
+文件：regression.py
+&quot;&quot;&quot;
+
+import pandas as pd
+import numpy as np
+from sklearn.linear_model import LinearRegression
+from sklearn.model_selection import train_test_split
+
+class RegressionAnalysis:
+    &quot;&quot;&quot;回归分析&quot;&quot;&quot;
+    
+    def __init__(self, df):
+        self.df = df.copy()
+        self.model = None
+    
+    def prepare_data(self, factor_cols, target_col=&#039;未来收益&#039;):
+        &quot;&quot;&quot;准备数据&quot;&quot;&quot;
+        X = self.df[factor_cols].dropna()
+        y = self.df[target_col].dropna()
+        
+        # 对齐
+        common_index = X.index.intersection(y.index)
+        X = X.loc[common_index]
+        y = y.loc[common_index]
+        
+        return X, y
+    
+    def fit(self, factor_cols, target_col=&#039;未来收益&#039;):
+        &quot;&quot;&quot;
+        拟合回归模型
+        
+        参数：
+        - factor_cols: 因子列名列表
+        - target_col: 目标变量
+        &quot;&quot;&quot;
+        X, y = self.prepare_data(factor_cols, target_col)
+        
+        self.model = LinearRegression()
+        self.model.fit(X, y)
+        
+        # 结果
+        print(&quot;回归结果:&quot;)
+        print(f&quot;截距: {self.model.intercept_:.4f}&quot;)
+        
+        for i, col in enumerate(factor_cols):
+            print(f&quot;{col} 系数: {self.model.coef_[i]:.4f}&quot;)
+        
+        # R²
+        r2 = self.model.score(X, y)
+        print(f&quot;\nR²: {r2:.4f}&quot;)
+        
+        return self.model
+    
+    def predict(self, X):
+        &quot;&quot;&quot;预测&quot;&quot;&quot;
+        if self.model is None:
+            raise ValueError(&quot;模型未训练&quot;)
+        return self.model.predict(X)
+</code></pre>
+<h2 id="三-统计检验">三、统计检验</h2>
+<h3 id="常用检验方法">常用检验方法</h3>
+<pre><code class="language-python">&quot;&quot;&quot;
+统计检验
+文件：statistical_test.py
+&quot;&quot;&quot;
+
+from scipy import stats
+import numpy as np
+
+class StatisticalTests:
+    &quot;&quot;&quot;统计检验&quot;&quot;&quot;
+    
+    @staticmethod
+    def t_test(sample, pop_mean=0):
+        &quot;&quot;&quot;
+        t检验
+        
+        检验样本均值是否显著不等于某个值
+        &quot;&quot;&quot;
+        t_stat, p_value = stats.ttest_1samp(sample, pop_mean)
+        
+        print(&quot;t检验结果:&quot;)
+        print(f&quot;t统计量: {t_stat:.4f}&quot;)
+        print(f&quot;P值: {p_value:.4f}&quot;)
+        print(f&quot;结论: {&#039;显著&#039; if p_value &lt; 0.05 else &#039;不显著&#039;}&quot;)
+        
+        return t_stat, p_value
+    
+    @staticmethod
+    def correlation_test(x, y):
+        &quot;&quot;&quot;
+        相关性检验
+        &quot;&quot;&quot;
+        # Pearson相关
+        pearson_r, pearson_p = stats.pearsonr(x, y)
+        
+        # Spearman相关
+        spearman_r, spearman_p = stats.spearmanr(x, y)
+        
+        print(&quot;相关性检验:&quot;)
+        print(f&quot;Pearson相关系数: {pearson_r:.4f}, P值: {pearson_p:.4f}&quot;)
+        print(f&quot;Spearman相关系数: {spearman_r:.4f}, P值: {spearman_p:.4f}&quot;)
+        
+        return pearson_r, pearson_p, spearman_r, spearman_p
+    
+    @staticmethod
+    def normality_test(data):
+        &quot;&quot;&quot;
+        正态性检验
+        &quot;&quot;&quot;
+        # Shapiro-Wilk检验
+        stat, p = stats.shapiro(data)
+        
+        print(&quot;正态性检验 (Shapiro-Wilk):&quot;)
+        print(f&quot;统计量: {stat:.4f}&quot;)
+        print(f&quot;P值: {p:.4f}&quot;)
+        print(f&quot;结论: {&#039;正态分布&#039; if p &gt; 0.05 else &#039;非正态分布&#039;}&quot;)
+        
+        return stat, p
+    
+    @staticmethod
+    def stationarity_test(series):
+        &quot;&quot;&quot;
+        平稳性检验 (ADF检验)
+        &quot;&quot;&quot;
+        from statsmodels.tsa.stattools import adfuller
+        
+        result = adfuller(series.dropna())
+        
+        print(&quot;ADF平稳性检验:&quot;)
+        print(f&quot;ADF统计量: {result[0]:.4f}&quot;)
+        print(f&quot;P值: {result[1]:.4f}&quot;)
+        print(f&quot;结论: {&#039;平稳&#039; if result[1] &lt; 0.05 else &#039;非平稳&#039;}&quot;)
+        
+        return result
+</code></pre>
+<h2 id="四-研究报告撰写">四、研究报告撰写</h2>
+<h3 id="报告结构">报告结构</h3>
+<pre><code class="language-">量化研究报告结构：
+
+1. 研究背景
+   - 研究问题
+   - 研究意义
+
+2. 数据说明
+   - 数据来源
+   - 时间范围
+   - 数据处理方法
+
+3. 方法论
+   - 因子定义
+   - 检验方法
+   - 统计方法
+
+4. 实证结果
+   - 描述统计
+   - 因子检验结果
+   - 回归分析结果
+
+5. 结论与建议
+   - 研究发现
+   - 策略建议
+   - 风险提示
+
+6. 附录
+   - 详细数据
+   - 代码
+</code></pre>
+<h3 id="用ai辅助研究">用AI辅助研究</h3>
+<pre><code class="language-">研究过程中可以用AI：
+
+1. 文献综述
+&quot;请帮我搜索关于动量因子的研究文献&quot;
+
+2. 方法建议
+&quot;我想研究某个因子，请推荐检验方法&quot;
+
+3. 代码编写
+&quot;请帮我写因子检验的Python代码&quot;
+
+4. 结果解读
+&quot;我的因子IC是0.03，这个结果意味着什么？&quot;
+
+5. 报告撰写
+&quot;请帮我整理研究发现，写成研究摘要&quot;
+</code></pre>
+<h2 id="try-it-now">🎯 Try It Now</h2>
+<h3 id="练习-1-构建因子">练习 1：构建因子</h3>
+<pre><code class="language-python">from factor_builder import FactorBuilder
+
+builder = FactorBuilder(df)
+builder.build_all_factors()
+
+print(df[[&#039;动量_20&#039;, &#039;波动率_20&#039;, &#039;RSI&#039;]].tail())
+</code></pre>
+<h3 id="练习-2-检验因子有效性">练习 2：检验因子有效性</h3>
+<pre><code class="language-python">from factor_test import FactorTester
+
+tester = FactorTester(df)
+ic = tester.ic_test(&#039;动量_20&#039;)
+rank_ic, pvalue = tester.rank_ic_test(&#039;动量_20&#039;)
+group_returns = tester.group_test(&#039;动量_20&#039;)
+</code></pre>
+<h3 id="练习-3-回归分析">练习 3：回归分析</h3>
+<pre><code class="language-python">from regression import RegressionAnalysis
+
+reg = RegressionAnalysis(df)
+model = reg.fit([&#039;动量_20&#039;, &#039;波动率_20&#039;, &#039;成交量比_20&#039;])
+</code></pre>
+<h2 id="常见问题">常见问题</h2>
+<h3 id="q-ic多少算有效">Q: IC多少算有效？</h3>
+<strong>A: 一般标准：</strong>
+<ul><li>|IC| > 0.05：有效因子</li>
+<li>|IC| > 0.03：较弱因子</li>
+<li>|IC| < 0.03：无效因子</li>
+
+</ul>
+<h3 id="q-因子研究要注意什么">Q: 因子研究要注意什么？</h3>
+<strong>A: 注意以下问题：</strong>
+<ul><li>过拟合：不要过度优化</li>
+<li>数据泄露：不能用未来数据</li>
+<li>幸存者偏差：样本要全面</li>
+
+</ul>
+<h3 id="q-如何发现新因子">Q: 如何发现新因子？</h3>
+<strong>A: 多角度思考：</strong>
+<ul><li>从市场逻辑出发</li>
+<li>从已有研究延伸</li>
+<li>从异常现象发现</li>
+
+</ul>
+<h2 id="下一章预告">下一章预告</h2>
+<p>你已经掌握量化研究方法了。下一章学习AI在量化中的深度应用。</p>
+<p>下一章，我们学习 <strong>AI深度应用</strong>：</p>
+<ul><li>大语言模型应用</li>
+<li>AI辅助策略开发</li>
+<li>自动化研究报告</li>
+
+</ul>
+<p>继续 → <a href="33-ai-deep-application.html">AI深度应用</a></p>
+            </div>
+
+            
+    <div class="nav-buttons">
+      <a href="/content/31-high-frequency.html">← 高频交易基础</a>
+      <a href="/content/33-ai-deep-application.html">AI深度应用 →</a>
+    </div>
+  
+          </article>
+        </div>
+      </div>
+    
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>© 2026 AI + 期货量化交易教程</p>
+    </div>
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-python.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-bash.min.js"></script>
+</body>
+</html>

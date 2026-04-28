@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>交易核心机制 - AI + 期货量化交易教程</title>
+  <meta name="description" content="学习期货量化交易 交易核心机制 的完整教程">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+  <style>
+    :root {
+      --primary: #D97706;
+      --secondary: #059669;
+      --bg: #ffffff;
+      --bg-dark: #1f2937;
+      --text: #1f2937;
+      --text-dark: #f3f4f6;
+      --border: #e5e7eb;
+      --border-dark: #374151;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: var(--bg-dark);
+        --text: var(--text-dark);
+        --border: var(--border-dark);
+      }
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 1rem; }
+
+    nav {
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    nav .container {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      height: 64px;
+    }
+
+    nav a { text-decoration: none; color: var(--text); }
+    nav a:hover { color: var(--primary); }
+
+    .nav-links { display: flex; gap: 1.5rem; list-style: none; }
+    .nav-links a { font-weight: 500; }
+    .nav-links a.active { color: var(--primary); }
+
+    main { padding: 2rem 0; min-height: calc(100vh - 200px); }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+      font-size: 0.875rem;
+      font-weight: 500;
+    }
+
+    .badge-beginner { background: #dcfce7; color: #166534; }
+    .badge-intermediate { background: #fef3c7; color: #92400e; }
+    .badge-advanced { background: #fee2e2; color: #991b1b; }
+
+    .breadcrumb {
+      margin-bottom: 1rem;
+      font-size: 0.875rem;
+      color: #6b7280;
+    }
+
+    .breadcrumb a { color: var(--primary); text-decoration: none; }
+    .breadcrumb a:hover { text-decoration: underline; }
+
+    .meta {
+      margin-bottom: 1.5rem;
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .content {
+      max-width: 800px;
+    }
+
+    .content h1 { font-size: 2rem; margin-bottom: 1rem; color: var(--text); }
+    .content h2 { font-size: 1.5rem; margin-top: 2rem; margin-bottom: 1rem; color: var(--primary); border-bottom: 2px solid var(--primary); padding-bottom: 0.5rem; }
+    .content h3 { font-size: 1.25rem; margin-top: 1.5rem; margin-bottom: 0.75rem; }
+    .content h4 { font-size: 1.1rem; margin-top: 1.25rem; margin-bottom: 0.5rem; }
+
+    .content p { margin-bottom: 1rem; }
+
+    .content ul, .content ol { margin-bottom: 1rem; padding-left: 1.5rem; }
+    .content li { margin-bottom: 0.5rem; }
+
+    .content pre {
+      background: #1f2937;
+      color: #f3f4f6;
+      padding: 1rem;
+      border-radius: 0.5rem;
+      overflow-x: auto;
+      margin-bottom: 1rem;
+    }
+
+    .content code {
+      font-family: 'Monaco', 'Menlo', monospace;
+      font-size: 0.9rem;
+    }
+
+    .content :not(pre) > code {
+      background: #f3f4f6;
+      padding: 0.2rem 0.4rem;
+      border-radius: 0.25rem;
+      color: var(--primary);
+    }
+
+    .content blockquote {
+      border-left: 4px solid var(--primary);
+      padding-left: 1rem;
+      margin: 1rem 0;
+      color: #6b7280;
+      background: #f9fafb;
+      padding: 1rem;
+      border-radius: 0 0.5rem 0.5rem 0;
+    }
+
+    .content table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 1rem;
+    }
+
+    .content th, .content td {
+      border: 1px solid var(--border);
+      padding: 0.75rem;
+      text-align: left;
+    }
+
+    .content th {
+      background: #f9fafb;
+      font-weight: 600;
+    }
+
+    .content a { color: var(--primary); text-decoration: none; }
+    .content a:hover { text-decoration: underline; }
+
+    .content hr {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 2rem 0;
+    }
+
+    /* 布局 */
+    .layout-wrapper {
+      display: flex;
+      gap: 2rem;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .sidebar-toc {
+      width: 260px;
+      flex-shrink: 0;
+      position: sticky;
+      top: 80px;
+      height: calc(100vh - 100px);
+      overflow-y: auto;
+      padding-right: 1rem;
+    }
+
+    .sidebar-toc-inner {
+      background: #f9fafb;
+      padding: 1rem;
+      border-radius: 0.5rem;
+    }
+
+    .sidebar-toc h3 {
+      font-size: 1rem;
+      margin-bottom: 0.75rem;
+      color: var(--text);
+    }
+
+    .toc-list {
+      list-style: none;
+      padding: 0;
+    }
+
+    .toc-item {
+      margin-bottom: 0.5rem;
+    }
+
+    .toc-item a {
+      color: #6b7280;
+      text-decoration: none;
+      font-size: 0.875rem;
+    }
+
+    .toc-item a:hover {
+      color: var(--primary);
+    }
+
+    .toc-h3 { padding-left: 1rem; }
+    .toc-h4 { padding-left: 2rem; }
+
+    .main-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    /* 导航按钮 */
+    .nav-buttons {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 3rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .nav-buttons a {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.75rem 1.5rem;
+      background: var(--primary);
+      color: white;
+      border-radius: 0.5rem;
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .nav-buttons a:hover { background: #b45309; }
+
+    /* 响应式设计 */
+    @media (max-width: 1024px) {
+      .sidebar-toc {
+        display: none;
+      }
+    }
+
+    @media (max-width: 768px) {
+      nav .container {
+        flex-direction: column;
+        height: auto;
+        padding: 1rem;
+      }
+
+      .nav-links {
+        margin-top: 1rem;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+
+      .content h1 { font-size: 1.5rem; }
+      .content h2 { font-size: 1.25rem; }
+    }
+
+    /* Mermaid 图表 */
+    .mermaid {
+      background: #f9fafb;
+      padding: 1rem;
+      border-radius: 0.5rem;
+      margin-bottom: 1rem;
+      text-align: center;
+    }
+
+    footer {
+      background: #1f2937;
+      color: #f3f4f6;
+      padding: 2rem 0;
+      margin-top: 4rem;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="container">
+      <a href="/index.html" style="font-weight: bold; font-size: 1.25rem;">AI + 期货量化交易教程</a>
+      <ul class="nav-links">
+        <li><a href="/index.html">首页</a></li>
+        <li><a href="/content/modules.html">教程目录</a></li>
+        <li><a href="/content/appendix-varieties.html">品种速查</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main>
+    <div class="container">
+      
+      <div class="layout-wrapper">
+        
+      <aside class="sidebar-toc">
+        <div class="sidebar-toc-inner">
+          <h3>📑 目录</h3>
+          <ul class="toc-list"><li class="toc-item toc-h2"><a href="#为什么需要这个">为什么需要这个？</a></li><li class="toc-item toc-h2"><a href="#一-保证金制度">一、保证金制度</a></li><li class="toc-item toc-h3"><a href="#什么是保证金">什么是保证金？</a></li><li class="toc-item toc-h3"><a href="#为什么能这样">为什么能这样？</a></li><li class="toc-item toc-h3"><a href="#具体例子">具体例子</a></li><li class="toc-item toc-h3"><a href="#各品种保证金一览">各品种保证金一览</a></li><li class="toc-item toc-h2"><a href="#二-杠杆效应">二、杠杆效应</a></li><li class="toc-item toc-h3"><a href="#什么是杠杆">什么是杠杆？</a></li><li class="toc-item toc-h3"><a href="#杠杆的双刃剑">杠杆的双刃剑</a></li><li class="toc-item toc-h3"><a href="#杠杆计算公式">杠杆计算公式</a></li><li class="toc-item toc-h3"><a href="#不同品种的杠杆">不同品种的杠杆</a></li><li class="toc-item toc-h2"><a href="#三-每日结算制度">三、每日结算制度</a></li><li class="toc-item toc-h3"><a href="#什么是每日结算">什么是每日结算？</a></li><li class="toc-item toc-h3"><a href="#结算价是什么">结算价是什么？</a></li><li class="toc-item toc-h3"><a href="#具体例子">具体例子</a></li><li class="toc-item toc-h2"><a href="#四-追加保证金与强平">四、追加保证金与强平</a></li><li class="toc-item toc-h3"><a href="#什么是追加保证金">什么是追加保证金？</a></li><li class="toc-item toc-h3"><a href="#什么是强平">什么是强平？</a></li><li class="toc-item toc-h3"><a href="#强平的代价">强平的代价</a></li><li class="toc-item toc-h2"><a href="#五-什么情况下会爆仓">五、什么情况下会爆仓？</a></li><li class="toc-item toc-h3"><a href="#爆仓-亏损超过本金">爆仓 = 亏损超过本金</a></li><li class="toc-item toc-h3"><a href="#爆仓的三大原因">爆仓的三大原因</a></li><li class="toc-item toc-h4"><a href="#1-满仓操作">1. 满仓操作</a></li><li class="toc-item toc-h4"><a href="#2-逆势扛单">2. 逆势扛单</a></li><li class="toc-item toc-h4"><a href="#3-不懂规则">3. 不懂规则</a></li><li class="toc-item toc-h2"><a href="#六-怎么避免爆仓">六、怎么避免爆仓？</a></li><li class="toc-item toc-h3"><a href="#1-控制仓位">1. 控制仓位</a></li><li class="toc-item toc-h3"><a href="#2-设置止损">2. 设置止损</a></li><li class="toc-item toc-h3"><a href="#3-关注保证金变化">3. 关注保证金变化</a></li><li class="toc-item toc-h2"><a href="#try-it-now">🎯 Try It Now</a></li><li class="toc-item toc-h3"><a href="#练习-1-计算保证金">练习 1：计算保证金</a></li><li class="toc-item toc-h3"><a href="#练习-2-理解杠杆">练习 2：理解杠杆</a></li><li class="toc-item toc-h3"><a href="#练习-3-模拟爆仓">练习 3：模拟爆仓</a></li><li class="toc-item toc-h2"><a href="#常见问题">常见问题</a></li><li class="toc-item toc-h3"><a href="#q-期货会像股票一样被套几年吗">Q: 期货会像股票一样被套几年吗？</a></li><li class="toc-item toc-h3"><a href="#q-保证金会变化吗">Q: 保证金会变化吗？</a></li><li class="toc-item toc-h3"><a href="#q-强平后还会欠钱吗">Q: 强平后还会欠钱吗？</a></li><li class="toc-item toc-h2"><a href="#下一章预告">下一章预告</a></li></ul>
+        </div>
+      </aside>
+    
+        <div class="main-content">
+          <article>
+            <nav class="breadcrumb">
+              <a href="/index.html">首页</a> / <a href="/content/modules.html">教程</a> / 交易核心机制
+            </nav>
+
+            <div class="meta">
+              <span class="badge badge-beginner">
+                🟢 初级
+              </span>
+            </div>
+
+            <div class="content">
+              <blockquote>🟢 <strong>初级</strong> | ⏱ 60 分钟</blockquote>
+<strong>你将学会：</strong> 理解保证金、杠杆、每日结算、追加保证金、爆仓等核心概念，知道风险从哪来。
+<h1>期货交易的核心机制</h1>
+<h2 id="为什么需要这个">为什么需要这个？</h2>
+<p>很多人亏钱，不是策略不行，而是<strong>不懂交易机制</strong>。</p>
+<ul><li>以为 1 万能做 10 万的事，结果一天亏光</li>
+<li>以为跌 10% 只亏 10%，实际亏了 100%</li>
+<li>以为能扛着不平仓，结果被强平</li>
+
+</ul>
+<p>这一章，我们把期货交易最核心的机制讲清楚。</p>
+<h2 id="一-保证金制度">一、保证金制度</h2>
+<h3 id="什么是保证金">什么是保证金？</h3>
+<strong>保证金 = 履约保证的钱</strong>
+<p>你不需要全额付款，只需要交一部分"押金"。</p>
+<h3 id="为什么能这样">为什么能这样？</h3>
+<p>因为期货是<strong>标准化合约</strong>，交易所担保履约。交易所只需要你证明"你能付得起钱"。</p>
+<h3 id="具体例子">具体例子</h3>
+<pre><code class="language-">螺纹钢期货：
+- 价格：3800 元/吨
+- 1 手 = 10 吨
+- 合约价值 = 3800 × 10 = 38000 元
+
+保证金比例：10%
+需要保证金 = 38000 × 10% = 3800 元
+
+结果：3800 元就能做 38000 元的生意
+</code></pre>
+<h3 id="各品种保证金一览">各品种保证金一览</h3>
+<table>
+<thead>
+<tr>
+<th>品种</th>
+<th>交易单位</th>
+<th>保证金比例</th>
+<th>做一手大概需要</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>螺纹钢</td>
+<td>10 吨/手</td>
+<td>约 10%</td>
+<td>4000 元</td>
+</tr>
+<tr>
+<td>铜</td>
+<td>5 吨/手</td>
+<td>约 12%</td>
+<td>25000 元</td>
+</tr>
+<tr>
+<td>豆粕</td>
+<td>10 吨/手</td>
+<td>约 8%</td>
+<td>3000 元</td>
+</tr>
+<tr>
+<td>黄金</td>
+<td>1000 克/手</td>
+<td>约 10%</td>
+<td>50000 元</td>
+</tr>
+<tr>
+<td>原油</td>
+<td>1000 桶/手</td>
+<td>约 15%</td>
+<td>60000 元</td>
+</tr>
+<tr>
+<td>沪深300</td>
+<td>300 元/点</td>
+<td>约 12%</td>
+<td>150000 元</td>
+</tr>
+</tbody>
+</table>
+<strong>注意：</strong> 保证金比例会调整，以交易所公告为准。
+<h2 id="二-杠杆效应">二、杠杆效应</h2>
+<h3 id="什么是杠杆">什么是杠杆？</h3>
+<strong>杠杆 = 用小钱做大事</strong>
+<p>杠杆倍数 = 合约价值 ÷ 保证金</p>
+<pre><code class="language-">例子：
+- 合约价值 38000 元
+- 保证金 3800 元
+- 杠杆 = 38000 ÷ 3800 = 10 倍
+</code></pre>
+<h3 id="杠杆的双刃剑">杠杆的双刃剑</h3>
+<strong>赚钱时：</strong>
+<pre><code class="language-">螺纹钢涨 10%：
+- 价格从 3800 涨到 4180
+- 合约价值涨 3800 元
+- 你的本金 3800 元
+- 收益率 = 3800 ÷ 3800 = 100%
+
+结论：涨 10% = 你赚 100%
+</code></pre>
+<strong>亏钱时：</strong>
+<pre><code class="language-">螺纹钢跌 10%：
+- 价格从 3800 跌到 3420
+- 合约价值跌 3800 元
+- 你的本金 3800 元
+- 亏损率 = 3800 ÷ 3800 = 100%
+
+结论：跌 10% = 你亏 100%（本金全没）
+</code></pre>
+<h3 id="杠杆计算公式">杠杆计算公式</h3>
+<pre><code class="language-">杠杆倍数 = 100% ÷ 保证金比例
+
+例子：
+- 保证金比例 10% → 杠杆 10 倍
+- 保证金比例 5% → 杠杆 20 倍
+- 保证金比例 20% → 杠杆 5 倍
+
+收益率 = 价格涨跌幅 × 杠杆倍数
+</code></pre>
+<h3 id="不同品种的杠杆">不同品种的杠杆</h3>
+<table>
+<thead>
+<tr>
+<th>品种</th>
+<th>保证金比例</th>
+<th>杠杆倍数</th>
+<th>涨跌多少满仓亏光</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>螺纹钢</td>
+<td>10%</td>
+<td>10 倍</td>
+<td>10%</td>
+</tr>
+<tr>
+<td>铜</td>
+<td>12%</td>
+<td>8.3 倍</td>
+<td>12%</td>
+</tr>
+<tr>
+<td>原油</td>
+<td>15%</td>
+<td>6.7 倍</td>
+<td>15%</td>
+</tr>
+<tr>
+<td>黄金</td>
+<td>10%</td>
+<td>10 倍</td>
+<td>10%</td>
+</tr>
+</tbody>
+</table>
+<h2 id="三-每日结算制度">三、每日结算制度</h2>
+<h3 id="什么是每日结算">什么是每日结算？</h3>
+<strong>每天收盘后，交易所都会结算盈亏。</strong>
+<ul><li>赚了：钱当天进账户</li>
+<li>亏了：钱当天被扣走</li>
+
+</ul>
+<h3 id="结算价是什么">结算价是什么？</h3>
+<p>结算价 ≠ 收盘价</p>
+<ul><li>结算价通常是<strong>当天成交价格的加权平均</strong></li>
+<li>这样更公平，避免收盘瞬间被操纵</li>
+
+</ul>
+<h3 id="具体例子">具体例子</h3>
+<pre><code class="language-">第一天：
+- 3800 买入 1 手螺纹钢
+- 结算价 3850
+- 当天盈利 = (3850 - 3800) × 10 = 500 元
+- 这 500 元当天入账
+
+第二天：
+- 结算价 3750
+- 当天亏损 = (3750 - 3850) × 10 = -1000 元
+- 这 1000 元当天被扣
+
+账户余额变化：
+- 初始：3800 元
+- 第一天后：3800 + 500 = 4300 元
+- 第二天后：4300 - 1000 = 3300 元
+</code></pre>
+<h2 id="四-追加保证金与强平">四、追加保证金与强平</h2>
+<h3 id="什么是追加保证金">什么是追加保证金？</h3>
+<p>当你的账户资金<strong>低于维持保证金</strong>时，交易所要求你补钱。</p>
+<pre><code class="language-">维持保证金 = 保证金的一定比例（比如 80%）
+
+例子：
+- 初始保证金：3800 元
+- 维持保证金：3800 × 80% = 3040 元
+
+如果账户余额跌到 3040 元以下：
+- 交易所通知：追加保证金
+- 要求补到 3800 元
+</code></pre>
+<h3 id="什么是强平">什么是强平？</h3>
+<p>如果你不补钱，或者来不及补，<strong>交易所会强制平仓</strong>。</p>
+<pre><code class="language-">强平过程：
+1. 账户余额 &lt; 维持保证金
+2. 发出追保通知
+3. 没有在规定时间内补足
+4. 交易所强平
+5. 剩余资金返还（可能所剩无几）
+</code></pre>
+<h3 id="强平的代价">强平的代价</h3>
+<pre><code class="language-">假设：
+- 初始资金：3800 元
+- 做多 1 手螺纹钢
+- 价格跌到 3420（跌 10%）
+
+持仓亏损：(3420 - 3800) × 10 = -3800 元
+账户余额：3800 - 3800 = 0 元
+
+实际强平价格会更高（因为要留手续费和缓冲）
+假设在 3500 左右强平：
+- 亏损：(3500 - 3800) × 10 = -3000 元
+- 剩余：3800 - 3000 - 手续费 ≈ 700 元
+</code></pre>
+<h2 id="五-什么情况下会爆仓">五、什么情况下会爆仓？</h2>
+<h3 id="爆仓-亏损超过本金">爆仓 = 亏损超过本金</h3>
+<p>严格来说，期货交易不会让你"欠钱"（会先被强平），但可能<strong>亏光本金</strong>。</p>
+<h3 id="爆仓的三大原因">爆仓的三大原因</h3>
+<h4 id="1-满仓操作">1. 满仓操作</h4>
+<pre><code class="language-">满仓 = 把所有钱都交了保证金
+
+例子：
+- 账户 10000 元
+- 做了 2 手螺纹钢（需要 7600 元保证金）
+- 剩余 2400 元作为&quot;安全垫&quot;
+
+价格跌多少爆仓？
+- 2400 ÷ 20 = 120 元
+- 3800 跌 120 = 3680
+- 跌幅 = 120 ÷ 3800 ≈ 3.2%
+
+结论：跌 3.2% 就要被强平
+</code></pre>
+<h4 id="2-逆势扛单">2. 逆势扛单</h4>
+<pre><code class="language-">错误心态：
+&quot;跌了这么多，肯定会反弹&quot;
+&quot;我就不平仓，等它涨回来&quot;
+
+结果：
+- 越跌越多
+- 不愿止损
+- 最后被迫强平在最差的位置
+</code></pre>
+<h4 id="3-不懂规则">3. 不懂规则</h4>
+<pre><code class="language-">常见误区：
+- 不知道夜盘在交易
+- 不知道节假日保证金上调
+- 不知道合约快到期要换月
+</code></pre>
+<h2 id="六-怎么避免爆仓">六、怎么避免爆仓？</h2>
+<h3 id="1-控制仓位">1. 控制仓位</h3>
+<pre><code class="language-">安全仓位法则：
+- 单品种仓位不超过总资金的 30%
+- 总仓位不超过总资金的 60%
+- 剩余 40% 作为安全垫
+
+例子：
+- 总资金 10 万
+- 单品种最多用 3 万做保证金
+- 总共最多用 6 万做保证金
+- 至少留 4 万现金
+</code></pre>
+<h3 id="2-设置止损">2. 设置止损</h3>
+<pre><code class="language-">止损方法：
+1. 固定点数止损（如亏损 50 点就砍）
+2. 固定金额止损（如亏损 2000 元就砍）
+3. 百分比止损（如亏损 5% 就砍）
+4. 技术位止损（跌破支撑位就砍）
+
+量化交易的优势：
+- 机器自动止损
+- 没有侥幸心理
+</code></pre>
+<h3 id="3-关注保证金变化">3. 关注保证金变化</h3>
+<pre><code class="language-">什么时候保证金会上调？
+- 临近交割月
+- 节假日前
+- 波动剧烈时
+- 交易所临时调整
+
+怎么做？
+- 关注交易所公告
+- 提前预留资金
+</code></pre>
+<h2 id="try-it-now">🎯 Try It Now</h2>
+<h3 id="练习-1-计算保证金">练习 1：计算保证金</h3>
+<p>用 AI 帮你计算：</p>
+<pre><code class="language-">请帮我计算：
+1. 螺纹钢价格 4000 元/吨，1 手 = 10 吨，保证金 10%
+   做一手需要多少保证金？
+
+2. 我有 5 万元，最多能做几手螺纹钢？
+
+3. 如果满仓做多，价格跌多少会被强平？
+   （假设维持保证金比例 80%）
+</code></pre>
+<h3 id="练习-2-理解杠杆">练习 2：理解杠杆</h3>
+<p>假设你有 1 万元：</p>
+<table>
+<thead>
+<tr>
+<th>场景</th>
+<th>操作</th>
+<th>价格变动</th>
+<th>盈亏</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>满仓做多 2 手螺纹钢</td>
+<td>涨 5%</td>
+<td>？</td>
+</tr>
+<tr>
+<td>B</td>
+<td>满仓做多 2 手螺纹钢</td>
+<td>跌 5%</td>
+<td>？</td>
+</tr>
+<tr>
+<td>C</td>
+<td>半仓做多 1 手螺纹钢</td>
+<td>跌 10%</td>
+<td>？</td>
+</tr>
+</tbody>
+</table>
+<p>用 AI 帮你计算每个场景的盈亏。</p>
+<h3 id="练习-3-模拟爆仓">练习 3：模拟爆仓</h3>
+<p>在纸上模拟：</p>
+<pre><code class="language-">初始资金：1 万元
+操作：满仓做多 2 手螺纹钢
+价格：3800 元/吨
+
+模拟以下情况：
+1. 价格跌到 3700，账户余额是多少？会追保吗？
+2. 价格跌到 3650，账户余额是多少？会强平吗？
+3. 如果强平，大概在什么价格？
+</code></pre>
+<h2 id="常见问题">常见问题</h2>
+<h3 id="q-期货会像股票一样被套几年吗">Q: 期货会像股票一样被套几年吗？</h3>
+<strong>A: 不会。</strong>
+<ul><li>股票：公司不倒闭，可以一直持有</li>
+<li>期货：有到期日，而且每天都在结算</li>
+
+</ul>
+<p>如果方向错了，要么主动止损，要么被迫强平，<strong>不可能"躺平等解套"</strong>。</p>
+<h3 id="q-保证金会变化吗">Q: 保证金会变化吗？</h3>
+<strong>A: 会。</strong>
+<table>
+<thead>
+<tr>
+<th>情况</th>
+<th>保证金变化</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>临近交割</td>
+<td>上调</td>
+</tr>
+<tr>
+<td>节假日前</td>
+<td>上调</td>
+</tr>
+<tr>
+<td>波动剧烈</td>
+<td>上调</td>
+</tr>
+<tr>
+<td>市场平稳</td>
+<td>可能下调</td>
+</tr>
+</tbody>
+</table>
+<h3 id="q-强平后还会欠钱吗">Q: 强平后还会欠钱吗？</h3>
+<strong>A: 一般不会。</strong>
+<p>交易所会在资金耗尽前强平。但如果遇到极端行情（如连续涨跌停），理论上可能出现穿仓（亏损超过本金），这时候期货公司会追偿。</p>
+<h2 id="下一章预告">下一章预告</h2>
+<p>你已经理解了保证金和杠杆。但期货交易的是"合约"，合约又是什么？</p>
+<p>下一章，我们学习 <strong>合约与换月</strong>：</p>
+<ul><li>期货合约怎么命名？</li>
+<li>什么是主力合约？</li>
+<li>为什么要换月？怎么换？</li>
+
+</ul>
+<p>继续 → <a href="05-contracts.html">合约与换月</a></p>
+            </div>
+
+            
+    <div class="nav-buttons">
+      <a href="/content/03-hedging.html">← 套期保值</a>
+      <a href="/content/05-contracts.html">合约与换月 →</a>
+    </div>
+  
+          </article>
+        </div>
+      </div>
+    
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>© 2026 AI + 期货量化交易教程</p>
+    </div>
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-python.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-bash.min.js"></script>
+</body>
+</html>

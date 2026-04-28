@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>API 测试</title>
+</head>
+<body>
+  <h1>API 测试</h1>
+  <pre id="output"></pre>
+  <script>
+    const output = document.getElementById('output');
+
+    async function test() {
+      try {
+        output.textContent = '正在测试 API...';
+
+        const response = await fetch('/api/health', { credentials: 'include' });
+        const health = await response.json();
+        output.textContent += '\n\n健康检查: ' + JSON.stringify(health);
+
+        let userResp = await fetch('/api/user', { credentials: 'include' });
+        if (userResp.status === 401) {
+          await fetch('/api/auth/guest', {
+            method: 'POST',
+            credentials: 'include',
+            headers: { 'Content-Type': 'application/json' },
+            body: '{}'
+          });
+          userResp = await fetch('/api/user', { credentials: 'include' });
+        }
+        const user = await userResp.json();
+        output.textContent += '\n\n用户数据: ' + JSON.stringify(user, null, 2);
+
+        output.textContent += '\n\n✅ 所有测试通过!';
+      } catch (e) {
+        output.textContent += '\n\n❌ 错误: ' + e.message;
+      }
+    }
+
+    test();
+  </script>
+</body>
+</html>

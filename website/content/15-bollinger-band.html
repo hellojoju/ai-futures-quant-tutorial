@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>布林带策略 - AI + 期货量化交易教程</title>
+  <meta name="description" content="学习期货量化交易 布林带策略 的完整教程">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+  <style>
+    :root {
+      --primary: #D97706;
+      --secondary: #059669;
+      --bg: #ffffff;
+      --bg-dark: #1f2937;
+      --text: #1f2937;
+      --text-dark: #f3f4f6;
+      --border: #e5e7eb;
+      --border-dark: #374151;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: var(--bg-dark);
+        --text: var(--text-dark);
+        --border: var(--border-dark);
+      }
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 1rem; }
+
+    nav {
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    nav .container {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      height: 64px;
+    }
+
+    nav a { text-decoration: none; color: var(--text); }
+    nav a:hover { color: var(--primary); }
+
+    .nav-links { display: flex; gap: 1.5rem; list-style: none; }
+    .nav-links a { font-weight: 500; }
+    .nav-links a.active { color: var(--primary); }
+
+    main { padding: 2rem 0; min-height: calc(100vh - 200px); }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+      font-size: 0.875rem;
+      font-weight: 500;
+    }
+
+    .badge-beginner { background: #dcfce7; color: #166534; }
+    .badge-intermediate { background: #fef3c7; color: #92400e; }
+    .badge-advanced { background: #fee2e2; color: #991b1b; }
+
+    .breadcrumb {
+      margin-bottom: 1rem;
+      font-size: 0.875rem;
+      color: #6b7280;
+    }
+
+    .breadcrumb a { color: var(--primary); text-decoration: none; }
+    .breadcrumb a:hover { text-decoration: underline; }
+
+    .meta {
+      margin-bottom: 1.5rem;
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .content {
+      max-width: 800px;
+    }
+
+    .content h1 { font-size: 2rem; margin-bottom: 1rem; color: var(--text); }
+    .content h2 { font-size: 1.5rem; margin-top: 2rem; margin-bottom: 1rem; color: var(--primary); border-bottom: 2px solid var(--primary); padding-bottom: 0.5rem; }
+    .content h3 { font-size: 1.25rem; margin-top: 1.5rem; margin-bottom: 0.75rem; }
+    .content h4 { font-size: 1.1rem; margin-top: 1.25rem; margin-bottom: 0.5rem; }
+
+    .content p { margin-bottom: 1rem; }
+
+    .content ul, .content ol { margin-bottom: 1rem; padding-left: 1.5rem; }
+    .content li { margin-bottom: 0.5rem; }
+
+    .content pre {
+      background: #1f2937;
+      color: #f3f4f6;
+      padding: 1rem;
+      border-radius: 0.5rem;
+      overflow-x: auto;
+      margin-bottom: 1rem;
+    }
+
+    .content code {
+      font-family: 'Monaco', 'Menlo', monospace;
+      font-size: 0.9rem;
+    }
+
+    .content :not(pre) > code {
+      background: #f3f4f6;
+      padding: 0.2rem 0.4rem;
+      border-radius: 0.25rem;
+      color: var(--primary);
+    }
+
+    .content blockquote {
+      border-left: 4px solid var(--primary);
+      padding-left: 1rem;
+      margin: 1rem 0;
+      color: #6b7280;
+      background: #f9fafb;
+      padding: 1rem;
+      border-radius: 0 0.5rem 0.5rem 0;
+    }
+
+    .content table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 1rem;
+    }
+
+    .content th, .content td {
+      border: 1px solid var(--border);
+      padding: 0.75rem;
+      text-align: left;
+    }
+
+    .content th {
+      background: #f9fafb;
+      font-weight: 600;
+    }
+
+    .content a { color: var(--primary); text-decoration: none; }
+    .content a:hover { text-decoration: underline; }
+
+    .content hr {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 2rem 0;
+    }
+
+    /* 布局 */
+    .layout-wrapper {
+      display: flex;
+      gap: 2rem;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .sidebar-toc {
+      width: 260px;
+      flex-shrink: 0;
+      position: sticky;
+      top: 80px;
+      height: calc(100vh - 100px);
+      overflow-y: auto;
+      padding-right: 1rem;
+    }
+
+    .sidebar-toc-inner {
+      background: #f9fafb;
+      padding: 1rem;
+      border-radius: 0.5rem;
+    }
+
+    .sidebar-toc h3 {
+      font-size: 1rem;
+      margin-bottom: 0.75rem;
+      color: var(--text);
+    }
+
+    .toc-list {
+      list-style: none;
+      padding: 0;
+    }
+
+    .toc-item {
+      margin-bottom: 0.5rem;
+    }
+
+    .toc-item a {
+      color: #6b7280;
+      text-decoration: none;
+      font-size: 0.875rem;
+    }
+
+    .toc-item a:hover {
+      color: var(--primary);
+    }
+
+    .toc-h3 { padding-left: 1rem; }
+    .toc-h4 { padding-left: 2rem; }
+
+    .main-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    /* 导航按钮 */
+    .nav-buttons {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 3rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .nav-buttons a {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.75rem 1.5rem;
+      background: var(--primary);
+      color: white;
+      border-radius: 0.5rem;
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .nav-buttons a:hover { background: #b45309; }
+
+    /* 响应式设计 */
+    @media (max-width: 1024px) {
+      .sidebar-toc {
+        display: none;
+      }
+    }
+
+    @media (max-width: 768px) {
+      nav .container {
+        flex-direction: column;
+        height: auto;
+        padding: 1rem;
+      }
+
+      .nav-links {
+        margin-top: 1rem;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+
+      .content h1 { font-size: 1.5rem; }
+      .content h2 { font-size: 1.25rem; }
+    }
+
+    /* Mermaid 图表 */
+    .mermaid {
+      background: #f9fafb;
+      padding: 1rem;
+      border-radius: 0.5rem;
+      margin-bottom: 1rem;
+      text-align: center;
+    }
+
+    footer {
+      background: #1f2937;
+      color: #f3f4f6;
+      padding: 2rem 0;
+      margin-top: 4rem;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="container">
+      <a href="/index.html" style="font-weight: bold; font-size: 1.25rem;">AI + 期货量化交易教程</a>
+      <ul class="nav-links">
+        <li><a href="/index.html">首页</a></li>
+        <li><a href="/content/modules.html">教程目录</a></li>
+        <li><a href="/content/appendix-varieties.html">品种速查</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main>
+    <div class="container">
+      
+      <div class="layout-wrapper">
+        
+      <aside class="sidebar-toc">
+        <div class="sidebar-toc-inner">
+          <h3>📑 目录</h3>
+          <ul class="toc-list"><li class="toc-item toc-h2"><a href="#一-布林带是什么">一、布林带是什么？</a></li><li class="toc-item toc-h3"><a href="#定义">定义</a></li><li class="toc-item toc-h3"><a href="#布林带的含义">布林带的含义</a></li><li class="toc-item toc-h3"><a href="#布林带策略逻辑">布林带策略逻辑</a></li><li class="toc-item toc-h2"><a href="#二-布林带计算">二、布林带计算</a></li><li class="toc-item toc-h3"><a href="#python实现">Python实现</a></li><li class="toc-item toc-h3"><a href="#布林带宽度判断">布林带宽度判断</a></li><li class="toc-item toc-h2"><a href="#三-布林带策略实现">三、布林带策略实现</a></li><li class="toc-item toc-h3"><a href="#回归策略-震荡市">回归策略（震荡市）</a></li><li class="toc-item toc-h3"><a href="#突破策略-趋势行情">突破策略（趋势行情）</a></li><li class="toc-item toc-h3"><a href="#完整策略类">完整策略类</a></li><li class="toc-item toc-h2"><a href="#四-与均线策略对比">四、与均线策略对比</a></li><li class="toc-item toc-h3"><a href="#对比分析">对比分析</a></li><li class="toc-item toc-h3"><a href="#如何选择">如何选择？</a></li><li class="toc-item toc-h2"><a href="#try-it-now">🎯 Try It Now</a></li><li class="toc-item toc-h3"><a href="#练习-1-运行布林带策略">练习 1：运行布林带策略</a></li><li class="toc-item toc-h3"><a href="#练习-2-对比两种策略">练习 2：对比两种策略</a></li><li class="toc-item toc-h3"><a href="#练习-3-用ai分析选择">练习 3：用AI分析选择</a></li><li class="toc-item toc-h2"><a href="#常见问题">常见问题</a></li><li class="toc-item toc-h3"><a href="#q-布林带参数怎么选">Q: 布林带参数怎么选？</a></li><li class="toc-item toc-h3"><a href="#q-回归策略和突破策略选哪个">Q: 回归策略和突破策略选哪个？</a></li><li class="toc-item toc-h3"><a href="#q-布林带和其他指标怎么配合">Q: 布林带和其他指标怎么配合？</a></li><li class="toc-item toc-h2"><a href="#下一章预告">下一章预告</a></li></ul>
+        </div>
+      </aside>
+    
+        <div class="main-content">
+          <article>
+            <nav class="breadcrumb">
+              <a href="/index.html">首页</a> / <a href="/content/modules.html">教程</a> / 布林带策略
+            </nav>
+
+            <div class="meta">
+              <span class="badge badge-intermediate">
+                🟡 中级
+              </span>
+            </div>
+
+            <div class="content">
+              <blockquote>🟡 <strong>中级</strong> | ⏱ 75 分钟</blockquote>
+<strong>你将学会：</strong> 理解布林带指标，实现布林带交易策略，与均线策略对比。
+<h1>布林带策略</h1>
+<h2 id="一-布林带是什么">一、布林带是什么？</h2>
+<h3 id="定义">定义</h3>
+<strong>布林带 = 由三条线组成的指标</strong>
+<pre><code class="language-">三条线：
+1. 中轨 = N日均线（通常20日）
+2. 上轨 = 中轨 + K × 标准差（通常K=2）
+3. 下轨 = 中轨 - K × 标准差（通常K=2）
+
+标准差 = 衡量价格波动的指标
+- 波动大时，布林带变宽
+- 波动小时，布林带变窄
+</code></pre>
+<h3 id="布林带的含义">布林带的含义</h3>
+<pre><code class="language-">布林带的含义：
+
+价格在上轨附近：
+- 价格相对较高
+- 可能超买
+- 可能回调
+
+价格在下轨附近：
+- 价格相对较低
+- 可能超卖
+- 可能反弹
+
+布林带宽度：
+- 宽：波动大，市场活跃
+- 窄：波动小，可能突破
+</code></pre>
+<h3 id="布林带策略逻辑">布林带策略逻辑</h3>
+<table>
+<thead>
+<tr>
+<th>策略类型</th>
+<th>逻辑</th>
+<th>适合行情</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>突破策略</strong></td>
+<td>窄布林带 → 可能大波动</td>
+<td>趋势行情</td>
+</tr>
+<tr>
+<td><strong>回归策略</strong></td>
+<td>触上轨卖，触下轨买</td>
+<td>震荡行情</td>
+</tr>
+<tr>
+<td><strong>结合策略</strong></td>
+<td>窄带突破入场，宽带回归出场</td>
+<td>综合</td>
+</tr>
+</tbody>
+</table>
+<h2 id="二-布林带计算">二、布林带计算</h2>
+<h3 id="python实现">Python实现</h3>
+<pre><code class="language-python">&quot;&quot;&quot;
+布林带计算模块
+&quot;&quot;&quot;
+
+import pandas as pd
+import numpy as np
+
+def calculate_bollinger(df, window=20, num_std=2):
+    &quot;&quot;&quot;
+    计算布林带
+    
+    参数：
+    - df: 包含收盘价的数据
+    - window: 均线周期（默认20）
+    - num_std: 标准差倍数（默认2）
+    
+    返回：
+    - DataFrame 添加布林带三轨
+    &quot;&quot;&quot;
+    # 中轨 = 均线
+    df[&#039;BOLL_MID&#039;] = df[&#039;收盘价&#039;].rolling(window=window).mean()
+    
+    # 标准差
+    std = df[&#039;收盘价&#039;].rolling(window=window).std()
+    
+    # 上轨
+    df[&#039;BOLL_UPPER&#039;] = df[&#039;BOLL_MID&#039;] + num_std * std
+    
+    # 下轨
+    df[&#039;BOLL_LOWER&#039;] = df[&#039;BOLL_MID&#039;] - num_std * std
+    
+    # 布林带宽度
+    df[&#039;BOLL_WIDTH&#039;] = df[&#039;BOLL_UPPER&#039;] - df[&#039;BOLL_LOWER&#039;]
+    
+    return df
+</code></pre>
+<h3 id="布林带宽度判断">布林带宽度判断</h3>
+<pre><code class="language-python">def is_band_narrow(df, threshold_ratio=0.03):
+    &quot;&quot;&quot;
+    判断布林带是否窄
+    
+    参数：
+    - df: 数据
+    - threshold_ratio: 宽度/中轨比例阈值
+    
+    返回：
+    - bool: 是否窄布林带
+    &quot;&quot;&quot;
+    if pd.isna(df[&#039;BOLL_WIDTH&#039;].iloc[-1]) or pd.isna(df[&#039;BOLL_MID&#039;].iloc[-1]):
+        return False
+    
+    width_ratio = df[&#039;BOLL_WIDTH&#039;].iloc[-1] / df[&#039;BOLL_MID&#039;].iloc[-1]
+    return width_ratio &lt; threshold_ratio
+</code></pre>
+<h2 id="三-布林带策略实现">三、布林带策略实现</h2>
+<h3 id="回归策略-震荡市">回归策略（震荡市）</h3>
+<pre><code class="language-python">&quot;&quot;&quot;
+布林带回归策略
+适合震荡行情
+&quot;&quot;&quot;
+
+import pandas as pd
+
+def bollinger_reversal_strategy(df, window=20, num_std=2):
+    &quot;&quot;&quot;
+    布林带回归策略
+    
+    逻辑：
+    - 价格触及下轨 → 买入（超卖反弹）
+    - 价格触及上轨 → 卖出（超买回调）
+    
+    参数：
+    - df: 价格数据
+    - window: 均线周期
+    - num_std: 标准差倍数
+    
+    返回：
+    - DataFrame 含信号
+    &quot;&quot;&quot;
+    # 计算布林带
+    df = calculate_bollinger(df, window, num_std)
+    
+    signals = []
+    positions = []
+    entry_prices = []
+    
+    current_position = 0
+    entry_price = 0
+    
+    for i in range(len(df)):
+        close = df[&#039;收盘价&#039;].iloc[i]
+        upper = df[&#039;BOLL_UPPER&#039;].iloc[i]
+        lower = df[&#039;BOLL_LOWER&#039;].iloc[i]
+        
+        if pd.isna(upper) or pd.isna(lower):
+            signals.append(&#039;等待&#039;)
+            positions.append(0)
+            entry_prices.append(0)
+            continue
+        
+        # 空仓状态
+        if current_position == 0:
+            # 价格触及下轨，买入
+            if close &lt;= lower:
+                signals.append(&#039;买入&#039;)
+                current_position = 1
+                entry_price = close
+            else:
+                signals.append(&#039;持有&#039;)
+        
+        # 持仓状态
+        elif current_position == 1:
+            # 价格触及上轨，卖出
+            if close &gt;= upper:
+                signals.append(&#039;卖出&#039;)
+                current_position = 0
+                entry_price = 0
+            else:
+                signals.append(&#039;持仓&#039;)
+        
+        positions.append(current_position)
+        entry_prices.append(entry_price)
+    
+    df[&#039;信号&#039;] = signals
+    df[&#039;持仓状态&#039;] = positions
+    df[&#039;入场价格&#039;] = entry_prices
+    
+    return df
+</code></pre>
+<h3 id="突破策略-趋势行情">突破策略（趋势行情）</h3>
+<pre><code class="language-python">&quot;&quot;&quot;
+布林带突破策略
+适合趋势行情
+&quot;&quot;&quot;
+
+def bollinger_breakout_strategy(df, window=20, num_std=2, narrow_threshold=0.03):
+    &quot;&quot;&quot;
+    布林带突破策略
+    
+    逻辑：
+    - 等待布林带变窄（波动减小）
+    - 价格突破上轨 → 买入（向上突破）
+    - 价格跌破下轨 → 卖出（向下突破）
+    
+    参数：
+    - df: 价格数据
+    - window: 均线周期
+    - num_std: 标准差倍数
+    - narrow_threshold: 窄布林带阈值
+    
+    返回：
+    - DataFrame 含信号
+    &quot;&quot;&quot;
+    # 计算布林带
+    df = calculate_bollinger(df, window, num_std)
+    
+    signals = []
+    positions = []
+    entry_prices = []
+    
+    current_position = 0
+    entry_price = 0
+    prev_breakout = None  # 记录上次突破方向
+    
+    for i in range(len(df)):
+        close = df[&#039;收盘价&#039;].iloc[i]
+        upper = df[&#039;BOLL_UPPER&#039;].iloc[i]
+        lower = df[&#039;BOLL_LOWER&#039;].iloc[i]
+        width = df[&#039;BOLL_WIDTH&#039;].iloc[i]
+        mid = df[&#039;BOLL_MID&#039;].iloc[i]
+        
+        if pd.isna(upper) or pd.isna(lower) or pd.isna(width):
+            signals.append(&#039;等待&#039;)
+            positions.append(0)
+            entry_prices.append(0)
+            continue
+        
+        # 判断布林带是否窄
+        is_narrow = width / mid &lt; narrow_threshold if mid &gt; 0 else False
+        
+        # 空仓状态
+        if current_position == 0:
+            # 布林带窄且向上突破
+            if close &gt; upper and (is_narrow or prev_breakout == &#039;up&#039;):
+                signals.append(&#039;买入&#039;)
+                current_position = 1
+                entry_price = close
+                prev_breakout = &#039;up&#039;
+            else:
+                signals.append(&#039;持有&#039;)
+        
+        # 持仓状态
+        elif current_position == 1:
+            # 回归中轨卖出
+            if close &lt;= df[&#039;BOLL_MID&#039;].iloc[i]:
+                signals.append(&#039;卖出&#039;)
+                current_position = 0
+                entry_price = 0
+            # 跌破下轨止损
+            elif close &lt; lower:
+                signals.append(&#039;止损卖出&#039;)
+                current_position = 0
+                entry_price = 0
+            else:
+                signals.append(&#039;持仓&#039;)
+        
+        positions.append(current_position)
+        entry_prices.append(entry_price)
+    
+    df[&#039;信号&#039;] = signals
+    df[&#039;持仓状态&#039;] = positions
+    df[&#039;入场价格&#039;] = entry_prices
+    
+    return df
+</code></pre>
+<h3 id="完整策略类">完整策略类</h3>
+<pre><code class="language-python">&quot;&quot;&quot;
+布林带策略完整实现
+文件：bollinger_strategy.py
+&quot;&quot;&quot;
+
+import pandas as pd
+import numpy as np
+import akshare as ak
+
+class BollingerStrategy:
+    &quot;&quot;&quot;布林带策略&quot;&quot;&quot;
+    
+    def __init__(self, symbol, window=20, num_std=2, strategy_type=&#039;reversal&#039;):
+        &quot;&quot;&quot;
+        参数：
+        - symbol: 品种代码
+        - window: 均线周期
+        - num_std: 标准差倍数
+        - strategy_type: &#039;reversal&#039;(回归) 或 &#039;breakout&#039;(突破)
+        &quot;&quot;&quot;
+        self.symbol = symbol
+        self.window = window
+        self.num_std = num_std
+        self.strategy_type = strategy_type
+        self.df = None
+    
+    def load_data(self, start_date=None, end_date=None):
+        &quot;&quot;&quot;加载数据&quot;&quot;&quot;
+        df = ak.futures_main_sina(symbol=self.symbol)
+        df.columns = [&#039;日期&#039;, &#039;开盘价&#039;, &#039;最高价&#039;, &#039;最低价&#039;, &#039;收盘价&#039;, &#039;成交量&#039;, &#039;持仓量&#039;]
+        df[&#039;日期&#039;] = pd.to_datetime(df[&#039;日期&#039;])
+        df = df.sort_values(&#039;日期&#039;)
+        
+        if start_date:
+            df = df[df[&#039;日期&#039;] &gt;= pd.to_datetime(start_date)]
+        if end_date:
+            df = df[df[&#039;日期&#039;] &lt;= pd.to_datetime(end_date)]
+        
+        self.df = df
+        return df
+    
+    def calculate_bollinger(self):
+        &quot;&quot;&quot;计算布林带&quot;&quot;&quot;
+        self.df[&#039;BOLL_MID&#039;] = self.df[&#039;收盘价&#039;].rolling(window=self.window).mean()
+        std = self.df[&#039;收盘价&#039;].rolling(window=self.window).std()
+        self.df[&#039;BOLL_UPPER&#039;] = self.df[&#039;BOLL_MID&#039;] + self.num_std * std
+        self.df[&#039;BOLL_LOWER&#039;] = self.df[&#039;BOLL_MID&#039;] - self.num_std * std
+        self.df[&#039;BOLL_WIDTH&#039;] = self.df[&#039;BOLL_UPPER&#039;] - self.df[&#039;BOLL_LOWER&#039;]
+        return self.df
+    
+    def generate_signals(self):
+        &quot;&quot;&quot;生成信号&quot;&quot;&quot;
+        if self.strategy_type == &#039;reversal&#039;:
+            return self._reversal_signals()
+        else:
+            return self._breakout_signals()
+    
+    def _reversal_signals(self):
+        &quot;&quot;&quot;回归策略信号&quot;&quot;&quot;
+        signals = []
+        positions = []
+        entry_prices = []
+        
+        current_position = 0
+        entry_price = 0
+        
+        for i in range(len(self.df)):
+            close = self.df[&#039;收盘价&#039;].iloc[i]
+            upper = self.df[&#039;BOLL_UPPER&#039;].iloc[i]
+            lower = self.df[&#039;BOLL_LOWER&#039;].iloc[i]
+            
+            if pd.isna(upper) or pd.isna(lower):
+                signals.append(&#039;等待&#039;)
+                positions.append(0)
+                entry_prices.append(0)
+                continue
+            
+            if current_position == 0:
+                if close &lt;= lower:
+                    signals.append(&#039;买入&#039;)
+                    current_position = 1
+                    entry_price = close
+                else:
+                    signals.append(&#039;持有&#039;)
+            
+            elif current_position == 1:
+                if close &gt;= upper:
+                    signals.append(&#039;卖出&#039;)
+                    current_position = 0
+                    entry_price = 0
+                else:
+                    signals.append(&#039;持仓&#039;)
+            
+            positions.append(current_position)
+            entry_prices.append(entry_price)
+        
+        self.df[&#039;信号&#039;] = signals
+        self.df[&#039;持仓状态&#039;] = positions
+        self.df[&#039;入场价格&#039;] = entry_prices
+        
+        return self.df
+    
+    def _breakout_signals(self):
+        &quot;&quot;&quot;突破策略信号&quot;&quot;&quot;
+        signals = []
+        positions = []
+        entry_prices = []
+        
+        current_position = 0
+        entry_price = 0
+        
+        for i in range(len(self.df)):
+            close = self.df[&#039;收盘价&#039;].iloc[i]
+            upper = self.df[&#039;BOLL_UPPER&#039;].iloc[i]
+            lower = self.df[&#039;BOLL_LOWER&#039;].iloc[i]
+            mid = self.df[&#039;BOLL_MID&#039;].iloc[i]
+            
+            if pd.isna(upper) or pd.isna(lower):
+                signals.append(&#039;等待&#039;)
+                positions.append(0)
+                entry_prices.append(0)
+                continue
+            
+            if current_position == 0:
+                if close &gt; upper:
+                    signals.append(&#039;买入&#039;)
+                    current_position = 1
+                    entry_price = close
+                else:
+                    signals.append(&#039;持有&#039;)
+            
+            elif current_position == 1:
+                if close &lt;= mid:
+                    signals.append(&#039;卖出&#039;)
+                    current_position = 0
+                    entry_price = 0
+                elif close &lt; lower:
+                    signals.append(&#039;止损卖出&#039;)
+                    current_position = 0
+                    entry_price = 0
+                else:
+                    signals.append(&#039;持仓&#039;)
+            
+            positions.append(current_position)
+            entry_prices.append(entry_price)
+        
+        self.df[&#039;信号&#039;] = signals
+        self.df[&#039;持仓状态&#039;] = positions
+        self.df[&#039;入场价格&#039;] = entry_prices
+        
+        return self.df
+    
+    def run(self, start_date=None, end_date=None):
+        &quot;&quot;&quot;运行策略&quot;&quot;&quot;
+        self.load_data(start_date, end_date)
+        self.calculate_bollinger()
+        self.generate_signals()
+        return self.df
+
+# 使用示例
+if __name__ == &quot;__main__&quot;:
+    # 回归策略（适合震荡市）
+    strategy1 = BollingerStrategy(&quot;RB0&quot;, strategy_type=&#039;reversal&#039;)
+    result1 = strategy1.run(&quot;2024-01-01&quot;, &quot;2024-12-31&quot;)
+    
+    # 突破策略（适合趋势市）
+    strategy2 = BollingerStrategy(&quot;RB0&quot;, strategy_type=&#039;breakout&#039;)
+    result2 = strategy2.run(&quot;2024-01-01&quot;, &quot;2024-12-31&quot;)
+    
+    print(&quot;回归策略信号：&quot;)
+    print(result1[&#039;信号&#039;].value_counts())
+    
+    print(&quot;\n突破策略信号：&quot;)
+    print(result2[&#039;信号&#039;].value_counts())
+</code></pre>
+<h2 id="四-与均线策略对比">四、与均线策略对比</h2>
+<h3 id="对比分析">对比分析</h3>
+<table>
+<thead>
+<tr>
+<th>方面</th>
+<th>均线策略</th>
+<th>布林带策略</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>信号类型</strong></td>
+<td>趋势跟踪</td>
+<td>回归或突破</td>
+</tr>
+<tr>
+<td><strong>适合行情</strong></td>
+<td>趋势行情</td>
+<td>震荡（回归）或趋势（突破）</td>
+</tr>
+<tr>
+<td><strong>参数</strong></td>
+<td>均线周期</td>
+<td>均线周期+标准差倍数</td>
+</tr>
+<tr>
+<td><strong>优点</strong></td>
+<td>简单，能抓大趋势</td>
+<td>能适应不同行情</td>
+</tr>
+<tr>
+<td><strong>缺点</strong></td>
+<td>震荡市亏损</td>
+<td>参数多，选择难</td>
+</tr>
+</tbody>
+</table>
+<h3 id="如何选择">如何选择？</h3>
+<pre><code class="language-">判断当前行情：
+
+趋势行情（适合均线或布林带突破）：
+- 价格持续上涨或下跌
+- 布林带宽度较大
+- 均线方向明确
+
+震荡行情（适合布林带回归）：
+- 价格在一定区间波动
+- 布林带宽度稳定
+- 均线来回穿越价格
+
+可以两个策略同时测试，看哪个效果更好。
+</code></pre>
+<h2 id="try-it-now">🎯 Try It Now</h2>
+<h3 id="练习-1-运行布林带策略">练习 1：运行布林带策略</h3>
+<p>运行代码：</p>
+<pre><code class="language-python">strategy = BollingerStrategy(&quot;RB0&quot;, strategy_type=&#039;reversal&#039;)
+result = strategy.run(&quot;2024-01-01&quot;, &quot;2024-12-31&quot;)
+print(result[[&#039;日期&#039;, &#039;收盘价&#039;, &#039;BOLL_UPPER&#039;, &#039;BOLL_LOWER&#039;, &#039;信号&#039;]].tail(20))
+</code></pre>
+<h3 id="练习-2-对比两种策略">练习 2：对比两种策略</h3>
+<pre><code class="language-python"># 运行均线策略
+from ma_strategy import MAStrategy
+ma_strategy = MAStrategy(&quot;RB0&quot;)
+ma_result = ma_strategy.run(&quot;2024-01-01&quot;, &quot;2024-12-31&quot;)
+
+# 运行布林带策略
+boll_strategy = BollingerStrategy(&quot;RB0&quot;, strategy_type=&#039;reversal&#039;)
+boll_result = boll_strategy.run(&quot;2024-01-01&quot;, &quot;2024-12-31&quot;)
+
+# 对比信号数量
+print(&quot;均线策略交易次数:&quot;, len(ma_result[ma_result[&#039;信号&#039;].isin([&#039;买入&#039;, &#039;卖出&#039;])]))
+print(&quot;布林带策略交易次数:&quot;, len(boll_result[boll_result[&#039;信号&#039;].isin([&#039;买入&#039;, &#039;卖出&#039;])]))
+</code></pre>
+<h3 id="练习-3-用ai分析选择">练习 3：用AI分析选择</h3>
+<p>把两个策略结果发给AI：</p>
+<pre><code class="language-">我有两个策略的回测结果：
+均线策略：XXX次交易，收益率XX%
+布林带回归策略：XXX次交易，收益率XX%
+
+请帮我分析：
+1. 哪个策略更适合当前螺纹钢？
+2. 应该怎么选择？
+</code></pre>
+<h2 id="常见问题">常见问题</h2>
+<h3 id="q-布林带参数怎么选">Q: 布林带参数怎么选？</h3>
+<strong>A: 常用20日均线、2倍标准差。</strong>
+<p>可以尝试：</p>
+<ul><li>均线周期：10日、20日、60日</li>
+<li>标准差倍数：1.5、2、2.5</li>
+
+</ul>
+<p>不同品种可能需要不同参数。</p>
+<h3 id="q-回归策略和突破策略选哪个">Q: 回归策略和突破策略选哪个？</h3>
+<strong>A: 看行情类型。</strong>
+<ul><li>震荡市 → 回归策略</li>
+<li>趋势市 → 突破策略</li>
+
+</ul>
+<p>可以同时测试两种，看哪个效果好。</p>
+<h3 id="q-布林带和其他指标怎么配合">Q: 布林带和其他指标怎么配合？</h3>
+<strong>A: 可以加入确认条件。</strong>
+<p>比如：</p>
+<ul><li>布林带 + RSI：触下轨且RSI<30才买入</li>
+<li>布林带 + 成交量：突破时成交量放大才买入</li>
+
+</ul>
+<h2 id="下一章预告">下一章预告</h2>
+<p>你已经学习了均线和布林带两种策略。下一步，学习如何系统地回测策略。</p>
+<p>下一章，我们学习 <strong>回测系统</strong>：</p>
+<ul><li>回测的完整流程</li>
+<li>如何计算收益指标</li>
+<li>如何判断策略是否可用</li>
+
+</ul>
+<p>继续 → <a href="16-backtest-system.html">回测系统</a></p>
+            </div>
+
+            
+    <div class="nav-buttons">
+      <a href="/content/14-ma-breakout.html">← 均线突破策略</a>
+      <a href="/content/16-backtest-system.html">回测系统 →</a>
+    </div>
+  
+          </article>
+        </div>
+      </div>
+    
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>© 2026 AI + 期货量化交易教程</p>
+    </div>
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-python.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-bash.min.js"></script>
+</body>
+</html>

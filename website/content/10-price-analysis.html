@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>价格分析方法 - AI + 期货量化交易教程</title>
+  <meta name="description" content="学习期货量化交易 价格分析方法 的完整教程">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+  <style>
+    :root {
+      --primary: #D97706;
+      --secondary: #059669;
+      --bg: #ffffff;
+      --bg-dark: #1f2937;
+      --text: #1f2937;
+      --text-dark: #f3f4f6;
+      --border: #e5e7eb;
+      --border-dark: #374151;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: var(--bg-dark);
+        --text: var(--text-dark);
+        --border: var(--border-dark);
+      }
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 1rem; }
+
+    nav {
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    nav .container {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      height: 64px;
+    }
+
+    nav a { text-decoration: none; color: var(--text); }
+    nav a:hover { color: var(--primary); }
+
+    .nav-links { display: flex; gap: 1.5rem; list-style: none; }
+    .nav-links a { font-weight: 500; }
+    .nav-links a.active { color: var(--primary); }
+
+    main { padding: 2rem 0; min-height: calc(100vh - 200px); }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+      font-size: 0.875rem;
+      font-weight: 500;
+    }
+
+    .badge-beginner { background: #dcfce7; color: #166534; }
+    .badge-intermediate { background: #fef3c7; color: #92400e; }
+    .badge-advanced { background: #fee2e2; color: #991b1b; }
+
+    .breadcrumb {
+      margin-bottom: 1rem;
+      font-size: 0.875rem;
+      color: #6b7280;
+    }
+
+    .breadcrumb a { color: var(--primary); text-decoration: none; }
+    .breadcrumb a:hover { text-decoration: underline; }
+
+    .meta {
+      margin-bottom: 1.5rem;
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .content {
+      max-width: 800px;
+    }
+
+    .content h1 { font-size: 2rem; margin-bottom: 1rem; color: var(--text); }
+    .content h2 { font-size: 1.5rem; margin-top: 2rem; margin-bottom: 1rem; color: var(--primary); border-bottom: 2px solid var(--primary); padding-bottom: 0.5rem; }
+    .content h3 { font-size: 1.25rem; margin-top: 1.5rem; margin-bottom: 0.75rem; }
+    .content h4 { font-size: 1.1rem; margin-top: 1.25rem; margin-bottom: 0.5rem; }
+
+    .content p { margin-bottom: 1rem; }
+
+    .content ul, .content ol { margin-bottom: 1rem; padding-left: 1.5rem; }
+    .content li { margin-bottom: 0.5rem; }
+
+    .content pre {
+      background: #1f2937;
+      color: #f3f4f6;
+      padding: 1rem;
+      border-radius: 0.5rem;
+      overflow-x: auto;
+      margin-bottom: 1rem;
+    }
+
+    .content code {
+      font-family: 'Monaco', 'Menlo', monospace;
+      font-size: 0.9rem;
+    }
+
+    .content :not(pre) > code {
+      background: #f3f4f6;
+      padding: 0.2rem 0.4rem;
+      border-radius: 0.25rem;
+      color: var(--primary);
+    }
+
+    .content blockquote {
+      border-left: 4px solid var(--primary);
+      padding-left: 1rem;
+      margin: 1rem 0;
+      color: #6b7280;
+      background: #f9fafb;
+      padding: 1rem;
+      border-radius: 0 0.5rem 0.5rem 0;
+    }
+
+    .content table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 1rem;
+    }
+
+    .content th, .content td {
+      border: 1px solid var(--border);
+      padding: 0.75rem;
+      text-align: left;
+    }
+
+    .content th {
+      background: #f9fafb;
+      font-weight: 600;
+    }
+
+    .content a { color: var(--primary); text-decoration: none; }
+    .content a:hover { text-decoration: underline; }
+
+    .content hr {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 2rem 0;
+    }
+
+    /* 布局 */
+    .layout-wrapper {
+      display: flex;
+      gap: 2rem;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .sidebar-toc {
+      width: 260px;
+      flex-shrink: 0;
+      position: sticky;
+      top: 80px;
+      height: calc(100vh - 100px);
+      overflow-y: auto;
+      padding-right: 1rem;
+    }
+
+    .sidebar-toc-inner {
+      background: #f9fafb;
+      padding: 1rem;
+      border-radius: 0.5rem;
+    }
+
+    .sidebar-toc h3 {
+      font-size: 1rem;
+      margin-bottom: 0.75rem;
+      color: var(--text);
+    }
+
+    .toc-list {
+      list-style: none;
+      padding: 0;
+    }
+
+    .toc-item {
+      margin-bottom: 0.5rem;
+    }
+
+    .toc-item a {
+      color: #6b7280;
+      text-decoration: none;
+      font-size: 0.875rem;
+    }
+
+    .toc-item a:hover {
+      color: var(--primary);
+    }
+
+    .toc-h3 { padding-left: 1rem; }
+    .toc-h4 { padding-left: 2rem; }
+
+    .main-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    /* 导航按钮 */
+    .nav-buttons {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 3rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .nav-buttons a {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.75rem 1.5rem;
+      background: var(--primary);
+      color: white;
+      border-radius: 0.5rem;
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .nav-buttons a:hover { background: #b45309; }
+
+    /* 响应式设计 */
+    @media (max-width: 1024px) {
+      .sidebar-toc {
+        display: none;
+      }
+    }
+
+    @media (max-width: 768px) {
+      nav .container {
+        flex-direction: column;
+        height: auto;
+        padding: 1rem;
+      }
+
+      .nav-links {
+        margin-top: 1rem;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+
+      .content h1 { font-size: 1.5rem; }
+      .content h2 { font-size: 1.25rem; }
+    }
+
+    /* Mermaid 图表 */
+    .mermaid {
+      background: #f9fafb;
+      padding: 1rem;
+      border-radius: 0.5rem;
+      margin-bottom: 1rem;
+      text-align: center;
+    }
+
+    footer {
+      background: #1f2937;
+      color: #f3f4f6;
+      padding: 2rem 0;
+      margin-top: 4rem;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="container">
+      <a href="/index.html" style="font-weight: bold; font-size: 1.25rem;">AI + 期货量化交易教程</a>
+      <ul class="nav-links">
+        <li><a href="/index.html">首页</a></li>
+        <li><a href="/content/modules.html">教程目录</a></li>
+        <li><a href="/content/appendix-varieties.html">品种速查</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main>
+    <div class="container">
+      
+      <div class="layout-wrapper">
+        
+      <aside class="sidebar-toc">
+        <div class="sidebar-toc-inner">
+          <h3>📑 目录</h3>
+          <ul class="toc-list"><li class="toc-item toc-h2"><a href="#为什么需要这个">为什么需要这个？</a></li><li class="toc-item toc-h2"><a href="#一-价格是怎么形成的">一、价格是怎么形成的？</a></li><li class="toc-item toc-h3"><a href="#期货价格的构成">期货价格的构成</a></li><li class="toc-item toc-h3"><a href="#价格的影响因素">价格的影响因素</a></li><li class="toc-item toc-h3"><a href="#价格发现功能">价格发现功能</a></li><li class="toc-item toc-h2"><a href="#二-基本面分析">二、基本面分析</a></li><li class="toc-item toc-h3"><a href="#什么是基本面分析">什么是基本面分析？</a></li><li class="toc-item toc-h3"><a href="#基本面分析的内容">基本面分析的内容</a></li><li class="toc-item toc-h3"><a href="#基本面信息来源">基本面信息来源</a></li><li class="toc-item toc-h3"><a href="#基本面分析的局限">基本面分析的局限</a></li><li class="toc-item toc-h2"><a href="#三-技术分析">三、技术分析</a></li><li class="toc-item toc-h3"><a href="#什么是技术分析">什么是技术分析？</a></li><li class="toc-item toc-h3"><a href="#技术分析的三大假设">技术分析的三大假设</a></li><li class="toc-item toc-h3"><a href="#技术分析的工具">技术分析的工具</a></li><li class="toc-item toc-h3"><a href="#技术分析的局限">技术分析的局限</a></li><li class="toc-item toc-h2"><a href="#四-量化分析">四、量化分析</a></li><li class="toc-item toc-h3"><a href="#什么是量化分析">什么是量化分析？</a></li><li class="toc-item toc-h3"><a href="#量化分析的特点">量化分析的特点</a></li><li class="toc-item toc-h3"><a href="#量化分析的类型">量化分析的类型</a></li><li class="toc-item toc-h3"><a href="#量化分析的步骤">量化分析的步骤</a></li><li class="toc-item toc-h2"><a href="#五-三种方法怎么选">五、三种方法怎么选？</a></li><li class="toc-item toc-h3"><a href="#三种方法对比">三种方法对比</a></li><li class="toc-item toc-h3"><a href="#我们的选择">我们的选择</a></li><li class="toc-item toc-h2"><a href="#try-it-now">🎯 Try It Now</a></li><li class="toc-item toc-h3"><a href="#练习-1-看基本面信息">练习 1：看基本面信息</a></li><li class="toc-item toc-h3"><a href="#练习-2-用-ai-分析基本面">练习 2：用 AI 分析基本面</a></li><li class="toc-item toc-h3"><a href="#练习-3-理解量化分析">练习 3：理解量化分析</a></li><li class="toc-item toc-h2"><a href="#常见问题">常见问题</a></li><li class="toc-item toc-h3"><a href="#q-我应该学哪种分析方法">Q: 我应该学哪种分析方法？</a></li><li class="toc-item toc-h3"><a href="#q-基本面数据去哪找">Q: 基本面数据去哪找？</a></li><li class="toc-item toc-h3"><a href="#q-技术分析靠谱吗">Q: 技术分析靠谱吗？</a></li><li class="toc-item toc-h2"><a href="#下一章预告">下一章预告</a></li></ul>
+        </div>
+      </aside>
+    
+        <div class="main-content">
+          <article>
+            <nav class="breadcrumb">
+              <a href="/index.html">首页</a> / <a href="/content/modules.html">教程</a> / 价格分析方法
+            </nav>
+
+            <div class="meta">
+              <span class="badge badge-beginner">
+                🟢 初级
+              </span>
+            </div>
+
+            <div class="content">
+              <blockquote>🟢 <strong>初级</strong> | ⏱ 45 分钟</blockquote>
+<strong>你将学会：</strong> 理解期货价格是怎么形成的，了解基本面和技术分析的区别，知道量化交易用什么方法。
+<h1>价格分析方法</h1>
+<h2 id="为什么需要这个">为什么需要这个？</h2>
+<p>期货价格每天都在变化。如果你不知道价格为什么变：</p>
+<ul><li>只能跟着感觉交易</li>
+<li>不知道什么时候买入、卖出</li>
+<li>无法判断信息的影响</li>
+
+</ul>
+<p>这一章，我们把价格分析的方法讲清楚。</p>
+<h2 id="一-价格是怎么形成的">一、价格是怎么形成的？</h2>
+<h3 id="期货价格的构成">期货价格的构成</h3>
+<pre><code class="language-">期货价格 = 现货价格 + 持仓成本 + 市场预期
+
+现货价格：当前实物商品的价格
+持仓成本：仓储、资金占用、损耗等成本
+市场预期：对未来供需的判断
+</code></pre>
+<h3 id="价格的影响因素">价格的影响因素</h3>
+<table>
+<thead>
+<tr>
+<th>因素类型</th>
+<th>具体内容</th>
+<th>影响方式</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>供需关系</strong></td>
+<td>产量、消费量、库存</td>
+<td>直接影响</td>
+</tr>
+<tr>
+<td><strong>宏观经济</strong></td>
+<td>GDP、利率、汇率</td>
+<td>间接影响</td>
+</tr>
+<tr>
+<td><strong>政策法规</strong></td>
+<td>产业政策、环保政策</td>
+<td>突发影响</td>
+</tr>
+<tr>
+<td><strong>国际市场</strong></td>
+<td>外盘价格、国际事件</td>
+<td>联动影响</td>
+</tr>
+<tr>
+<td><strong>突发事件</strong></td>
+<td>天灾、战争、疫情</td>
+<td>突发影响</td>
+</tr>
+</tbody>
+</table>
+<h3 id="价格发现功能">价格发现功能</h3>
+<pre><code class="language-">期货市场的作用：
+
+1. 预期价格
+   - 期货价格反映市场对未来价格的预期
+   - 不是当前现货价格
+
+2. 信息汇聚
+   - 所有参与者把自己的信息带到市场
+   - 通过交易形成价格
+
+3. 套利校正
+   - 如果期货偏离现货太多
+   - 套利者会进场，让价格回归
+</code></pre>
+<h2 id="二-基本面分析">二、基本面分析</h2>
+<h3 id="什么是基本面分析">什么是基本面分析？</h3>
+<strong>基本面分析 = 分析影响价格的根本因素</strong>
+<p>就像判断一棵树的生长，要看土壤、水分、阳光，而不是看树叶怎么动。</p>
+<h3 id="基本面分析的内容">基本面分析的内容</h3>
+<pre><code class="language-">螺纹钢基本面分析示例：
+
+供给端：
+- 钢厂开工率：高炉开工率多少？
+- 产量：每天生产多少吨？
+- 库存：钢厂库存、社会库存多少？
+
+需求端：
+- 房地产：开工面积、销售面积
+- 基建：基础设施投资
+- 季节性：冬天需求弱，春天需求强
+
+成本端：
+- 铁矿石价格
+- 焦炭价格
+- 电费、运费
+
+政策端：
+- 环保限产政策
+- 进出口政策
+</code></pre>
+<h3 id="基本面信息来源">基本面信息来源</h3>
+<table>
+<thead>
+<tr>
+<th>信息类型</th>
+<th>来源</th>
+<th>怎么获取</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>官方数据</strong></td>
+<td>统计局、交易所官网</td>
+<td>定期发布，免费查看</td>
+</tr>
+<tr>
+<td><strong>行业数据</strong></td>
+<td>我的钢铁网、卓创资讯</td>
+<td>需要付费订阅</td>
+</tr>
+<tr>
+<td><strong>研报分析</strong></td>
+<td>期货公司研报</td>
+<td>公众号、网站免费获取</td>
+</tr>
+<tr>
+<td><strong>新闻动态</strong></td>
+<td>财经网站、公众号</td>
+<td>随时关注</td>
+</tr>
+</tbody>
+</table>
+<h3 id="基本面分析的局限">基本面分析的局限</h3>
+<pre><code class="language-">问题 1：信息滞后
+- 很多数据是周度、月度发布
+- 发布时情况可能已经变化
+
+问题 2：信息不全
+- 有些数据不公开
+- 数据可能不准
+
+问题 3：难以量化
+- 政策影响有多大？很难精确计算
+- 只能判断方向，不能判断幅度
+</code></pre>
+<h2 id="三-技术分析">三、技术分析</h2>
+<h3 id="什么是技术分析">什么是技术分析？</h3>
+<strong>技术分析 = 分析价格走势本身，不看基本面</strong>
+<p>认为所有信息都已经反映在价格里，只需要研究价格走势。</p>
+<h3 id="技术分析的三大假设">技术分析的三大假设</h3>
+<pre><code class="language-">假设 1：市场行为包容一切
+- 所有信息（基本面、消息、情绪）都反映在价格里
+- 不需要单独研究基本面
+
+假设 2：价格以趋势方式演变
+- 价格不会随机乱跳
+- 会形成上升趋势或下降趋势
+- 趋势一旦形成，会持续一段时间
+
+假设 3：历史会重演
+- 人的心理不会变
+- 过去的走势，未来会重复
+</code></pre>
+<h3 id="技术分析的工具">技术分析的工具</h3>
+<table>
+<thead>
+<tr>
+<th>工具类型</th>
+<th>具体内容</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>K线</strong></td>
+<td>开盘价、收盘价、最高、最低</td>
+<td>看价格走势</td>
+</tr>
+<tr>
+<td><strong>均线</strong></td>
+<td>移动平均线</td>
+<td>看趋势方向</td>
+</tr>
+<tr>
+<td><strong>指标</strong></td>
+<td>MACD、RSI、KDJ</td>
+<td>看买卖信号</td>
+</tr>
+<tr>
+<td><strong>形态</strong></td>
+<td>头肩顶、双底、三角形</td>
+<td>看转折信号</td>
+</tr>
+<tr>
+<td><strong>支撑阻力</strong></td>
+<td>价格的关键位置</td>
+<td>看进场出场点</td>
+</tr>
+</tbody>
+</table>
+<h3 id="技术分析的局限">技术分析的局限</h3>
+<pre><code class="language-">问题 1：滞后性
+- 指标都是用过去数据计算
+- 信号出来时，行情可能已经走了
+
+问题 2：主观性
+- 同一张图，不同人看法不同
+- 没有标准答案
+
+问题 3：失效情况
+- 突发大事件时，技术分析失效
+- 价格跳空，指标失效
+</code></pre>
+<h2 id="四-量化分析">四、量化分析</h2>
+<h3 id="什么是量化分析">什么是量化分析？</h3>
+<strong>量化分析 = 用数据和模型来做判断</strong>
+<p>不是凭感觉，而是用数据说话。</p>
+<h3 id="量化分析的特点">量化分析的特点</h3>
+<pre><code class="language-">特点 1：数据驱动
+- 收集大量数据
+- 用数据找出规律
+
+特点 2：模型化
+- 把规律写成数学模型
+- 用模型来预测
+
+特点 3：自动化
+- 用程序自动执行
+- 不需要人工盯盘
+
+特点 4：纪律化
+- 按规则执行，不受情绪影响
+</code></pre>
+<h3 id="量化分析的类型">量化分析的类型</h3>
+<table>
+<thead>
+<tr>
+<th>类型</th>
+<th>说明</th>
+<th>例子</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>量化基本面</strong></td>
+<td>把基本面因素量化</td>
+<td>供需模型、库存模型</td>
+</tr>
+<tr>
+<td><strong>量化技术面</strong></td>
+<td>把技术分析量化</td>
+<td>均线策略、形态识别</td>
+</tr>
+<tr>
+<td><strong>统计套利</strong></td>
+<td>找价格统计规律</td>
+<td>跨品种套利、跨期套利</td>
+</tr>
+<tr>
+<td><strong>机器学习</strong></td>
+<td>用AI学习规律</td>
+<td>神经网络预测、因子分析</td>
+</tr>
+</tbody>
+</table>
+<h3 id="量化分析的步骤">量化分析的步骤</h3>
+<pre><code class="language-">步骤 1：收集数据
+- 价格数据、基本面数据、宏观数据
+
+步骤 2：处理数据
+- 清理错误数据
+- 补充缺失数据
+- 转换数据格式
+
+步骤 3：找出规律
+- 用统计方法
+- 用机器学习
+
+步骤 4：建立模型
+- 把规律写成公式或程序
+
+步骤 5：回测验证
+- 用历史数据测试模型效果
+
+步骤 6：实盘应用
+- 真实交易中应用模型
+</code></pre>
+<h2 id="五-三种方法怎么选">五、三种方法怎么选？</h2>
+<h3 id="三种方法对比">三种方法对比</h3>
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>优点</th>
+<th>缺点</th>
+<th>适合人群</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>基本面</strong></td>
+<td>看清本质、把握大方向</td>
+<td>滞后、难以量化</td>
+<td>长线交易者</td>
+</tr>
+<tr>
+<td><strong>技术面</strong></td>
+<td>简单直观、实时性强</td>
+<td>滞后、主观性强</td>
+<td>短线交易者</td>
+</tr>
+<tr>
+<td><strong>量化</strong></td>
+<td>客观、可自动化</td>
+<td>模型可能失效、需要技术能力</td>
+<td>程序化交易者</td>
+</tr>
+</tbody>
+</table>
+<h3 id="我们的选择">我们的选择</h3>
+<pre><code class="language-">作为 AI + 量化交易学习者：
+
+我们的优势：
+- 会用 AI，可以用 AI 分析基本面信息
+- 可以用 AI 写代码，实现量化策略
+- 可以用 AI 做数据处理
+
+我们的路径：
+1. 用 AI 帮助理解基本面（AI 总结研报、解读新闻）
+2. 用 AI 帮助写量化代码（AI 生成策略代码）
+3. 用 AI 帮助监控和决策（AI 实时分析）
+
+不是单纯选一种方法，而是用 AI 把三种方法结合起来。
+</code></pre>
+<h2 id="try-it-now">🎯 Try It Now</h2>
+<h3 id="练习-1-看基本面信息">练习 1：看基本面信息</h3>
+<ul><li>打开东方财富期货频道：http://futures.eastmoney.com/</li>
+<li>找到螺纹钢的新闻和数据</li>
+<li>看看有哪些影响价格的信息</li>
+
+</ul>
+<h3 id="练习-2-用-ai-分析基本面">练习 2：用 AI 分析基本面</h3>
+<p>向 AI 提问：</p>
+<pre><code class="language-">请帮我分析螺纹钢期货的基本面情况：
+
+1. 当前螺纹钢的供需情况是怎样的？
+2. 有哪些因素可能影响近期价格？
+3. 哪些数据指标值得关注？
+</code></pre>
+<h3 id="练习-3-理解量化分析">练习 3：理解量化分析</h3>
+<p>向 AI 提问：</p>
+<pre><code class="language-">请解释量化交易和传统交易的区别：
+
+1. 量化交易是怎么决策的？
+2. 需要哪些数据？
+3. 有哪些常见的量化策略类型？
+</code></pre>
+<h2 id="常见问题">常见问题</h2>
+<h3 id="q-我应该学哪种分析方法">Q: 我应该学哪种分析方法？</h3>
+<strong>A: 三种都要了解。</strong>
+<ul><li>基本面帮助理解价格为什么变</li>
+<li>技术面帮助判断什么时候交易</li>
+<li>量化帮助把想法变成程序</li>
+
+</ul>
+<h3 id="q-基本面数据去哪找">Q: 基本面数据去哪找？</h3>
+<strong>A: 有免费和付费两种。</strong>
+<p>免费：</p>
+<ul><li>交易所官网（每日行情、库存数据）</li>
+<li>东方财富、新浪财经（新闻、行情）</li>
+<li>统计局官网（宏观数据）</li>
+
+</ul>
+<p>付费：</p>
+<ul><li>我的钢铁网（钢铁行业详细数据）</li>
+<li>卓创资讯（化工、农产品数据）</li>
+<li>Wind、Bloomberg（专业金融数据）</li>
+
+</ul>
+<h3 id="q-技术分析靠谱吗">Q: 技术分析靠谱吗？</h3>
+<strong>A: 不能全信，但可以参考。</strong>
+<ul><li>技术分析提供参考信号</li>
+<li>不要只看技术分析就决策</li>
+<li>结合基本面和量化一起用</li>
+
+</ul>
+<h2 id="下一章预告">下一章预告</h2>
+<p>你已经知道价格分析方法了。但什么是量化交易？和普通交易有什么区别？</p>
+<p>下一章，我们学习 <strong>量化交易入门</strong>：</p>
+<ul><li>量化交易是什么</li>
+<li>量化交易的类型</li>
+<li>AI 怎样帮助量化交易</li>
+
+</ul>
+<p>继续 → <a href="11-quant-intro.html">量化交易入门</a></p>
+            </div>
+
+            
+    <div class="nav-buttons">
+      <a href="/content/09-futures-varieties.html">← 期货品种全景</a>
+      <a href="/content/11-quant-intro.html">量化交易入门 →</a>
+    </div>
+  
+          </article>
+        </div>
+      </div>
+    
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>© 2026 AI + 期货量化交易教程</p>
+    </div>
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-python.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-bash.min.js"></script>
+</body>
+</html>

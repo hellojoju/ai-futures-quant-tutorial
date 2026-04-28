@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CTA策略精讲 - AI + 期货量化交易教程</title>
+  <meta name="description" content="学习期货量化交易 CTA策略精讲 的完整教程">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+  <style>
+    :root {
+      --primary: #D97706;
+      --secondary: #059669;
+      --bg: #ffffff;
+      --bg-dark: #1f2937;
+      --text: #1f2937;
+      --text-dark: #f3f4f6;
+      --border: #e5e7eb;
+      --border-dark: #374151;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: var(--bg-dark);
+        --text: var(--text-dark);
+        --border: var(--border-dark);
+      }
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 1rem; }
+
+    nav {
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    nav .container {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      height: 64px;
+    }
+
+    nav a { text-decoration: none; color: var(--text); }
+    nav a:hover { color: var(--primary); }
+
+    .nav-links { display: flex; gap: 1.5rem; list-style: none; }
+    .nav-links a { font-weight: 500; }
+    .nav-links a.active { color: var(--primary); }
+
+    main { padding: 2rem 0; min-height: calc(100vh - 200px); }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+      font-size: 0.875rem;
+      font-weight: 500;
+    }
+
+    .badge-beginner { background: #dcfce7; color: #166534; }
+    .badge-intermediate { background: #fef3c7; color: #92400e; }
+    .badge-advanced { background: #fee2e2; color: #991b1b; }
+
+    .breadcrumb {
+      margin-bottom: 1rem;
+      font-size: 0.875rem;
+      color: #6b7280;
+    }
+
+    .breadcrumb a { color: var(--primary); text-decoration: none; }
+    .breadcrumb a:hover { text-decoration: underline; }
+
+    .meta {
+      margin-bottom: 1.5rem;
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .content {
+      max-width: 800px;
+    }
+
+    .content h1 { font-size: 2rem; margin-bottom: 1rem; color: var(--text); }
+    .content h2 { font-size: 1.5rem; margin-top: 2rem; margin-bottom: 1rem; color: var(--primary); border-bottom: 2px solid var(--primary); padding-bottom: 0.5rem; }
+    .content h3 { font-size: 1.25rem; margin-top: 1.5rem; margin-bottom: 0.75rem; }
+    .content h4 { font-size: 1.1rem; margin-top: 1.25rem; margin-bottom: 0.5rem; }
+
+    .content p { margin-bottom: 1rem; }
+
+    .content ul, .content ol { margin-bottom: 1rem; padding-left: 1.5rem; }
+    .content li { margin-bottom: 0.5rem; }
+
+    .content pre {
+      background: #1f2937;
+      color: #f3f4f6;
+      padding: 1rem;
+      border-radius: 0.5rem;
+      overflow-x: auto;
+      margin-bottom: 1rem;
+    }
+
+    .content code {
+      font-family: 'Monaco', 'Menlo', monospace;
+      font-size: 0.9rem;
+    }
+
+    .content :not(pre) > code {
+      background: #f3f4f6;
+      padding: 0.2rem 0.4rem;
+      border-radius: 0.25rem;
+      color: var(--primary);
+    }
+
+    .content blockquote {
+      border-left: 4px solid var(--primary);
+      padding-left: 1rem;
+      margin: 1rem 0;
+      color: #6b7280;
+      background: #f9fafb;
+      padding: 1rem;
+      border-radius: 0 0.5rem 0.5rem 0;
+    }
+
+    .content table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 1rem;
+    }
+
+    .content th, .content td {
+      border: 1px solid var(--border);
+      padding: 0.75rem;
+      text-align: left;
+    }
+
+    .content th {
+      background: #f9fafb;
+      font-weight: 600;
+    }
+
+    .content a { color: var(--primary); text-decoration: none; }
+    .content a:hover { text-decoration: underline; }
+
+    .content hr {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 2rem 0;
+    }
+
+    /* 布局 */
+    .layout-wrapper {
+      display: flex;
+      gap: 2rem;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .sidebar-toc {
+      width: 260px;
+      flex-shrink: 0;
+      position: sticky;
+      top: 80px;
+      height: calc(100vh - 100px);
+      overflow-y: auto;
+      padding-right: 1rem;
+    }
+
+    .sidebar-toc-inner {
+      background: #f9fafb;
+      padding: 1rem;
+      border-radius: 0.5rem;
+    }
+
+    .sidebar-toc h3 {
+      font-size: 1rem;
+      margin-bottom: 0.75rem;
+      color: var(--text);
+    }
+
+    .toc-list {
+      list-style: none;
+      padding: 0;
+    }
+
+    .toc-item {
+      margin-bottom: 0.5rem;
+    }
+
+    .toc-item a {
+      color: #6b7280;
+      text-decoration: none;
+      font-size: 0.875rem;
+    }
+
+    .toc-item a:hover {
+      color: var(--primary);
+    }
+
+    .toc-h3 { padding-left: 1rem; }
+    .toc-h4 { padding-left: 2rem; }
+
+    .main-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    /* 导航按钮 */
+    .nav-buttons {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 3rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .nav-buttons a {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.75rem 1.5rem;
+      background: var(--primary);
+      color: white;
+      border-radius: 0.5rem;
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .nav-buttons a:hover { background: #b45309; }
+
+    /* 响应式设计 */
+    @media (max-width: 1024px) {
+      .sidebar-toc {
+        display: none;
+      }
+    }
+
+    @media (max-width: 768px) {
+      nav .container {
+        flex-direction: column;
+        height: auto;
+        padding: 1rem;
+      }
+
+      .nav-links {
+        margin-top: 1rem;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+
+      .content h1 { font-size: 1.5rem; }
+      .content h2 { font-size: 1.25rem; }
+    }
+
+    /* Mermaid 图表 */
+    .mermaid {
+      background: #f9fafb;
+      padding: 1rem;
+      border-radius: 0.5rem;
+      margin-bottom: 1rem;
+      text-align: center;
+    }
+
+    footer {
+      background: #1f2937;
+      color: #f3f4f6;
+      padding: 2rem 0;
+      margin-top: 4rem;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="container">
+      <a href="/index.html" style="font-weight: bold; font-size: 1.25rem;">AI + 期货量化交易教程</a>
+      <ul class="nav-links">
+        <li><a href="/index.html">首页</a></li>
+        <li><a href="/content/modules.html">教程目录</a></li>
+        <li><a href="/content/appendix-varieties.html">品种速查</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main>
+    <div class="container">
+      
+      <div class="layout-wrapper">
+        
+      <aside class="sidebar-toc">
+        <div class="sidebar-toc-inner">
+          <h3>📑 目录</h3>
+          <ul class="toc-list"><li class="toc-item toc-h2"><a href="#什么是cta">什么是CTA？</a></li><li class="toc-item toc-h2"><a href="#一-趋势跟踪策略">一、趋势跟踪策略</a></li><li class="toc-item toc-h3"><a href="#核心思想">核心思想</a></li><li class="toc-item toc-h3"><a href="#经典趋势策略">经典趋势策略</a></li><li class="toc-item toc-h4"><a href="#1-均线系统">1. 均线系统</a></li><li class="toc-item toc-h4"><a href="#2-突破系统">2. 突破系统</a></li><li class="toc-item toc-h4"><a href="#3-atr通道系统">3. ATR通道系统</a></li><li class="toc-item toc-h2"><a href="#二-均值回归策略">二、均值回归策略</a></li><li class="toc-item toc-h3"><a href="#核心思想">核心思想</a></li><li class="toc-item toc-h3"><a href="#经典均值回归策略">经典均值回归策略</a></li><li class="toc-item toc-h2"><a href="#三-策略组合">三、策略组合</a></li><li class="toc-item toc-h3"><a href="#趋势-回归组合">趋势+回归组合</a></li><li class="toc-item toc-h2"><a href="#四-cta策略要点">四、CTA策略要点</a></li><li class="toc-item toc-h3"><a href="#优势">优势</a></li><li class="toc-item toc-h3"><a href="#挑战">挑战</a></li><li class="toc-item toc-h3"><a href="#优化方向">优化方向</a></li><li class="toc-item toc-h2"><a href="#try-it-now">🎯 Try It Now</a></li><li class="toc-item toc-h3"><a href="#练习-1-运行双均线系统">练习 1：运行双均线系统</a></li><li class="toc-item toc-h3"><a href="#练习-2-运行唐奇安通道">练习 2：运行唐奇安通道</a></li><li class="toc-item toc-h3"><a href="#练习-3-对比趋势和回归策略">练习 3：对比趋势和回归策略</a></li><li class="toc-item toc-h2"><a href="#常见问题">常见问题</a></li><li class="toc-item toc-h3"><a href="#q-cta策略适合小资金吗">Q: CTA策略适合小资金吗？</a></li><li class="toc-item toc-h3"><a href="#q-趋势策略和回归策略选哪个">Q: 趋势策略和回归策略选哪个？</a></li><li class="toc-item toc-h3"><a href="#q-cta策略收益预期是多少">Q: CTA策略收益预期是多少？</a></li><li class="toc-item toc-h2"><a href="#下一章预告">下一章预告</a></li></ul>
+        </div>
+      </aside>
+    
+        <div class="main-content">
+          <article>
+            <nav class="breadcrumb">
+              <a href="/index.html">首页</a> / <a href="/content/modules.html">教程</a> / CTA策略精讲
+            </nav>
+
+            <div class="meta">
+              <span class="badge badge-advanced">
+                🔴 高级
+              </span>
+            </div>
+
+            <div class="content">
+              <blockquote>🔴 <strong>高级</strong> | ⏱ 100 分钟</blockquote>
+<strong>你将学会：</strong> 深入理解CTA策略，学习趋势跟踪和均值回归两大类策略的实现。
+<h1>CTA策略精讲</h1>
+<h2 id="什么是cta">什么是CTA？</h2>
+<pre><code class="language-">CTA = Commodity Trading Advisor（商品交易顾问）
+
+在量化领域，CTA通常指：
+- 趋势跟踪策略
+- 商品期货量化策略
+
+特点：
+- 追求趋势行情
+- 控制回撤风险
+- 长期正收益
+</code></pre>
+<h2 id="一-趋势跟踪策略">一、趋势跟踪策略</h2>
+<h3 id="核心思想">核心思想</h3>
+<pre><code class="language-">趋势跟踪：
+
+理念：价格有惯性，趋势会持续
+方法：识别趋势 → 跟随趋势 → 趋势结束退出
+
+&quot;截断亏损，让利润奔跑&quot;
+</code></pre>
+<h3 id="经典趋势策略">经典趋势策略</h3>
+<h4 id="1-均线系统">1. 均线系统</h4>
+<pre><code class="language-python">&quot;&quot;&quot;
+均线趋势系统
+文件：cta_trend.py
+&quot;&quot;&quot;
+
+import pandas as pd
+import numpy as np
+
+class DualMASystem:
+    &quot;&quot;&quot;双均线系统&quot;&quot;&quot;
+    
+    def __init__(self, fast_period=20, slow_period=60):
+        &quot;&quot;&quot;
+        参数：
+        - fast_period: 快线周期
+        - slow_period: 慢线周期
+        &quot;&quot;&quot;
+        self.fast_period = fast_period
+        self.slow_period = slow_period
+    
+    def generate_signals(self, df):
+        &quot;&quot;&quot;生成信号&quot;&quot;&quot;
+        df = df.copy()
+        
+        # 计算均线
+        df[&#039;MA_fast&#039;] = df[&#039;收盘价&#039;].rolling(window=self.fast_period).mean()
+        df[&#039;MA_slow&#039;] = df[&#039;收盘价&#039;].rolling(window=self.slow_period).mean()
+        
+        # 生成信号
+        signals = [&#039;持有&#039;]
+        
+        for i in range(1, len(df)):
+            # 金叉：快线上穿慢线
+            if (df[&#039;MA_fast&#039;].iloc[i-1] &lt;= df[&#039;MA_slow&#039;].iloc[i-1] and 
+                df[&#039;MA_fast&#039;].iloc[i] &gt; df[&#039;MA_slow&#039;].iloc[i]):
+                signals.append(&#039;买入&#039;)
+            
+            # 死叉：快线下穿慢线
+            elif (df[&#039;MA_fast&#039;].iloc[i-1] &gt;= df[&#039;MA_slow&#039;].iloc[i-1] and 
+                  df[&#039;MA_fast&#039;].iloc[i] &lt; df[&#039;MA_slow&#039;].iloc[i]):
+                signals.append(&#039;卖出&#039;)
+            
+            else:
+                signals.append(&#039;持有&#039;)
+        
+        df[&#039;信号&#039;] = signals
+        return df
+
+
+class TripleMASystem:
+    &quot;&quot;&quot;三均线系统&quot;&quot;&quot;
+    
+    def __init__(self, short=10, medium=20, long=60):
+        self.short = short
+        self.medium = medium
+        self.long = long
+    
+    def generate_signals(self, df):
+        &quot;&quot;&quot;生成信号&quot;&quot;&quot;
+        df = df.copy()
+        
+        # 三条均线
+        df[&#039;MA_short&#039;] = df[&#039;收盘价&#039;].rolling(window=self.short).mean()
+        df[&#039;MA_medium&#039;] = df[&#039;收盘价&#039;].rolling(window=self.medium).mean()
+        df[&#039;MA_long&#039;] = df[&#039;收盘价&#039;].rolling(window=self.long).mean()
+        
+        signals = [&#039;持有&#039;]
+        
+        for i in range(1, len(df)):
+            # 多头排列：短&gt;中&gt;长
+            if (df[&#039;MA_short&#039;].iloc[i] &gt; df[&#039;MA_medium&#039;].iloc[i] &gt; df[&#039;MA_long&#039;].iloc[i]):
+                if signals[-1] != &#039;买入&#039;:
+                    signals.append(&#039;买入&#039;)
+                else:
+                    signals.append(&#039;持有&#039;)
+            
+            # 空头排列：短&lt;中&lt;长
+            elif (df[&#039;MA_short&#039;].iloc[i] &lt; df[&#039;MA_medium&#039;].iloc[i] &lt; df[&#039;MA_long&#039;].iloc[i]):
+                if signals[-1] == &#039;买入&#039;:
+                    signals.append(&#039;卖出&#039;)
+                else:
+                    signals.append(&#039;持有&#039;)
+            
+            else:
+                signals.append(&#039;持有&#039;)
+        
+        df[&#039;信号&#039;] = signals
+        return df
+</code></pre>
+<h4 id="2-突破系统">2. 突破系统</h4>
+<pre><code class="language-python">class DonchianChannel:
+    &quot;&quot;&quot;唐奇安通道突破&quot;&quot;&quot;
+    
+    def __init__(self, period=20):
+        &quot;&quot;&quot;
+        参数：
+        - period: 通道周期
+        &quot;&quot;&quot;
+        self.period = period
+    
+    def generate_signals(self, df):
+        &quot;&quot;&quot;生成信号&quot;&quot;&quot;
+        df = df.copy()
+        
+        # 计算通道
+        df[&#039;上轨&#039;] = df[&#039;最高价&#039;].rolling(window=self.period).max()
+        df[&#039;下轨&#039;] = df[&#039;最低价&#039;].rolling(window=self.period).min()
+        
+        signals = [&#039;持有&#039;]
+        position = 0
+        
+        for i in range(1, len(df)):
+            # 突破上轨买入
+            if df[&#039;收盘价&#039;].iloc[i] &gt; df[&#039;上轨&#039;].iloc[i-1]:
+                if position == 0:
+                    signals.append(&#039;买入&#039;)
+                    position = 1
+                else:
+                    signals.append(&#039;持有&#039;)
+            
+            # 跌破下轨卖出
+            elif df[&#039;收盘价&#039;].iloc[i] &lt; df[&#039;下轨&#039;].iloc[i-1]:
+                if position == 1:
+                    signals.append(&#039;卖出&#039;)
+                    position = 0
+                else:
+                    signals.append(&#039;持有&#039;)
+            
+            else:
+                signals.append(&#039;持有&#039;)
+        
+        df[&#039;信号&#039;] = signals
+        return df
+
+
+class PriceBreakout:
+    &quot;&quot;&quot;价格突破系统&quot;&quot;&quot;
+    
+    def __init__(self, lookback=20, breakout_pct=0.02):
+        &quot;&quot;&quot;
+        参数：
+        - lookback: 回看周期
+        - breakout_pct: 突破比例
+        &quot;&quot;&quot;
+        self.lookback = lookback
+        self.breakout_pct = breakout_pct
+    
+    def generate_signals(self, df):
+        &quot;&quot;&quot;生成信号&quot;&quot;&quot;
+        df = df.copy()
+        
+        # 计算近期高低点
+        df[&#039;近期高点&#039;] = df[&#039;最高价&#039;].rolling(window=self.lookback).max()
+        df[&#039;近期低点&#039;] = df[&#039;最低价&#039;].rolling(window=self.lookback).min()
+        
+        # 突破阈值
+        df[&#039;买入阈值&#039;] = df[&#039;近期高点&#039;] * (1 - self.breakout_pct)
+        df[&#039;卖出阈值&#039;] = df[&#039;近期低点&#039;] * (1 + self.breakout_pct)
+        
+        signals = [&#039;持有&#039;]
+        
+        for i in range(1, len(df)):
+            if df[&#039;收盘价&#039;].iloc[i] &gt; df[&#039;买入阈值&#039;].iloc[i-1]:
+                signals.append(&#039;买入&#039;)
+            elif df[&#039;收盘价&#039;].iloc[i] &lt; df[&#039;卖出阈值&#039;].iloc[i-1]:
+                signals.append(&#039;卖出&#039;)
+            else:
+                signals.append(&#039;持有&#039;)
+        
+        df[&#039;信号&#039;] = signals
+        return df
+</code></pre>
+<h4 id="3-atr通道系统">3. ATR通道系统</h4>
+<pre><code class="language-python">class ATRChannel:
+    &quot;&quot;&quot;ATR通道系统&quot;&quot;&quot;
+    
+    def __init__(self, atr_period=14, multiplier=3):
+        self.atr_period = atr_period
+        self.multiplier = multiplier
+    
+    def calculate_atr(self, df):
+        &quot;&quot;&quot;计算ATR&quot;&quot;&quot;
+        high = df[&#039;最高价&#039;]
+        low = df[&#039;最低价&#039;]
+        close = df[&#039;收盘价&#039;]
+        
+        tr1 = high - low
+        tr2 = abs(high - close.shift(1))
+        tr3 = abs(low - close.shift(1))
+        
+        tr = pd.concat([tr1, tr2, tr3], axis=1).max(axis=1)
+        atr = tr.rolling(window=self.atr_period).mean()
+        
+        return atr
+    
+    def generate_signals(self, df):
+        &quot;&quot;&quot;生成信号&quot;&quot;&quot;
+        df = df.copy()
+        
+        # 计算ATR
+        df[&#039;ATR&#039;] = self.calculate_atr(df)
+        
+        # 计算通道
+        df[&#039;中轨&#039;] = df[&#039;收盘价&#039;].rolling(window=self.atr_period).mean()
+        df[&#039;上轨&#039;] = df[&#039;中轨&#039;] + self.multiplier * df[&#039;ATR&#039;]
+        df[&#039;下轨&#039;] = df[&#039;中轨&#039;] - self.multiplier * df[&#039;ATR&#039;]
+        
+        signals = [&#039;持有&#039;]
+        
+        for i in range(1, len(df)):
+            if pd.isna(df[&#039;上轨&#039;].iloc[i]):
+                signals.append(&#039;持有&#039;)
+                continue
+            
+            # 突破上轨买入
+            if df[&#039;收盘价&#039;].iloc[i] &gt; df[&#039;上轨&#039;].iloc[i]:
+                signals.append(&#039;买入&#039;)
+            # 跌破下轨卖出
+            elif df[&#039;收盘价&#039;].iloc[i] &lt; df[&#039;下轨&#039;].iloc[i]:
+                signals.append(&#039;卖出&#039;)
+            else:
+                signals.append(&#039;持有&#039;)
+        
+        df[&#039;信号&#039;] = signals
+        return df
+</code></pre>
+<h2 id="二-均值回归策略">二、均值回归策略</h2>
+<h3 id="核心思想">核心思想</h3>
+<pre><code class="language-">均值回归：
+
+理念：价格偏离太远会回归
+方法：识别超买超卖 → 反向操作 → 价格回归后平仓
+
+&quot;涨多了会跌，跌多了会涨&quot;
+</code></pre>
+<h3 id="经典均值回归策略">经典均值回归策略</h3>
+<pre><code class="language-python">&quot;&quot;&quot;
+均值回归策略
+文件：cta_mean_reversion.py
+&quot;&quot;&quot;
+
+class BollingerReversion:
+    &quot;&quot;&quot;布林带回归策略&quot;&quot;&quot;
+    
+    def __init__(self, period=20, std_multiplier=2):
+        self.period = period
+        self.std_multiplier = std_multiplier
+    
+    def generate_signals(self, df):
+        &quot;&quot;&quot;生成信号&quot;&quot;&quot;
+        df = df.copy()
+        
+        # 计算布林带
+        df[&#039;中轨&#039;] = df[&#039;收盘价&#039;].rolling(window=self.period).mean()
+        std = df[&#039;收盘价&#039;].rolling(window=self.period).std()
+        df[&#039;上轨&#039;] = df[&#039;中轨&#039;] + self.std_multiplier * std
+        df[&#039;下轨&#039;] = df[&#039;中轨&#039;] - self.std_multiplier * std
+        
+        signals = [&#039;持有&#039;]
+        
+        for i in range(1, len(df)):
+            if pd.isna(df[&#039;上轨&#039;].iloc[i]):
+                signals.append(&#039;持有&#039;)
+                continue
+            
+            # 触及下轨买入（超卖）
+            if df[&#039;收盘价&#039;].iloc[i] &lt;= df[&#039;下轨&#039;].iloc[i]:
+                signals.append(&#039;买入&#039;)
+            # 触及上轨卖出（超买）
+            elif df[&#039;收盘价&#039;].iloc[i] &gt;= df[&#039;上轨&#039;].iloc[i]:
+                signals.append(&#039;卖出&#039;)
+            else:
+                signals.append(&#039;持有&#039;)
+        
+        df[&#039;信号&#039;] = signals
+        return df
+
+
+class RSIMeanReversion:
+    &quot;&quot;&quot;RSI均值回归策略&quot;&quot;&quot;
+    
+    def __init__(self, period=14, oversold=30, overbought=70):
+        self.period = period
+        self.oversold = oversold
+        self.overbought = overbought
+    
+    def calculate_rsi(self, prices):
+        &quot;&quot;&quot;计算RSI&quot;&quot;&quot;
+        delta = prices.diff()
+        gain = (delta.where(delta &gt; 0, 0)).rolling(window=self.period).mean()
+        loss = (-delta.where(delta &lt; 0, 0)).rolling(window=self.period).mean()
+        
+        rs = gain / loss
+        rsi = 100 - (100 / (1 + rs))
+        
+        return rsi
+    
+    def generate_signals(self, df):
+        &quot;&quot;&quot;生成信号&quot;&quot;&quot;
+        df = df.copy()
+        
+        # 计算RSI
+        df[&#039;RSI&#039;] = self.calculate_rsi(df[&#039;收盘价&#039;])
+        
+        signals = [&#039;持有&#039;]
+        
+        for i in range(1, len(df)):
+            if pd.isna(df[&#039;RSI&#039;].iloc[i]):
+                signals.append(&#039;持有&#039;)
+                continue
+            
+            # RSI超卖买入
+            if df[&#039;RSI&#039;].iloc[i] &lt; self.oversold:
+                signals.append(&#039;买入&#039;)
+            # RSI超买卖出
+            elif df[&#039;RSI&#039;].iloc[i] &gt; self.overbought:
+                signals.append(&#039;卖出&#039;)
+            else:
+                signals.append(&#039;持有&#039;)
+        
+        df[&#039;信号&#039;] = signals
+        return df
+</code></pre>
+<h2 id="三-策略组合">三、策略组合</h2>
+<h3 id="趋势-回归组合">趋势+回归组合</h3>
+<pre><code class="language-python">class CombinedStrategy:
+    &quot;&quot;&quot;趋势+回归组合策略&quot;&quot;&quot;
+    
+    def __init__(self):
+        self.trend_strategy = DualMASystem(20, 60)
+        self.reversion_strategy = BollingerReversion(20, 2)
+    
+    def generate_signals(self, df):
+        &quot;&quot;&quot;生成信号&quot;&quot;&quot;
+        # 趋势信号
+        trend_result = self.trend_strategy.generate_signals(df)
+        trend_signal = trend_result[&#039;信号&#039;].iloc[-1]
+        
+        # 回归信号
+        reversion_result = self.reversion_strategy.generate_signals(df)
+        reversion_signal = reversion_result[&#039;信号&#039;].iloc[-1]
+        
+        # 组合逻辑
+        # 趋势向上时，只用趋势策略
+        # 震荡时，用回归策略
+        
+        df = df.copy()
+        df[&#039;趋势信号&#039;] = trend_result[&#039;信号&#039;]
+        df[&#039;回归信号&#039;] = reversion_result[&#039;信号&#039;]
+        
+        # 简单组合
+        if trend_signal == &#039;买入&#039;:
+            final_signal = &#039;买入&#039;
+        elif trend_signal == &#039;卖出&#039;:
+            final_signal = &#039;卖出&#039;
+        else:
+            final_signal = reversion_signal
+        
+        df[&#039;最终信号&#039;] = final_signal
+        return df
+</code></pre>
+<h2 id="四-cta策略要点">四、CTA策略要点</h2>
+<h3 id="优势">优势</h3>
+<pre><code class="language-">CTA策略优势：
+
+1. 规则明确
+   - 入场条件明确
+   - 出场条件明确
+   - 无主观判断
+
+2. 风险可控
+   - 固定止损
+   - 仓位管理
+   - 分散风险
+
+3. 长期有效
+   - 趋势是市场永恒特征
+   - 策略逻辑不会过时
+</code></pre>
+<h3 id="挑战">挑战</h3>
+<pre><code class="language-">CTA策略挑战：
+
+1. 震荡市亏损
+   - 趋势策略在震荡市反复止损
+   - 需要识别市场状态
+
+2. 滑点成本
+   - 突破策略滑点大
+   - 需要考虑成本
+
+3. 参数敏感
+   - 不同参数效果差异大
+   - 需要稳健参数
+</code></pre>
+<h3 id="优化方向">优化方向</h3>
+<pre><code class="language-">优化方向：
+
+1. 市场识别
+   - 识别趋势市 vs 震荡市
+   - 动态切换策略
+
+2. 多品种分散
+   - 相关性低的品种组合
+   - 降低单一品种风险
+
+3. 多周期配合
+   - 大周期定方向
+   - 小周期找入场
+
+4. 风险管理
+   - 严格止损
+   - 仓位控制
+   - 回撤管理
+</code></pre>
+<h2 id="try-it-now">🎯 Try It Now</h2>
+<h3 id="练习-1-运行双均线系统">练习 1：运行双均线系统</h3>
+<pre><code class="language-python">from cta_trend import DualMASystem
+
+strategy = DualMASystem(fast_period=20, slow_period=60)
+result = strategy.generate_signals(df)
+print(result[[&#039;日期&#039;, &#039;收盘价&#039;, &#039;MA_fast&#039;, &#039;MA_slow&#039;, &#039;信号&#039;]].tail())
+</code></pre>
+<h3 id="练习-2-运行唐奇安通道">练习 2：运行唐奇安通道</h3>
+<pre><code class="language-python">from cta_trend import DonchianChannel
+
+strategy = DonchianChannel(period=20)
+result = strategy.generate_signals(df)
+</code></pre>
+<h3 id="练习-3-对比趋势和回归策略">练习 3：对比趋势和回归策略</h3>
+<pre><code class="language-">请向AI解释：
+
+1. 趋势跟踪和均值回归的核心区别是什么？
+2. 各自适合什么市场环境？
+3. 如何判断当前适合哪种策略？
+</code></pre>
+<h2 id="常见问题">常见问题</h2>
+<h3 id="q-cta策略适合小资金吗">Q: CTA策略适合小资金吗？</h3>
+<strong>A: 适合，但要简化。</strong>
+<ul><li>小资金做1-2个品种</li>
+<li>使用简单策略</li>
+<li>严格执行纪律</li>
+
+</ul>
+<h3 id="q-趋势策略和回归策略选哪个">Q: 趋势策略和回归策略选哪个？</h3>
+<strong>A: 都可以做，关键是识别市场状态。</strong>
+<ul><li>趋势市用趋势策略</li>
+<li>震荡市用回归策略</li>
+<li>不会判断就用组合策略</li>
+
+</ul>
+<h3 id="q-cta策略收益预期是多少">Q: CTA策略收益预期是多少？</h3>
+<strong>A: 年化15-30%是合理预期。</strong>
+<ul><li>追求过高风险太大</li>
+<li>稳定盈利更重要</li>
+<li>控制回撤是关键</li>
+
+</ul>
+<h2 id="下一章预告">下一章预告</h2>
+<p>你已经深入理解CTA策略了。下一章学习套利策略。</p>
+<p>下一章，我们学习 <strong>套利策略</strong>：</p>
+<ul><li>跨期套利</li>
+<li>跨品种套利</li>
+<li>统计套利</li>
+
+</ul>
+<p>继续 → <a href="29-arbitrage.html">套利策略</a></p>
+            </div>
+
+            
+    <div class="nav-buttons">
+      <a href="/content/27-performance-analysis.html">← 实盘数据分析</a>
+      <a href="/content/29-arbitrage.html">套利策略 →</a>
+    </div>
+  
+          </article>
+        </div>
+      </div>
+    
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>© 2026 AI + 期货量化交易教程</p>
+    </div>
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-python.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-bash.min.js"></script>
+</body>
+</html>

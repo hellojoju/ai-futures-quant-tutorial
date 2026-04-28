@@ -1,0 +1,13 @@
+{
+  "name": "ai-futures-quant-tutorial",
+  "version": "1.0.0",
+  "description": "AI + 期货量化交易中文教程 - 从零到专业的完整学习路径",
+  "scripts": {
+    "build": "node scripts/build.js",
+    "serve": "npx http-server website -p 8080 -c-1",
+    "clean": "rm -rf website/content/*.html"
+  },
+  "keywords": ["futures", "quant", "trading", "tutorial", "chinese", "AI"],
+  "author": "",
+  "license": "MIT"
+}

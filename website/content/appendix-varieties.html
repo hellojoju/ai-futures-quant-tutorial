@@ -1,0 +1,1227 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>品种速查表 - AI + 期货量化交易教程</title>
+  <meta name="description" content="学习期货量化交易 品种速查表 的完整教程">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+  <style>
+    :root {
+      --primary: #D97706;
+      --secondary: #059669;
+      --bg: #ffffff;
+      --bg-dark: #1f2937;
+      --text: #1f2937;
+      --text-dark: #f3f4f6;
+      --border: #e5e7eb;
+      --border-dark: #374151;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: var(--bg-dark);
+        --text: var(--text-dark);
+        --border: var(--border-dark);
+      }
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 1rem; }
+
+    nav {
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    nav .container {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      height: 64px;
+    }
+
+    nav a { text-decoration: none; color: var(--text); }
+    nav a:hover { color: var(--primary); }
+
+    .nav-links { display: flex; gap: 1.5rem; list-style: none; }
+    .nav-links a { font-weight: 500; }
+    .nav-links a.active { color: var(--primary); }
+
+    main { padding: 2rem 0; min-height: calc(100vh - 200px); }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+      font-size: 0.875rem;
+      font-weight: 500;
+    }
+
+    .badge-beginner { background: #dcfce7; color: #166534; }
+    .badge-intermediate { background: #fef3c7; color: #92400e; }
+    .badge-advanced { background: #fee2e2; color: #991b1b; }
+
+    .breadcrumb {
+      margin-bottom: 1rem;
+      font-size: 0.875rem;
+      color: #6b7280;
+    }
+
+    .breadcrumb a { color: var(--primary); text-decoration: none; }
+    .breadcrumb a:hover { text-decoration: underline; }
+
+    .meta {
+      margin-bottom: 1.5rem;
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .content {
+      max-width: 800px;
+    }
+
+    .content h1 { font-size: 2rem; margin-bottom: 1rem; color: var(--text); }
+    .content h2 { font-size: 1.5rem; margin-top: 2rem; margin-bottom: 1rem; color: var(--primary); border-bottom: 2px solid var(--primary); padding-bottom: 0.5rem; }
+    .content h3 { font-size: 1.25rem; margin-top: 1.5rem; margin-bottom: 0.75rem; }
+    .content h4 { font-size: 1.1rem; margin-top: 1.25rem; margin-bottom: 0.5rem; }
+
+    .content p { margin-bottom: 1rem; }
+
+    .content ul, .content ol { margin-bottom: 1rem; padding-left: 1.5rem; }
+    .content li { margin-bottom: 0.5rem; }
+
+    .content pre {
+      background: #1f2937;
+      color: #f3f4f6;
+      padding: 1rem;
+      border-radius: 0.5rem;
+      overflow-x: auto;
+      margin-bottom: 1rem;
+    }
+
+    .content code {
+      font-family: 'Monaco', 'Menlo', monospace;
+      font-size: 0.9rem;
+    }
+
+    .content :not(pre) > code {
+      background: #f3f4f6;
+      padding: 0.2rem 0.4rem;
+      border-radius: 0.25rem;
+      color: var(--primary);
+    }
+
+    .content blockquote {
+      border-left: 4px solid var(--primary);
+      padding-left: 1rem;
+      margin: 1rem 0;
+      color: #6b7280;
+      background: #f9fafb;
+      padding: 1rem;
+      border-radius: 0 0.5rem 0.5rem 0;
+    }
+
+    .content table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 1rem;
+    }
+
+    .content th, .content td {
+      border: 1px solid var(--border);
+      padding: 0.75rem;
+      text-align: left;
+    }
+
+    .content th {
+      background: #f9fafb;
+      font-weight: 600;
+    }
+
+    .content a { color: var(--primary); text-decoration: none; }
+    .content a:hover { text-decoration: underline; }
+
+    .content hr {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 2rem 0;
+    }
+
+    /* 布局 */
+    .layout-wrapper {
+      display: flex;
+      gap: 2rem;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .sidebar-toc {
+      width: 260px;
+      flex-shrink: 0;
+      position: sticky;
+      top: 80px;
+      height: calc(100vh - 100px);
+      overflow-y: auto;
+      padding-right: 1rem;
+    }
+
+    .sidebar-toc-inner {
+      background: #f9fafb;
+      padding: 1rem;
+      border-radius: 0.5rem;
+    }
+
+    .sidebar-toc h3 {
+      font-size: 1rem;
+      margin-bottom: 0.75rem;
+      color: var(--text);
+    }
+
+    .toc-list {
+      list-style: none;
+      padding: 0;
+    }
+
+    .toc-item {
+      margin-bottom: 0.5rem;
+    }
+
+    .toc-item a {
+      color: #6b7280;
+      text-decoration: none;
+      font-size: 0.875rem;
+    }
+
+    .toc-item a:hover {
+      color: var(--primary);
+    }
+
+    .toc-h3 { padding-left: 1rem; }
+    .toc-h4 { padding-left: 2rem; }
+
+    .main-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    /* 导航按钮 */
+    .nav-buttons {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 3rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .nav-buttons a {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.75rem 1.5rem;
+      background: var(--primary);
+      color: white;
+      border-radius: 0.5rem;
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .nav-buttons a:hover { background: #b45309; }
+
+    /* 响应式设计 */
+    @media (max-width: 1024px) {
+      .sidebar-toc {
+        display: none;
+      }
+    }
+
+    @media (max-width: 768px) {
+      nav .container {
+        flex-direction: column;
+        height: auto;
+        padding: 1rem;
+      }
+
+      .nav-links {
+        margin-top: 1rem;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+
+      .content h1 { font-size: 1.5rem; }
+      .content h2 { font-size: 1.25rem; }
+    }
+
+    /* Mermaid 图表 */
+    .mermaid {
+      background: #f9fafb;
+      padding: 1rem;
+      border-radius: 0.5rem;
+      margin-bottom: 1rem;
+      text-align: center;
+    }
+
+    footer {
+      background: #1f2937;
+      color: #f3f4f6;
+      padding: 2rem 0;
+      margin-top: 4rem;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="container">
+      <a href="/index.html" style="font-weight: bold; font-size: 1.25rem;">AI + 期货量化交易教程</a>
+      <ul class="nav-links">
+        <li><a href="/index.html">首页</a></li>
+        <li><a href="/content/modules.html">教程目录</a></li>
+        <li><a href="/content/appendix-varieties.html">品种速查</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main>
+    <div class="container">
+      
+      <div class="layout-wrapper">
+        
+      <aside class="sidebar-toc">
+        <div class="sidebar-toc-inner">
+          <h3>📑 目录</h3>
+          <ul class="toc-list"><li class="toc-item toc-h2"><a href="#写给小白的话">写给小白的话</a></li><li class="toc-item toc-h2"><a href="#一-什么是期货品种">一、什么是期货品种？</a></li><li class="toc-item toc-h3"><a href="#从生活说起">从生活说起</a></li><li class="toc-item toc-h3"><a href="#为什么要分这么多品种">为什么要分这么多品种？</a></li><li class="toc-item toc-h2"><a href="#二-品种分类入门">二、品种分类入门</a></li><li class="toc-item toc-h3"><a href="#按交易所分类">按交易所分类</a></li><li class="toc-item toc-h3"><a href="#按产业链分类">按产业链分类</a></li><li class="toc-item toc-h2"><a href="#三-重点品种详解">三、重点品种详解</a></li><li class="toc-item toc-h3"><a href="#螺纹钢-新手首选">🏗️ 螺纹钢（新手首选）</a></li><li class="toc-item toc-h3"><a href="#谁在交易螺纹钢">谁在交易螺纹钢？</a></li><li class="toc-item toc-h3"><a href="#螺纹钢价格受什么影响">螺纹钢价格受什么影响？</a></li><li class="toc-item toc-h3"><a href="#新手怎么入门螺纹钢">新手怎么入门螺纹钢？</a></li><li class="toc-item toc-h3"><a href="#豆粕-农产品首选">🌱 豆粕（农产品首选）</a></li><li class="toc-item toc-h3"><a href="#豆粕产业链">豆粕产业链</a></li><li class="toc-item toc-h3"><a href="#豆粕价格影响因素">豆粕价格影响因素</a></li><li class="toc-item toc-h3"><a href="#铁矿石">🏭 铁矿石</a></li><li class="toc-item toc-h3"><a href="#铁矿石价格影响因素">铁矿石价格影响因素</a></li><li class="toc-item toc-h3"><a href="#黄金">🥇 黄金</a></li><li class="toc-item toc-h3"><a href="#黄金价格影响因素">黄金价格影响因素</a></li><li class="toc-item toc-h3"><a href="#铜">⚡ 铜</a></li><li class="toc-item toc-h2"><a href="#四-金融期货-新手慎入">四、金融期货（新手慎入）</a></li><li class="toc-item toc-h2"><a href="#五-品种选择建议">五、品种选择建议</a></li><li class="toc-item toc-h3"><a href="#新手入门推荐">新手入门推荐</a></li><li class="toc-item toc-h3"><a href="#不建议新手碰的品种">不建议新手碰的品种</a></li><li class="toc-item toc-h2"><a href="#六-实用查询方法">六、实用查询方法</a></li><li class="toc-item toc-h3"><a href="#如何查询品种信息">如何查询品种信息？</a></li><li class="toc-item toc-h3"><a href="#如何获取实时行情">如何获取实时行情？</a></li><li class="toc-item toc-h2"><a href="#七-常见问题解答">七、常见问题解答</a></li><li class="toc-item toc-h3"><a href="#q1-一个品种多少钱能做">Q1: 一个品种多少钱能做？</a></li><li class="toc-item toc-h3"><a href="#q2-品种代码怎么记">Q2: 品种代码怎么记？</a></li><li class="toc-item toc-h3"><a href="#q3-主力合约是什么意思">Q3: 主力合约是什么意思？</a></li><li class="toc-item toc-h3"><a href="#q4-夜盘是什么-要不要做">Q4: 夜盘是什么？要不要做？</a></li><li class="toc-item toc-h2"><a href="#try-it-now">🎯 Try It Now</a></li><li class="toc-item toc-h3"><a href="#练习1-选择你的入门品种">练习1：选择你的入门品种</a></li><li class="toc-item toc-h3"><a href="#练习2-深入了解一个品种">练习2：深入了解一个品种</a></li><li class="toc-item toc-h3"><a href="#练习3-问ai学习">练习3：问AI学习</a></li><li class="toc-item toc-h2"><a href="#总结">总结</a></li></ul>
+        </div>
+      </aside>
+    
+        <div class="main-content">
+          <article>
+            <nav class="breadcrumb">
+              <a href="/index.html">首页</a> / <a href="/content/modules.html">教程</a> / 品种速查表
+            </nav>
+
+            <div class="meta">
+              <span class="badge badge-beginner">
+                🟢 初级
+              </span>
+            </div>
+
+            <div class="content">
+              <blockquote>🟢 <strong>初级</strong> | ⏱ 60 分钟</blockquote>
+<strong>期货品种全景指南</strong> — 面向零基础小白的期货品种详解。每个品种都会讲清楚：它是什么、谁在交易、价格受什么影响。
+<h1>品种速查表</h1>
+<h2 id="写给小白的话">写给小白的话</h2>
+<p>你可能觉得期货品种太多，不知道从哪里下手。</p>
+<strong>别担心，这本指南会帮你：</strong>
+<ul><li>理解每个品种是什么东西</li>
+<li>知道谁在交易这些品种</li>
+<li>明白价格为什么涨跌</li>
+<li>找到适合你入门的品种</li>
+
+</ul>
+<strong>先记住一个原则：新手不要贪多，先精通1-2个品种，比先把所有品种都看一遍更重要。</strong>
+<hr>
+<h2 id="一-什么是期货品种">一、什么是期货品种？</h2>
+<h3 id="从生活说起">从生活说起</h3>
+<strong>期货品种 = 可以在期货市场交易的"东西"</strong>
+<p>就像超市里卖的商品一样，期货市场也有各种"商品"：</p>
+<ul><li>有的卖金属（铜、铝、黄金）</li>
+<li>有的卖农产品（大豆、玉米、白糖）</li>
+<li>有的卖化工品（塑料、橡胶）</li>
+<li>有的卖能源（原油、燃料油）</li>
+
+</ul>
+<strong>区别在于：</strong>
+<ul><li>超市买的是实物，一手交钱一手交货</li>
+<li>期货买的是"合约"，约定未来某个时间交货</li>
+
+</ul>
+<strong>举个例子：</strong>
+<p>螺纹钢期货 = 约定在未来某个月，以某个价格，买卖一定数量螺纹钢的合同</p>
+<h3 id="为什么要分这么多品种">为什么要分这么多品种？</h3>
+<strong>不同的品种满足不同人的需求：</strong>
+<strong>1. 生产商需要套期保值</strong>
+<ul><li>钢厂担心钢材价格下跌 → 卖螺纹钢期货锁定价格</li>
+<li>饲料厂担心豆粕价格上涨 → 买豆粕期货锁定成本</li>
+
+</ul>
+<strong>2. 投资者需要投资渠道</strong>
+<ul><li>想投资黄金 → 买黄金期货</li>
+<li>想投资股市 → 买股指期货</li>
+
+</ul>
+<strong>3. 套利者发现价格机会</strong>
+<ul><li>同一品种不同月份价差不合理 → 跨期套利</li>
+<li>相关品种价差不合理 → 跨品种套利</li>
+
+</ul>
+<hr>
+<h2 id="二-品种分类入门">二、品种分类入门</h2>
+<h3 id="按交易所分类">按交易所分类</h3>
+<p>中国有5个期货交易所：</p>
+<table>
+<thead>
+<tr>
+<th>交易所</th>
+<th>中文名称</th>
+<th>主要品种</th>
+<th>特点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SHFE</td>
+<td>上海期货交易所</td>
+<td>螺纹钢、铜、黄金</td>
+<td>金属为主</td>
+</tr>
+<tr>
+<td>DCE</td>
+<td>大连商品交易所</td>
+<td>豆粕、铁矿石、玉米</td>
+<td>农产品+铁矿石</td>
+</tr>
+<tr>
+<td>CZCE</td>
+<td>郑州商品交易所</td>
+<td>白糖、棉花、PTA</td>
+<td>农产品+化工</td>
+</tr>
+<tr>
+<td>CFFEX</td>
+<td>中国金融期货交易所</td>
+<td>股指期货、国债期货</td>
+<td>金融期货</td>
+</tr>
+<tr>
+<td>GFEX</td>
+<td>广州期货交易所</td>
+<td>工业硅、碳酸锂</td>
+<td>新能源</td>
+</tr>
+</tbody>
+</table>
+<strong>小白建议：先从SHFE或DCE的商品期货入手，金融期货门槛高、复杂，不适合新手。</strong>
+<h3 id="按产业链分类">按产业链分类</h3>
+<p>更直观的分类方式：</p>
+<strong>【黑色系】—— 和钢铁相关的</strong>
+<ul><li>螺纹钢：建筑用的钢筋</li>
+<li>热卷：做汽车、家电的钢板</li>
+<li>铁矿石：炼钢的原料</li>
+<li>焦炭：炼钢的燃料</li>
+<li>焦煤：炼焦炭的原料</li>
+
+</ul>
+<p>关系：焦煤 → 焦炭 → 铁矿石 → 螺纹钢/热卷（从上游到下游）</p>
+<strong>【有色金属】—— 金属矿</strong>
+<ul><li>铜：电线电缆、空调</li>
+<li>铝：门窗、易拉罐</li>
+<li>锌：镀锌板、电池</li>
+<li>铅：蓄电池</li>
+<li>黄金：首饰、投资</li>
+
+</ul>
+<strong>【化工品】—— 石油相关</strong>
+<ul><li>PTA：做衣服的原料</li>
+<li>甲醇：化工原料</li>
+<li>PP/PE：塑料制品</li>
+<li>橡胶：轮胎</li>
+
+</ul>
+<strong>【农产品】—— 吃的和用的</strong>
+<ul><li>豆粕：饲料（猪吃的）</li>
+<li>豆油：食用油</li>
+<li>玉米：饲料、食品</li>
+<li>白糖：吃的糖</li>
+<li>棉花：衣服</li>
+
+</ul>
+<strong>【贵金属】</strong>
+<ul><li>黄金：避险、投资</li>
+<li>白银：工业+投资</li>
+
+</ul>
+<strong>【新能源】—— 新品种</strong>
+<ul><li>工业硅：光伏、硅料</li>
+<li>碳酸锂：电动车电池</li>
+
+</ul>
+<hr>
+<h2 id="三-重点品种详解">三、重点品种详解</h2>
+<h3 id="螺纹钢-新手首选">🏗️ 螺纹钢（新手首选）</h3>
+<strong>螺纹钢是什么？</strong>
+<p>想象一下工地上的钢筋 → 那就是螺纹钢。它是建筑行业最重要的材料。</p>
+<strong>生活中的螺纹钢：</strong>
+<ul><li>高楼大厦的骨架</li>
+<li>桥梁的主体结构</li>
+<li>高速公路的路基</li>
+<li>任何钢筋混凝土建筑</li>
+
+</ul>
+<strong>螺纹钢期货基本信息：</strong>
+<table>
+<thead>
+<tr>
+<th>项目</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>交易所</td>
+<td>上海期货交易所</td>
+</tr>
+<tr>
+<td>代码</td>
+<td>RB</td>
+</tr>
+<tr>
+<td>合约单位</td>
+<td>10吨/手</td>
+</tr>
+<tr>
+<td>最小变动</td>
+<td>1元/吨 = 10元/手</td>
+</tr>
+<tr>
+<td>交易时间</td>
+<td>日盘+夜盘</td>
+</tr>
+<tr>
+<td>保证金</td>
+<td>约10-15%</td>
+</tr>
+</tbody>
+</table>
+<strong>举个例子理解：</strong>
+<p>假设螺纹钢价格3800元/吨</p>
+<ul><li>买1手 = 买10吨 = 合约价值38000元</li>
+<li>保证金15% = 需要5700元</li>
+<li>价格涨到3850元/吨 = 赚50×10 = 500元</li>
+
+</ul>
+<h3 id="谁在交易螺纹钢">谁在交易螺纹钢？</h3>
+<strong>1. 钢厂（卖出方）</strong>
+<p>为什么卖：担心未来钢材价格下跌</p>
+<p>怎么操作：现在卖出期货锁定价格</p>
+<strong>例子：</strong>
+<ul><li>钢厂生产成本3500元/吨</li>
+<li>现在螺纹钢价格3800元/吨</li>
+<li>钢厂担心3个月后价格跌到3400元</li>
+<li>→ 现在卖出3个月后的期货合约，价格3800</li>
+<li>→ 3个月后不管现货价格多少，都能按3800卖</li>
+
+</ul>
+<strong>2. 建筑公司/贸易商（买入方）</strong>
+<p>为什么买：担心未来钢材价格上涨</p>
+<p>怎么操作：现在买入期货锁定成本</p>
+<strong>例子：</strong>
+<ul><li>建筑公司3个月后要用100吨钢材</li>
+<li>现在价格3800元/吨</li>
+<li>担心3个月后涨到4000元</li>
+<li>→ 现在买入期货合约，价格3800</li>
+<li>→ 3个月后不管现货价格多少，都能按3800买</li>
+
+</ul>
+<strong>3. 投资者/投机者</strong>
+<p>为什么交易：判断价格涨跌，赚取差价</p>
+<p>怎么操作：看涨买入，看跌卖出</p>
+<h3 id="螺纹钢价格受什么影响">螺纹钢价格受什么影响？</h3>
+<strong>1. 房地产市场（最重要）</strong>
+<ul><li>房地产好 → 建房多 → 螺纹钢需求大 → 价格涨</li>
+<li>房地产差 → 建房少 → 螺纹钢需求少 → 价格跌</li>
+
+</ul>
+<strong>关注指标：</strong>
+<ul><li>房地产新开工面积</li>
+<li>房地产投资增速</li>
+<li>土地成交情况</li>
+
+</ul>
+<strong>2. 基础设施建设</strong>
+<ul><li>国家基建投资多 → 需求大 → 价格涨</li>
+
+</ul>
+<strong>关注指标：</strong>
+<ul><li>基建投资增速</li>
+<li>专项债发行情况</li>
+<li>重大项目审批</li>
+
+</ul>
+<strong>3. 钢厂产量</strong>
+<ul><li>钢厂生产多 → 供应多 → 价格跌</li>
+<li>钢厂限产 → 供应少 → 价格涨</li>
+
+</ul>
+<strong>关注指标：</strong>
+<ul><li>高炉开工率</li>
+<li>螺纹钢产量</li>
+<li>环保限产政策</li>
+
+</ul>
+<strong>4. 铁矿石价格</strong>
+<p>铁矿石是原料，铁矿石涨价 → 螺纹钢成本涨 → 价格涨</p>
+<strong>5. 季节性因素</strong>
+<ul><li>春节后开工旺季 → 需求增加 → 价格涨</li>
+<li>冬季施工减少 → 需求减少 → 价格跌</li>
+
+</ul>
+<strong>6. 宏观经济</strong>
+<ul><li>经济好 → 建设多 → 需求大 → 价格涨</li>
+
+</ul>
+<h3 id="新手怎么入门螺纹钢">新手怎么入门螺纹钢？</h3>
+<strong>第一步：了解基本信息</strong>
+<ul><li>记住代码：RB</li>
+<li>记住单位：10吨/手</li>
+<li>记住交易时间：有夜盘</li>
+
+</ul>
+<strong>第二步：每天看新闻</strong>
+<ul><li>房地产政策变化</li>
+<li>基建投资消息</li>
+<li>钢厂限产消息</li>
+
+</ul>
+<strong>第三步：学会看价格</strong>
+<ul><li>打开期货行情软件</li>
+<li>找到螺纹钢主力合约</li>
+<li>观察价格变化</li>
+
+</ul>
+<strong>第四步：理解产业链</strong>
+<ul><li>上游：铁矿石、焦炭</li>
+<li>中游：钢厂</li>
+<li>下游：房地产、基建</li>
+
+</ul>
+<strong>练习：每天花10分钟看螺纹钢新闻，尝试分析价格涨跌的原因。</strong>
+<hr>
+<h3 id="豆粕-农产品首选">🌱 豆粕（农产品首选）</h3>
+<strong>豆粕是什么？</strong>
+<p>简单说：豆粕 = 大豆榨油后剩下的渣渣</p>
+<p>用途：猪饲料的主要成分</p>
+<strong>为什么重要？</strong>
+<ul><li>中国养猪量世界第一</li>
+<li>猪要吃饲料</li>
+<li>饲料主要是豆粕</li>
+<li>所以豆粕需求量巨大</li>
+
+</ul>
+<strong>豆粕期货基本信息：</strong>
+<table>
+<thead>
+<tr>
+<th>项目</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>交易所</td>
+<td>大连商品交易所</td>
+</tr>
+<tr>
+<td>代码</td>
+<td>M</td>
+</tr>
+<tr>
+<td>合约单位</td>
+<td>10吨/手</td>
+</tr>
+<tr>
+<td>最小变动</td>
+<td>1元/吨 = 10元/手</td>
+</tr>
+<tr>
+<td>交易时间</td>
+<td>日盘+夜盘</td>
+</tr>
+<tr>
+<td>保证金</td>
+<td>约8-12%</td>
+</tr>
+</tbody>
+</table>
+<h3 id="豆粕产业链">豆粕产业链</h3>
+<p>大豆 → 压榨 → 豆油（20%）+ 豆粕（80%）→ 猪饲料 → 养猪 → 猪肉</p>
+<strong>产业链关系：</strong>
+<ul><li>大豆涨价 → 豆粕成本涨 → 豆粕涨价</li>
+<li>猪价涨 → 养猪多 → 豆粕需求大 → 豆粕涨价</li>
+
+</ul>
+<strong>中国大豆情况：</strong>
+<ul><li>中国大豆80%靠进口</li>
+<li>主要从美国、巴西、阿根廷进口</li>
+<li>所以国际大豆价格影响很大</li>
+
+</ul>
+<h3 id="豆粕价格影响因素">豆粕价格影响因素</h3>
+<strong>1. 国际大豆价格（最重要）</strong>
+<p>美国大豆涨价 → 进口成本涨 → 豆粕涨价</p>
+<strong>关注：</strong>
+<ul><li>CBOT大豆价格（美国期货市场）</li>
+<li>美国农业部报告</li>
+<li>南美大豆产量（巴西、阿根廷）</li>
+
+</ul>
+<strong>2. 国内养猪情况</strong>
+<ul><li>猪价高 → 养猪多 → 豆粕需求大 → 涨价</li>
+<li>猪价低 → 养猪少 → 豆粕需求少 → 跌价</li>
+
+</ul>
+<strong>关注：</strong>
+<ul><li>生猪存栏量</li>
+<li>能繁母猪数量</li>
+<li>猪肉价格</li>
+
+</ul>
+<strong>3. 季节性因素</strong>
+<ul><li>美国大豆收获季（9-11月）→ 供应增加 → 价格跌</li>
+<li>南美大豆收获季（3-5月）→ 供应增加 → 价格跌</li>
+
+</ul>
+<strong>4. 豆油价格</strong>
+<p>豆油和豆粕是"兄弟"，豆油价格高 → 榨油利润好 → 多榨油 → 豆粕供应多</p>
+<hr>
+<h3 id="铁矿石">🏭 铁矿石</h3>
+<strong>铁矿石是什么？</strong>
+<p>简单说：铁矿石 = 炼钢的原料</p>
+<p>关系：铁矿石 + 焦炭 = 生铁 → 钢</p>
+<strong>中国情况：</strong>
+<ul><li>中国是世界上最大的钢铁生产国</li>
+<li>但铁矿石80%以上靠进口</li>
+<li>主要从澳大利亚、巴西进口</li>
+<li>所以国际铁矿石价格影响很大</li>
+
+</ul>
+<strong>铁矿石期货基本信息：</strong>
+<table>
+<thead>
+<tr>
+<th>项目</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>交易所</td>
+<td>大连商品交易所</td>
+</tr>
+<tr>
+<td>代码</td>
+<td>I</td>
+</tr>
+<tr>
+<td>合约单位</td>
+<td>100吨/手</td>
+</tr>
+<tr>
+<td>最小变动</td>
+<td>0.5元/吨 = 50元/手</td>
+</tr>
+<tr>
+<td>保证金</td>
+<td>约12-18%</td>
+</tr>
+</tbody>
+</table>
+<strong>注意：铁矿石波动大，新手要小心。</strong>
+<h3 id="铁矿石价格影响因素">铁矿石价格影响因素</h3>
+<strong>1. 钢厂需求</strong>
+<p>钢厂开工多 → 铁矿石需求大 → 涨价</p>
+<strong>关注：</strong>
+<ul><li>高炉开工率</li>
+<li>螺纹钢产量</li>
+
+</ul>
+<strong>2. 国际矿商供应</strong>
+<p>三大矿商：淡水河谷、力拓、必和必拓</p>
+<p>供应增加 → 价格跌</p>
+<strong>3. 螺纹钢价格</strong>
+<p>螺纹钢涨价 → 钢厂利润好 → 多生产 → 铁矿石需求大 → 涨价</p>
+<strong>4. 港口库存</strong>
+<ul><li>库存高 → 供应充足 → 价格跌</li>
+<li>库存低 → 供应紧张 → 价格涨</li>
+
+</ul>
+<hr>
+<h3 id="黄金">🥇 黄金</h3>
+<strong>黄金是什么？</strong>
+<p>黄金的特殊性：</p>
+<ul><li>是商品（首饰、工业用途）</li>
+<li>是货币（各国央行储备）</li>
+<li>是投资品（避险资产）</li>
+
+</ul>
+<strong>黄金期货基本信息：</strong>
+<table>
+<thead>
+<tr>
+<th>项目</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>交易所</td>
+<td>上海期货交易所</td>
+</tr>
+<tr>
+<td>代码</td>
+<td>AU</td>
+</tr>
+<tr>
+<td>合约单位</td>
+<td>1000克/手</td>
+</tr>
+<tr>
+<td>最小变动</td>
+<td>0.05元/克 = 50元/手</td>
+</tr>
+<tr>
+<td>交易时间</td>
+<td>日盘+夜盘</td>
+</tr>
+<tr>
+<td>保证金</td>
+<td>约8-12%</td>
+</tr>
+</tbody>
+</table>
+<h3 id="黄金价格影响因素">黄金价格影响因素</h3>
+<strong>1. 国际金价</strong>
+<p>国内金价跟随国际金价，国际金价以美元计价</p>
+<strong>关注：</strong>
+<ul><li>COMEX黄金期货（美国）</li>
+<li>伦敦金价格</li>
+
+</ul>
+<strong>2. 美元汇率</strong>
+<ul><li>美元涨 → 黄金跌（反向关系）</li>
+<li>美元跌 → 黄金涨</li>
+
+</ul>
+<strong>3. 通胀预期</strong>
+<p>通胀高 → 黄金保值需求强 → 涨价</p>
+<strong>4. 地缘政治</strong>
+<p>战争、危机 → 避险需求 → 黄金涨</p>
+<strong>5. 央行购金</strong>
+<p>各国央行买黄金 → 需求增加 → 涨价</p>
+<hr>
+<h3 id="铜">⚡ 铜</h3>
+<strong>铜是什么？</strong>
+<p>铜被称为"铜博士"，因为用途广泛，能反映经济状况：</p>
+<ul><li>电线电缆（50%）</li>
+<li>空调和制冷（20%）</li>
+<li>建筑（10%）</li>
+<li>交通（10%）</li>
+
+</ul>
+<strong>铜期货基本信息：</strong>
+<table>
+<thead>
+<tr>
+<th>项目</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>交易所</td>
+<td>上海期货交易所</td>
+</tr>
+<tr>
+<td>代码</td>
+<td>CU</td>
+</tr>
+<tr>
+<td>合约单位</td>
+<td>5吨/手</td>
+</tr>
+<tr>
+<td>最小变动</td>
+<td>10元/吨 = 50元/手</td>
+</tr>
+<tr>
+<td>交易时间</td>
+<td>日盘+夜盘</td>
+</tr>
+<tr>
+<td>保证金</td>
+<td>约10-15%</td>
+</tr>
+</tbody>
+</table>
+<strong>铜的特点：</strong>
+<ul><li>全球定价，和LME铜联动</li>
+<li>技术分析效果好</li>
+<li>适合有经验后学习</li>
+
+</ul>
+<hr>
+<h2 id="四-金融期货-新手慎入">四、金融期货（新手慎入）</h2>
+<strong>什么是金融期货？</strong>
+<p>和商品期货不同：</p>
+<ul><li>商品期货：交割实物（钢材、大豆）</li>
+<li>金融期货：现金交割（不交实物）</li>
+
+</ul>
+<strong>主要品种：</strong>
+<table>
+<thead>
+<tr>
+<th>品种</th>
+<th>代码</th>
+<th>保证金</th>
+<th>特点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>沪深300股指期货</td>
+<td>IF</td>
+<td>约12%</td>
+<td>大盘股</td>
+</tr>
+<tr>
+<td>中证500股指期货</td>
+<td>IC</td>
+<td>约14%</td>
+<td>中盘股</td>
+</tr>
+<tr>
+<td>上证50股指期货</td>
+<td>IH</td>
+<td>约12%</td>
+<td>蓝筹股</td>
+</tr>
+<tr>
+<td>10年期国债期货</td>
+<td>T</td>
+<td>约3%</td>
+<td>长期利率</td>
+</tr>
+<tr>
+<td>5年期国债期货</td>
+<td>TF</td>
+<td>约2%</td>
+<td>中期利率</td>
+</tr>
+</tbody>
+</table>
+<strong>为什么新手不要碰？</strong>
+<ul><li>杠杆更高（股指10倍左右）</li>
+<li>波动大（一天可能波动5%以上）</li>
+<li>需要懂股市/债市</li>
+<li>入门门槛高（50万资金要求）</li>
+
+</ul>
+<strong>等你把商品期货玩明白了，再考虑金融期货。</strong>
+<hr>
+<h2 id="五-品种选择建议">五、品种选择建议</h2>
+<h3 id="新手入门推荐">新手入门推荐</h3>
+<strong>第一选择：螺纹钢 (RB)</strong>
+<p>为什么？</p>
+<p>✅ 成交量大，流动性好（容易买卖）</p>
+<p>✅ 波动适中（不会暴涨暴跌）</p>
+<p>✅ 国内定价（不受外盘影响太大）</p>
+<p>✅ 产业链简单（房地产→螺纹钢）</p>
+<p>✅ 信息容易获取（看房产新闻就行）</p>
+<strong>怎么开始？</strong>
+<ul><li>每天看螺纹钢行情</li>
+<li>关注房地产、基建新闻</li>
+<li>理解价格涨跌原因</li>
+<li>尝试用AI分析</li>
+
+</ul>
+<strong>第二选择：豆粕 (M)</strong>
+<p>为什么？</p>
+<p>✅ 农产品逻辑相对简单</p>
+<p>✅ 季节性明显（容易找规律）</p>
+<p>✅ 成交量大</p>
+<p>✅ 和国际市场联动（学习全球定价）</p>
+<strong>怎么开始？</strong>
+<ul><li>了解大豆产业链</li>
+<li>关注美国大豆报告</li>
+<li>观察猪周期</li>
+
+</ul>
+<h3 id="不建议新手碰的品种">不建议新手碰的品种</h3>
+<p>❌ <strong>金融期货</strong></p>
+<ul><li>杠杆高、波动大</li>
+<li>需要懂股市/债市</li>
+<li>资金门槛50万</li>
+
+</ul>
+<p>❌ <strong>新能源品种（工业硅、碳酸锂）</strong></p>
+<ul><li>上市时间短，规律不明显</li>
+<li>波动大</li>
+<li>产业链复杂</li>
+
+</ul>
+<p>❌ <strong>流动性差的品种</strong></p>
+<ul><li>成交量小</li>
+<li>买卖困难</li>
+<li>容易被"割韭菜"</li>
+
+</ul>
+<strong>怎么判断流动性好不好？</strong>
+<p>看成交量：日成交量大于10万手比较好</p>
+<hr>
+<h2 id="六-实用查询方法">六、实用查询方法</h2>
+<h3 id="如何查询品种信息">如何查询品种信息？</h3>
+<strong>方法一：交易所官网</strong>
+<ul><li>上期所：www.shfe.com.cn</li>
+<li>大商所：www.dce.com.cn</li>
+<li>郑商所：www.czce.com.cn</li>
+<li>中金所：www.cffex.com.cn</li>
+
+</ul>
+<p>找到"品种介绍"或"合约规则"</p>
+<strong>方法二：期货公司APP</strong>
+<ul><li>文华财经</li>
+<li>博易大师</li>
+<li>各期货公司自己的APP</li>
+
+</ul>
+<strong>方法三：问AI</strong>
+<p>示例Prompt：</p>
+<blockquote>"请告诉我螺纹钢期货的基本信息，包括：
+<ul><li>合约单位是多少？</li>
+<li>最小变动价位是多少？</li>
+<li>交易时间是什么时候？</li>
+<li>保证金比例大概是多少？"</blockquote>
+</li>
+</ul>
+<h3 id="如何获取实时行情">如何获取实时行情？</h3>
+<strong>免费方式：</strong>
+<ul><li>文华财经赢顺（电脑版免费）</li>
+<li>博易大师</li>
+<li>各期货公司APP</li>
+<li>东方财富期货行情</li>
+
+</ul>
+<strong>新手用免费的就够了。</strong>
+<hr>
+<h2 id="七-常见问题解答">七、常见问题解答</h2>
+<h3 id="q1-一个品种多少钱能做">Q1: 一个品种多少钱能做？</h3>
+<p>以螺纹钢为例：</p>
+<ul><li>价格：3800元/吨</li>
+<li>合约单位：10吨/手</li>
+<li>合约价值：38000元</li>
+<li>保证金比例：15%</li>
+<li>需要资金：38000 × 15% = 5700元</li>
+
+</ul>
+<strong>但实际交易要多准备一些（防止波动被强平），建议1手螺纹钢准备8000-10000元</strong>
+<p>不同品种门槛：</p>
+<table>
+<thead>
+<tr>
+<th>品种</th>
+<th>最低资金</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>螺纹钢</td>
+<td>约8000元</td>
+</tr>
+<tr>
+<td>豆粕</td>
+<td>约5000元</td>
+</tr>
+<tr>
+<td>铜</td>
+<td>约30000元</td>
+</tr>
+<tr>
+<td>黄金</td>
+<td>约50000元</td>
+</tr>
+<tr>
+<td>股指期货</td>
+<td>约150000元</td>
+</tr>
+</tbody>
+</table>
+<h3 id="q2-品种代码怎么记">Q2: 品种代码怎么记？</h3>
+<p>不用刻意记，用多了自然记住</p>
+<strong>简单记忆法：</strong>
+<ul><li>RB = Rebar（螺纹钢）</li>
+<li>I = Iron（铁矿石）</li>
+<li>AU = Gold（化学符号Au）</li>
+<li>M = Meal（豆粕）</li>
+<li>C = Corn（玉米）</li>
+
+</ul>
+<strong>大小写注意：</strong>
+<ul><li>上期所：小写（rb, cu, au）</li>
+<li>大商所：小写（i, m, c）</li>
+<li>郑商所：大写（CF, SR, TA）</li>
+<li>中金所：大写（IF, IC, IH）</li>
+
+</ul>
+<h3 id="q3-主力合约是什么意思">Q3: 主力合约是什么意思？</h3>
+<p>期货合约有到期日，每个月都有一个合约</p>
+<p>比如螺纹钢：</p>
+<ul><li>RB2405（2024年5月交割）</li>
+<li>RB2410（2024年10月交割）</li>
+<li>RB2501（2025年1月交割）</li>
+
+</ul>
+<strong>主力合约 = 成交量最大、最活跃的合约</strong>
+<strong>为什么重要？</strong>
+<ul><li>流动性好，容易买卖</li>
+<li>是市场关注的焦点</li>
+<li>价格最具代表性</li>
+
+</ul>
+<strong>怎么找主力合约？</strong>
+<p>行情软件里一般用黄色或粗体标注，或者看成交量最大的那个。</p>
+<h3 id="q4-夜盘是什么-要不要做">Q4: 夜盘是什么？要不要做？</h3>
+<strong>夜盘 = 晚上交易的时段</strong>
+<strong>有夜盘的品种：</strong>
+<ul><li>螺纹钢、热卷：21:00-23:00</li>
+<li>铜、铝：21:00-01:00</li>
+<li>黄金、白银：21:00-02:30</li>
+<li>豆粕、豆油：21:00-23:00</li>
+
+</ul>
+<strong>夜盘特点：</strong>
+<ul><li>成交量比日盘小</li>
+<li>波动可能更大</li>
+<li>适合上班族</li>
+
+</ul>
+<strong>新手建议：</strong>
+<ul><li>先专注于日盘</li>
+<li>熟悉后再考虑夜盘</li>
+<li>夜盘要注意休息，不要熬夜</li>
+
+</ul>
+<hr>
+<h2 id="try-it-now">🎯 Try It Now</h2>
+<h3 id="练习1-选择你的入门品种">练习1：选择你的入门品种</h3>
+<p>回答以下问题，找到适合你的品种：</p>
+<strong>1. 你能投入多少资金？</strong>
+<ul><li>1-2万 → 豆粕、玉米</li>
+<li>3-5万 → 螺纹钢、豆粕</li>
+<li>5万以上 → 可以考虑更多品种</li>
+
+</ul>
+<strong>2. 你能盯盘的时间？</strong>
+<ul><li>只有白天 → 任何品种都可以</li>
+<li>晚上也有空 → 可以做有夜盘的品种</li>
+
+</ul>
+<strong>3. 你对哪个行业比较了解？</strong>
+<ul><li>房地产、建筑 → 螺纹钢</li>
+<li>农业、养殖 → 豆粕、玉米</li>
+<li>金融、投资 → 将来可以看股指</li>
+
+</ul>
+<strong>我的建议：不管选哪个，先选一个，深入学习，不要贪多。</strong>
+<h3 id="练习2-深入了解一个品种">练习2：深入了解一个品种</h3>
+<p>选择一个品种，完成以下任务：</p>
+<strong>1. 记录基本信息</strong>
+<ul><li>代码</li>
+<li>合约单位</li>
+<li>最小变动价位</li>
+<li>交易时间</li>
+<li>保证金比例</li>
+
+</ul>
+<strong>2. 每天看新闻</strong>
+<ul><li>影响价格的重要新闻</li>
+<li>价格变动原因</li>
+
+</ul>
+<strong>3. 理解产业链</strong>
+<ul><li>上游是什么</li>
+<li>下游是什么</li>
+<li>价格传导机制</li>
+
+</ul>
+<strong>4. 问AI</strong>
+<blockquote>"请帮我分析螺纹钢期货最近的价格走势和原因"</blockquote>
+<h3 id="练习3-问ai学习">练习3：问AI学习</h3>
+<p>尝试用以下Prompt问AI：</p>
+<ul><li>"请用通俗的语言解释螺纹钢期货是什么"</li>
+
+<li>"螺纹钢价格主要受什么因素影响？"</li>
+
+<li>"新手应该从哪个期货品种开始学习？为什么？"</li>
+
+<li>"请解释什么是主力合约，为什么它重要？"</li>
+
+<li>"期货交易中的夜盘是什么？有什么特点？"</li>
+
+</ul>
+<hr>
+<h2 id="总结">总结</h2>
+<strong>记住这几点：</strong>
+<strong>1. 不要贪多</strong>
+<p>先精通1-2个品种，比懂一点所有品种更重要</p>
+<strong>2. 推荐新手从螺纹钢开始</strong>
+<ul><li>流动性好</li>
+<li>规律相对简单</li>
+<li>信息容易获取</li>
+
+</ul>
+<strong>3. 每天学习一点</strong>
+<ul><li>看行情</li>
+<li>看新闻</li>
+<li>理解价格变动原因</li>
+
+</ul>
+<strong>4. 善用AI</strong>
+<ul><li>不懂就问</li>
+<li>让AI帮你分析</li>
+
+</ul>
+<strong>5. 不要碰金融期货</strong>
+<p>等你把商品期货玩明白，再考虑股指、国债</p>
+<hr>
+<strong>下一步</strong> → <a href="appendix-prompts.html">Prompt模板</a>
+            </div>
+
+            
+    <div class="nav-buttons">
+      <a href="/content/36-conclusion.html">← 总结与展望</a>
+      <a href="/content/appendix-prompts.html">Prompt模板 →</a>
+    </div>
+  
+          </article>
+        </div>
+      </div>
+    
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>© 2026 AI + 期货量化交易教程</p>
+    </div>
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-python.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-bash.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,325 @@
+{
+  "version": "0.2.0",
+  "cards": [
+    {
+      "id": "core_guardrail",
+      "type": "CORE",
+      "rarity": "C",
+      "name": "护栏风控核",
+      "description": "强制止损、降低杠杆上限、提高回撤宽容，适合新手与稳健打法",
+      "maxLevel": 3,
+      "uniquePerRun": true,
+      "exclusiveGroup": "core",
+      "weightByTier": { "rookie": 6, "skilled": 3, "advanced": 2 },
+      "tags": ["B2", "risk", "discipline"]
+    },
+    {
+      "id": "core_trend",
+      "type": "CORE",
+      "rarity": "U",
+      "name": "趋势执行核",
+      "description": "更强调顺势与过滤噪声；逆势会降低 execution 与 risk 得分",
+      "maxLevel": 3,
+      "uniquePerRun": true,
+      "exclusiveGroup": "core",
+      "weightByTier": { "rookie": 2, "skilled": 4, "advanced": 5 },
+      "tags": ["B3", "trend"]
+    },
+    {
+      "id": "core_discipline",
+      "type": "CORE",
+      "rarity": "R",
+      "name": "纪律复盘核",
+      "description": "更强调少犯错与复盘一致性；强平惩罚更重",
+      "maxLevel": 3,
+      "uniquePerRun": true,
+      "exclusiveGroup": "core",
+      "weightByTier": { "rookie": 1, "skilled": 2, "advanced": 3 },
+      "tags": ["B2", "risk", "discipline"]
+    },
+    {
+      "id": "mod_hard_stop",
+      "type": "MODULE",
+      "rarity": "C",
+      "name": "硬止损",
+      "description": "开仓必须设止损；未设止损会持续扣分/无法结算",
+      "maxLevel": 3,
+      "exclusiveGroup": "stop",
+      "weightByTier": { "rookie": 6, "skilled": 4, "advanced": 3 },
+      "tags": ["B2", "risk", "discipline"]
+    },
+    {
+      "id": "mod_soft_stop",
+      "type": "MODULE",
+      "rarity": "U",
+      "name": "软止损",
+      "description": "允许不设硬止损，但会降低风险评分；适合趋势跟随",
+      "maxLevel": 3,
+      "exclusiveGroup": "stop",
+      "weightByTier": { "rookie": 2, "skilled": 4, "advanced": 4 },
+      "tags": ["B3", "trend", "risk"]
+    },
+    {
+      "id": "mod_take_profit",
+      "type": "MODULE",
+      "rarity": "C",
+      "name": "止盈计划",
+      "description": "设定止盈目标，减少贪婪与回撤",
+      "maxLevel": 3,
+      "exclusiveGroup": "tp",
+      "weightByTier": { "rookie": 5, "skilled": 4, "advanced": 3 },
+      "tags": ["B2", "risk"]
+    },
+    {
+      "id": "mod_breath",
+      "type": "MODULE",
+      "rarity": "C",
+      "name": "冷静呼吸",
+      "description": "连续亏损时触发冷静提示，降低冲动交易次数",
+      "maxLevel": 3,
+      "weightByTier": { "rookie": 5, "skilled": 3, "advanced": 2 },
+      "tags": ["B2", "risk", "recovery"]
+    },
+    {
+      "id": "mod_limit_leverage",
+      "type": "MODULE",
+      "rarity": "C",
+      "name": "杠杆限幅",
+      "description": "强制限制最大杠杆，防止过度放大波动",
+      "maxLevel": 3,
+      "exclusiveGroup": "leverage",
+      "weightByTier": { "rookie": 6, "skilled": 4, "advanced": 3 },
+      "tags": ["B2", "risk", "discipline", "volatility"]
+    },
+    {
+      "id": "mod_smart_leverage",
+      "type": "MODULE",
+      "rarity": "U",
+      "name": "智能杠杆",
+      "description": "根据波动自动调整杠杆上限（趋势更高，震荡更低）",
+      "maxLevel": 3,
+      "exclusiveGroup": "leverage",
+      "weightByTier": { "rookie": 2, "skilled": 4, "advanced": 5 },
+      "tags": ["B3", "trend", "risk"]
+    },
+    {
+      "id": "mod_trend_filter",
+      "type": "MODULE",
+      "rarity": "C",
+      "name": "趋势过滤器",
+      "description": "给出只做多/只做空/观望提示，降低逆势冲动",
+      "maxLevel": 3,
+      "exclusiveGroup": "trend_filter",
+      "weightByTier": { "rookie": 3, "skilled": 4, "advanced": 4 },
+      "tags": ["B3", "trend"]
+    },
+    {
+      "id": "mod_trend_strength",
+      "type": "MODULE",
+      "rarity": "U",
+      "name": "趋势强度仪",
+      "description": "趋势信号更强时提高目标收益，弱时提示观望",
+      "maxLevel": 3,
+      "exclusiveGroup": "trend_filter",
+      "weightByTier": { "rookie": 2, "skilled": 4, "advanced": 5 },
+      "tags": ["B3", "trend"]
+    },
+    {
+      "id": "mod_position_limit",
+      "type": "MODULE",
+      "rarity": "C",
+      "name": "持仓上限",
+      "description": "限制同时持仓数量与加仓次数，防止越亏越加",
+      "maxLevel": 3,
+      "exclusiveGroup": "pos_limit",
+      "weightByTier": { "rookie": 6, "skilled": 4, "advanced": 3 },
+      "tags": ["B2", "risk", "discipline"]
+    },
+    {
+      "id": "mod_scale_in",
+      "type": "MODULE",
+      "rarity": "U",
+      "name": "分批建仓",
+      "description": "允许更细的分批进场，强调执行纪律而非重仓一击",
+      "maxLevel": 3,
+      "exclusiveGroup": "pos_limit",
+      "weightByTier": { "rookie": 2, "skilled": 4, "advanced": 4 },
+      "tags": ["B3", "trend", "execution"]
+    },
+    {
+      "id": "mod_fee_awareness",
+      "type": "MODULE",
+      "rarity": "C",
+      "name": "手续费意识",
+      "description": "高频交易会被提醒并降低 execution 得分",
+      "maxLevel": 3,
+      "weightByTier": { "rookie": 4, "skilled": 4, "advanced": 3 },
+      "tags": ["B2", "risk", "precision"]
+    },
+    {
+      "id": "mod_news_filter",
+      "type": "MODULE",
+      "rarity": "C",
+      "name": "新闻过滤",
+      "description": "面对突发消息先等一等，避免追涨杀跌",
+      "maxLevel": 3,
+      "weightByTier": { "rookie": 4, "skilled": 3, "advanced": 3 },
+      "tags": ["B2", "risk"]
+    },
+    {
+      "id": "mod_journal",
+      "type": "MODULE",
+      "rarity": "U",
+      "name": "交易日志",
+      "description": "每次下单自动生成复盘条目，提升执行一致性",
+      "maxLevel": 3,
+      "weightByTier": { "rookie": 2, "skilled": 4, "advanced": 4 },
+      "tags": ["B2", "risk", "execution"]
+    },
+    {
+      "id": "mod_risk_budget",
+      "type": "MODULE",
+      "rarity": "R",
+      "name": "风险预算",
+      "description": "设定本关最大可承受亏损，超过即触发惩罚",
+      "maxLevel": 3,
+      "weightByTier": { "rookie": 1, "skilled": 2, "advanced": 3 },
+      "tags": ["B2", "risk"]
+    },
+    {
+      "id": "mod_volatility_guard",
+      "type": "MODULE",
+      "rarity": "U",
+      "name": "波动守门员",
+      "description": "波动过高时提示减仓或观望",
+      "maxLevel": 3,
+      "weightByTier": { "rookie": 6, "skilled": 3, "advanced": 4 },
+      "tags": ["B2", "risk", "volatility"]
+    },
+    {
+      "id": "mod_breakout",
+      "type": "MODULE",
+      "rarity": "U",
+      "name": "突破确认",
+      "description": "需要确认突破信号后才允许开仓，减少假突破",
+      "maxLevel": 3,
+      "weightByTier": { "rookie": 2, "skilled": 4, "advanced": 5 },
+      "tags": ["B3", "trend", "execution"]
+    },
+    {
+      "id": "mod_mean_reversion",
+      "type": "MODULE",
+      "rarity": "C",
+      "name": "均值回归提醒",
+      "description": "提示震荡区间边界，避免追涨杀跌",
+      "maxLevel": 3,
+      "weightByTier": { "rookie": 3, "skilled": 3, "advanced": 3 },
+      "tags": ["B2", "risk"]
+    },
+    {
+      "id": "tac_reduce_half",
+      "type": "TACTIC",
+      "rarity": "C",
+      "name": "强制减半仓",
+      "description": "立即减仓 50%，用于保命与降低回撤",
+      "maxLevel": 3,
+      "exclusiveGroup": "panic_reduce",
+      "weightByTier": { "rookie": 5, "skilled": 3, "advanced": 2 },
+      "tags": ["B2", "risk"]
+    },
+    {
+      "id": "tac_flatten_all",
+      "type": "TACTIC",
+      "rarity": "U",
+      "name": "一键清仓",
+      "description": "立即全部平仓，终止回撤扩散",
+      "maxLevel": 3,
+      "exclusiveGroup": "panic_flatten",
+      "weightByTier": { "rookie": 5, "skilled": 3, "advanced": 3 },
+      "tags": ["B2", "risk"]
+    },
+    {
+      "id": "tac_skip_trade",
+      "type": "TACTIC",
+      "rarity": "C",
+      "name": "本关不交易",
+      "description": "跳过当前交易冲动，保留状态，减少错误",
+      "maxLevel": 3,
+      "weightByTier": { "rookie": 4, "skilled": 3, "advanced": 2 },
+      "tags": ["B2", "risk"]
+    },
+    {
+      "id": "tac_timeout",
+      "type": "TACTIC",
+      "rarity": "C",
+      "name": "冷静期",
+      "description": "短暂禁止下单，用于防止情绪化加仓",
+      "maxLevel": 3,
+      "weightByTier": { "rookie": 4, "skilled": 3, "advanced": 2 },
+      "tags": ["B2", "risk"]
+    },
+    {
+      "id": "tac_trend_retry",
+      "type": "TACTIC",
+      "rarity": "U",
+      "name": "顺势重试",
+      "description": "仅在趋势方向允许重新入场一次",
+      "maxLevel": 3,
+      "weightByTier": { "rookie": 2, "skilled": 3, "advanced": 4 },
+      "tags": ["B3", "trend"]
+    },
+    {
+      "id": "tac_lock_leverage",
+      "type": "TACTIC",
+      "rarity": "R",
+      "name": "锁杠杆",
+      "description": "本关强制杠杆归 1，换取更高风险评分",
+      "maxLevel": 3,
+      "weightByTier": { "rookie": 1, "skilled": 2, "advanced": 3 },
+      "tags": ["B2", "risk"]
+    },
+    {
+      "id": "tac_pause_news",
+      "type": "TACTIC",
+      "rarity": "C",
+      "name": "消息静默",
+      "description": "本关忽略情报噪声，专注执行计划",
+      "maxLevel": 3,
+      "weightByTier": { "rookie": 3, "skilled": 2, "advanced": 2 },
+      "tags": ["B2", "risk"]
+    },
+    {
+      "id": "mod_trend_confirm",
+      "type": "MODULE",
+      "rarity": "U",
+      "name": "趋势确认",
+      "description": "只有在连续确认后才允许开仓（或逆势开仓会被拒绝）",
+      "maxLevel": 3,
+      "exclusiveGroup": "trend_confirm",
+      "weightByTier": { "rookie": 2, "skilled": 3, "advanced": 4 },
+      "tags": ["B3", "trend"]
+    },
+    {
+      "id": "mod_one_shot",
+      "type": "MODULE",
+      "rarity": "R",
+      "name": "只做一枪",
+      "description": "本关交易超过 2 笔会被重罚，逼你只出高质量一枪",
+      "maxLevel": 3,
+      "exclusiveGroup": "precision_rule",
+      "weightByTier": { "rookie": 1, "skilled": 2, "advanced": 3 },
+      "tags": ["B2", "execution", "precision"]
+    },
+    {
+      "id": "mod_patience_reward",
+      "type": "MODULE",
+      "rarity": "U",
+      "name": "耐心奖励",
+      "description": "低频完成目标会额外提升构筑契合度（buildFit）",
+      "maxLevel": 3,
+      "exclusiveGroup": "precision_reward",
+      "weightByTier": { "rookie": 2, "skilled": 3, "advanced": 4 },
+      "tags": ["B2", "execution", "precision"]
+    }
+  ]
+}

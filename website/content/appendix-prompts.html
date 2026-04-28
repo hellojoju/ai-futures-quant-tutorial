@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Prompt模板 - AI + 期货量化交易教程</title>
+  <meta name="description" content="学习期货量化交易 Prompt模板 的完整教程">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+  <style>
+    :root {
+      --primary: #D97706;
+      --secondary: #059669;
+      --bg: #ffffff;
+      --bg-dark: #1f2937;
+      --text: #1f2937;
+      --text-dark: #f3f4f6;
+      --border: #e5e7eb;
+      --border-dark: #374151;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: var(--bg-dark);
+        --text: var(--text-dark);
+        --border: var(--border-dark);
+      }
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 1rem; }
+
+    nav {
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    nav .container {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      height: 64px;
+    }
+
+    nav a { text-decoration: none; color: var(--text); }
+    nav a:hover { color: var(--primary); }
+
+    .nav-links { display: flex; gap: 1.5rem; list-style: none; }
+    .nav-links a { font-weight: 500; }
+    .nav-links a.active { color: var(--primary); }
+
+    main { padding: 2rem 0; min-height: calc(100vh - 200px); }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+      font-size: 0.875rem;
+      font-weight: 500;
+    }
+
+    .badge-beginner { background: #dcfce7; color: #166534; }
+    .badge-intermediate { background: #fef3c7; color: #92400e; }
+    .badge-advanced { background: #fee2e2; color: #991b1b; }
+
+    .breadcrumb {
+      margin-bottom: 1rem;
+      font-size: 0.875rem;
+      color: #6b7280;
+    }
+
+    .breadcrumb a { color: var(--primary); text-decoration: none; }
+    .breadcrumb a:hover { text-decoration: underline; }
+
+    .meta {
+      margin-bottom: 1.5rem;
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .content {
+      max-width: 800px;
+    }
+
+    .content h1 { font-size: 2rem; margin-bottom: 1rem; color: var(--text); }
+    .content h2 { font-size: 1.5rem; margin-top: 2rem; margin-bottom: 1rem; color: var(--primary); border-bottom: 2px solid var(--primary); padding-bottom: 0.5rem; }
+    .content h3 { font-size: 1.25rem; margin-top: 1.5rem; margin-bottom: 0.75rem; }
+    .content h4 { font-size: 1.1rem; margin-top: 1.25rem; margin-bottom: 0.5rem; }
+
+    .content p { margin-bottom: 1rem; }
+
+    .content ul, .content ol { margin-bottom: 1rem; padding-left: 1.5rem; }
+    .content li { margin-bottom: 0.5rem; }
+
+    .content pre {
+      background: #1f2937;
+      color: #f3f4f6;
+      padding: 1rem;
+      border-radius: 0.5rem;
+      overflow-x: auto;
+      margin-bottom: 1rem;
+    }
+
+    .content code {
+      font-family: 'Monaco', 'Menlo', monospace;
+      font-size: 0.9rem;
+    }
+
+    .content :not(pre) > code {
+      background: #f3f4f6;
+      padding: 0.2rem 0.4rem;
+      border-radius: 0.25rem;
+      color: var(--primary);
+    }
+
+    .content blockquote {
+      border-left: 4px solid var(--primary);
+      padding-left: 1rem;
+      margin: 1rem 0;
+      color: #6b7280;
+      background: #f9fafb;
+      padding: 1rem;
+      border-radius: 0 0.5rem 0.5rem 0;
+    }
+
+    .content table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 1rem;
+    }
+
+    .content th, .content td {
+      border: 1px solid var(--border);
+      padding: 0.75rem;
+      text-align: left;
+    }
+
+    .content th {
+      background: #f9fafb;
+      font-weight: 600;
+    }
+
+    .content a { color: var(--primary); text-decoration: none; }
+    .content a:hover { text-decoration: underline; }
+
+    .content hr {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 2rem 0;
+    }
+
+    /* 布局 */
+    .layout-wrapper {
+      display: flex;
+      gap: 2rem;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .sidebar-toc {
+      width: 260px;
+      flex-shrink: 0;
+      position: sticky;
+      top: 80px;
+      height: calc(100vh - 100px);
+      overflow-y: auto;
+      padding-right: 1rem;
+    }
+
+    .sidebar-toc-inner {
+      background: #f9fafb;
+      padding: 1rem;
+      border-radius: 0.5rem;
+    }
+
+    .sidebar-toc h3 {
+      font-size: 1rem;
+      margin-bottom: 0.75rem;
+      color: var(--text);
+    }
+
+    .toc-list {
+      list-style: none;
+      padding: 0;
+    }
+
+    .toc-item {
+      margin-bottom: 0.5rem;
+    }
+
+    .toc-item a {
+      color: #6b7280;
+      text-decoration: none;
+      font-size: 0.875rem;
+    }
+
+    .toc-item a:hover {
+      color: var(--primary);
+    }
+
+    .toc-h3 { padding-left: 1rem; }
+    .toc-h4 { padding-left: 2rem; }
+
+    .main-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    /* 导航按钮 */
+    .nav-buttons {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 3rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .nav-buttons a {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.75rem 1.5rem;
+      background: var(--primary);
+      color: white;
+      border-radius: 0.5rem;
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .nav-buttons a:hover { background: #b45309; }
+
+    /* 响应式设计 */
+    @media (max-width: 1024px) {
+      .sidebar-toc {
+        display: none;
+      }
+    }
+
+    @media (max-width: 768px) {
+      nav .container {
+        flex-direction: column;
+        height: auto;
+        padding: 1rem;
+      }
+
+      .nav-links {
+        margin-top: 1rem;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+
+      .content h1 { font-size: 1.5rem; }
+      .content h2 { font-size: 1.25rem; }
+    }
+
+    /* Mermaid 图表 */
+    .mermaid {
+      background: #f9fafb;
+      padding: 1rem;
+      border-radius: 0.5rem;
+      margin-bottom: 1rem;
+      text-align: center;
+    }
+
+    footer {
+      background: #1f2937;
+      color: #f3f4f6;
+      padding: 2rem 0;
+      margin-top: 4rem;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="container">
+      <a href="/index.html" style="font-weight: bold; font-size: 1.25rem;">AI + 期货量化交易教程</a>
+      <ul class="nav-links">
+        <li><a href="/index.html">首页</a></li>
+        <li><a href="/content/modules.html">教程目录</a></li>
+        <li><a href="/content/appendix-varieties.html">品种速查</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main>
+    <div class="container">
+      
+      <div class="layout-wrapper">
+        
+      <aside class="sidebar-toc">
+        <div class="sidebar-toc-inner">
+          <h3>📑 目录</h3>
+          <ul class="toc-list"><li class="toc-item toc-h2"><a href="#学习类-prompt">学习类 Prompt</a></li><li class="toc-item toc-h3"><a href="#基础概念理解">基础概念理解</a></li><li class="toc-item toc-h3"><a href="#品种分析">品种分析</a></li><li class="toc-item toc-h3"><a href="#策略理解">策略理解</a></li><li class="toc-item toc-h2"><a href="#策略开发-prompt">策略开发 Prompt</a></li><li class="toc-item toc-h3"><a href="#策略构思">策略构思</a></li><li class="toc-item toc-h3"><a href="#代码生成">代码生成</a></li><li class="toc-item toc-h3"><a href="#代码优化">代码优化</a></li><li class="toc-item toc-h2"><a href="#回测分析-prompt">回测分析 Prompt</a></li><li class="toc-item toc-h3"><a href="#回测结果分析">回测结果分析</a></li><li class="toc-item toc-h3"><a href="#参数优化建议">参数优化建议</a></li><li class="toc-item toc-h2"><a href="#实盘执行-prompt">实盘执行 Prompt</a></li><li class="toc-item toc-h3"><a href="#交易计划制定">交易计划制定</a></li><li class="toc-item toc-h3"><a href="#持仓管理">持仓管理</a></li><li class="toc-item toc-h2"><a href="#风险管理-prompt">风险管理 Prompt</a></li><li class="toc-item toc-h3"><a href="#风险评估">风险评估</a></li><li class="toc-item toc-h3"><a href="#仓位计算">仓位计算</a></li><li class="toc-item toc-h2"><a href="#数据处理-prompt">数据处理 Prompt</a></li><li class="toc-item toc-h3"><a href="#数据获取">数据获取</a></li><li class="toc-item toc-h3"><a href="#数据清洗">数据清洗</a></li><li class="toc-item toc-h2"><a href="#研究报告-prompt">研究报告 Prompt</a></li><li class="toc-item toc-h3"><a href="#报告框架">报告框架</a></li><li class="toc-item toc-h3"><a href="#内容填充">内容填充</a></li><li class="toc-item toc-h2"><a href="#每日分析-prompt">每日分析 Prompt</a></li><li class="toc-item toc-h3"><a href="#市场分析">市场分析</a></li><li class="toc-item toc-h2"><a href="#学习规划-prompt">学习规划 Prompt</a></li><li class="toc-item toc-h3"><a href="#制定学习计划">制定学习计划</a></li><li class="toc-item toc-h2"><a href="#使用-prompt-的技巧">使用 Prompt 的技巧</a></li><li class="toc-item toc-h2"><a href="#try-it-now">🎯 Try It Now</a></li></ul>
+        </div>
+      </aside>
+    
+        <div class="main-content">
+          <article>
+            <nav class="breadcrumb">
+              <a href="/index.html">首页</a> / <a href="/content/modules.html">教程</a> / Prompt模板
+            </nav>
+
+            <div class="meta">
+              <span class="badge badge-beginner">
+                🟢 初级
+              </span>
+            </div>
+
+            <div class="content">
+              <blockquote>🟢 <strong>初级</strong> | ⏱ 30 分钟</blockquote>
+<strong>Prompt模板库</strong> — 与AI协作时常用的提问模板，帮助你更高效地学习和开发策略。
+<h1>Prompt模板库</h1>
+<h2 id="学习类-prompt">学习类 Prompt</h2>
+<h3 id="基础概念理解">基础概念理解</h3>
+<pre><code class="language-">模板：理解期货概念
+
+&quot;请用通俗易懂的语言解释[概念名称]：
+1. 它是什么？
+2. 为什么重要？
+3. 对交易有什么影响？
+4. 给一个具体例子&quot;
+
+示例：
+&quot;请用通俗易懂的语言解释套期保值：
+1. 它是什么？
+2. 为什么重要？
+3. 对交易有什么影响？
+4. 给一个具体例子&quot;
+</code></pre>
+<h3 id="品种分析">品种分析</h3>
+<pre><code class="language-">模板：了解一个品种
+
+&quot;请介绍[品种名称]期货：
+1. 基本信息（合约单位、交易时间、保证金）
+2. 价格影响因素
+3. 适合什么样的策略
+4. 新手需要注意什么&quot;
+
+示例：
+&quot;请介绍螺纹钢期货：
+1. 基本信息（合约单位、交易时间、保证金）
+2. 价格影响因素
+3. 适合什么样的策略
+4. 新手需要注意什么&quot;
+</code></pre>
+<h3 id="策略理解">策略理解</h3>
+<pre><code class="language-">模板：理解策略原理
+
+&quot;请解释[策略名称]策略：
+1. 核心原理是什么？
+2. 适合什么市场环境？
+3. 有什么优缺点？
+4. 如何判断策略失效？&quot;
+
+示例：
+&quot;请解释均线突破策略：
+1. 核心原理是什么？
+2. 适合什么市场环境？
+3. 有什么优缺点？
+4. 如何判断策略失效？&quot;
+</code></pre>
+<h2 id="策略开发-prompt">策略开发 Prompt</h2>
+<h3 id="策略构思">策略构思</h3>
+<pre><code class="language-">模板：策略设计
+
+&quot;我想开发一个[策略类型]策略，用于[品种名称]：
+1. 策略思路：[你的想法]
+2. 进场条件：[想法]
+3. 出场条件：[想法]
+4. 风控规则：[想法]
+
+请帮我：
+- 完善策略逻辑
+- 指出可能的问题
+- 提出改进建议&quot;
+
+示例：
+&quot;我想开发一个趋势跟踪策略，用于螺纹钢：
+1. 策略思路：跟随均线方向
+2. 进场条件：价格突破均线
+3. 出场条件：跌破均线止损
+4. 风控规则：最大亏损500点
+
+请帮我完善这个策略&quot;
+</code></pre>
+<h3 id="代码生成">代码生成</h3>
+<pre><code class="language-">模板：生成策略代码
+
+&quot;请帮我写一个[策略名称]策略的Python代码：
+
+要求：
+1. 使用pandas处理数据
+2. 输入数据格式：日期、开盘价、最高价、最低价、收盘价、成交量
+3. 输出：交易信号（买入/卖出/持有）
+4. 包含止损逻辑
+
+参数：
+- [参数1名称]：[默认值]
+- [参数2名称]：[默认值]
+
+请给出完整代码并解释关键部分。&quot;
+</code></pre>
+<h3 id="代码优化">代码优化</h3>
+<pre><code class="language-">模板：优化代码效率
+
+&quot;这段Python代码运行很慢，请帮我优化：
+
+[粘贴代码]
+
+请：
+1. 使用向量化操作替代循环
+2. 提高计算效率
+3. 保持逻辑不变
+4. 解释优化原理&quot;
+</code></pre>
+<h2 id="回测分析-prompt">回测分析 Prompt</h2>
+<h3 id="回测结果分析">回测结果分析</h3>
+<pre><code class="language-">模板：分析回测结果
+
+&quot;我的策略回测结果如下：
+- 收益率：X%
+- 胜率：X%
+- 盈亏比：X
+- 最大回撤：X%
+- 夏普比率：X
+- 交易次数：X次
+
+请帮我：
+1. 评价策略表现
+2. 分析优缺点
+3. 指出潜在风险
+4. 提出改进建议&quot;
+</code></pre>
+<h3 id="参数优化建议">参数优化建议</h3>
+<pre><code class="language-">模板：参数优化
+
+&quot;我的[策略名称]策略使用了以下参数：
+- [参数1]：[当前值]
+- [参数2]：[当前值]
+
+回测表现不够理想，请帮我：
+1. 分析参数选择是否合理
+2. 建议参数调整方向
+3. 解释调整原因
+4. 给出具体建议值&quot;
+</code></pre>
+<h2 id="实盘执行-prompt">实盘执行 Prompt</h2>
+<h3 id="交易计划制定">交易计划制定</h3>
+<pre><code class="language-">模板：制定交易计划
+
+&quot;当前市场情况：
+- 品种：[品种名称]
+- 当前价格：[价格]
+- 我的持仓：[持仓情况]
+
+请帮我制定今日交易计划：
+1. 需要关注的关键点位
+2. 可能的交易机会
+3. 需要设置的风险控制
+4. 执行时机判断方法&quot;
+</code></pre>
+<h3 id="持仓管理">持仓管理</h3>
+<pre><code class="language-">模板：持仓分析
+
+&quot;我持有[品种名称][方向]仓位：
+- 开仓价格：[价格]
+- 当前价格：[价格]
+- 持仓手数：[手数]
+- 止损设置：[止损位]
+- 止盈设置：[止盈位]
+
+请帮我：
+1. 分析当前持仓风险
+2. 评估是否需要调整止损止盈
+3. 建议后续操作策略
+4. 提供风险提示&quot;
+</code></pre>
+<h2 id="风险管理-prompt">风险管理 Prompt</h2>
+<h3 id="风险评估">风险评估</h3>
+<pre><code class="language-">模板：风险分析
+
+&quot;请帮我分析以下交易的风险：
+
+品种：[品种]
+策略：[策略名称]
+仓位：[仓位比例]
+杠杆：[杠杆倍数]
+
+请：
+1. 评估风险等级
+2. 分析最大可能亏损
+3. 建议风险控制措施
+4. 提供风险预警信号&quot;
+</code></pre>
+<h3 id="仓位计算">仓位计算</h3>
+<pre><code class="language-">模板：计算合适仓位
+
+&quot;请帮我计算合适的开仓仓位：
+
+资金：[总资金]
+品种：[品种名称]
+保证金比例：[比例]
+风险承受：[单笔最大亏损比例]
+止损幅度：[止损点数/价格百分比]
+
+请：
+1. 计算建议开仓手数
+2. 解释计算逻辑
+3. 分析不同仓位的风险
+4. 给出保守和激进两种建议&quot;
+</code></pre>
+<h2 id="数据处理-prompt">数据处理 Prompt</h2>
+<h3 id="数据获取">数据获取</h3>
+<pre><code class="language-">模板：获取数据方法
+
+&quot;我想获取[品种名称]期货的历史数据：
+- 时间范围：[开始日期]到[结束日期]
+- 数据频率：日线/分钟线
+- 数据内容：OHLCV
+
+请告诉我：
+1. 如何用Python获取这些数据？
+2. 哪些免费数据源可用？
+3. 数据格式如何处理？
+4. 给出具体代码示例&quot;
+</code></pre>
+<h3 id="数据清洗">数据清洗</h3>
+<pre><code class="language-">模板：处理数据问题
+
+&quot;我的期货数据有以下问题：
+- [问题描述，如缺失值、异常值等]
+
+请帮我：
+1. 分析数据问题类型
+2. 提供处理方法
+3. 给出Python代码
+4. 说明处理原理&quot;
+</code></pre>
+<h2 id="研究报告-prompt">研究报告 Prompt</h2>
+<h3 id="报告框架">报告框架</h3>
+<pre><code class="language-">模板：生成报告大纲
+
+&quot;请帮我写一个关于[研究主题]的研究报告大纲：
+
+内容包括：
+- [要点1]
+- [要点2]
+- [要点3]
+
+要求：
+1. 完整的研究报告结构
+2. 重点突出[核心内容]
+3. 包含数据分析和结论
+4. 格式清晰、层次分明&quot;
+</code></pre>
+<h3 id="内容填充">内容填充</h3>
+<pre><code class="language-">模板：撰写具体内容
+
+&quot;请帮我撰写研究报告的[章节名称]部分：
+
+研究背景：
+- [背景信息]
+
+数据/结果：
+- [关键数据]
+
+请：
+1. 撰写详细内容
+2. 加入必要分析
+3. 确保逻辑连贯
+4. 语言专业清晰&quot;
+</code></pre>
+<h2 id="每日分析-prompt">每日分析 Prompt</h2>
+<h3 id="市场分析">市场分析</h3>
+<pre><code class="language-">模板：每日市场分析
+
+&quot;请根据以下信息生成今日市场分析：
+
+品种：[品种名称]
+昨日收盘：[价格]
+昨日涨跌：[涨跌幅]
+成交量变化：[变化]
+持仓量变化：[变化]
+
+相关新闻：
+- [新闻1]
+- [新闻2]
+
+请分析：
+1. 行情解读
+2. 新闻影响分析
+3. 技术面分析
+4. 后市展望&quot;
+</code></pre>
+<h2 id="学习规划-prompt">学习规划 Prompt</h2>
+<h3 id="制定学习计划">制定学习计划</h3>
+<pre><code class="language-">模板：学习规划
+
+&quot;我想系统学习期货量化交易：
+
+我的背景：
+- AI知识：[水平]
+- 编程：[水平]
+- 期货知识：[水平]
+- 学习目标：[目标]
+- 可用时间：[每周小时数]
+
+请帮我制定：
+1. 学习阶段划分
+2. 每阶段学习内容
+3. 学习时间安排
+4. 学习成果检验方式&quot;
+</code></pre>
+<h2 id="使用-prompt-的技巧">使用 Prompt 的技巧</h2>
+<pre><code class="language-">有效使用Prompt的技巧：
+
+1. 提供足够上下文
+   - 好的Prompt包含必要背景信息
+   - 让AI理解你的具体情况
+
+2. 明确需求
+   - 列出你想要的具体输出
+   - 不要模糊表述
+
+3. 分步提问
+   - 复杂问题拆分成多个小问题
+   - 逐步深入
+
+4. 验证结果
+   - 不要盲从AI的回答
+   - 自己验证关键内容
+
+5. 持续优化
+   - 根据回答质量调整Prompt
+   - 找到适合你的表达方式
+</code></pre>
+<h2 id="try-it-now">🎯 Try It Now</h2>
+<pre><code class="language-">练习1：使用学习类Prompt
+
+选择一个你不懂的概念，使用上面的模板问AI。
+
+练习2：使用策略开发Prompt
+
+用模板描述你想开发的策略，让AI帮你完善。
+
+练习3：优化你的Prompt
+
+记录你觉得效果好的Prompt，形成自己的模板库。
+</code></pre>
+<hr>
+<strong>下一步</strong> → <a href="appendix-python-libs.html">Python库参考</a>
+            </div>
+
+            
+    <div class="nav-buttons">
+      <a href="/content/appendix-varieties.html">← 品种速查表</a>
+      <a href="/content/appendix-python-libs.html">Python库参考 →</a>
+    </div>
+  
+          </article>
+        </div>
+      </div>
+    
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>© 2026 AI + 期货量化交易教程</p>
+    </div>
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-python.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-bash.min.js"></script>
+</body>
+</html>

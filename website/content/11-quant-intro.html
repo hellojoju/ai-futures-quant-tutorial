@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>量化交易入门 - AI + 期货量化交易教程</title>
+  <meta name="description" content="学习期货量化交易 量化交易入门 的完整教程">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+  <style>
+    :root {
+      --primary: #D97706;
+      --secondary: #059669;
+      --bg: #ffffff;
+      --bg-dark: #1f2937;
+      --text: #1f2937;
+      --text-dark: #f3f4f6;
+      --border: #e5e7eb;
+      --border-dark: #374151;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: var(--bg-dark);
+        --text: var(--text-dark);
+        --border: var(--border-dark);
+      }
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 1rem; }
+
+    nav {
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    nav .container {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      height: 64px;
+    }
+
+    nav a { text-decoration: none; color: var(--text); }
+    nav a:hover { color: var(--primary); }
+
+    .nav-links { display: flex; gap: 1.5rem; list-style: none; }
+    .nav-links a { font-weight: 500; }
+    .nav-links a.active { color: var(--primary); }
+
+    main { padding: 2rem 0; min-height: calc(100vh - 200px); }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+      font-size: 0.875rem;
+      font-weight: 500;
+    }
+
+    .badge-beginner { background: #dcfce7; color: #166534; }
+    .badge-intermediate { background: #fef3c7; color: #92400e; }
+    .badge-advanced { background: #fee2e2; color: #991b1b; }
+
+    .breadcrumb {
+      margin-bottom: 1rem;
+      font-size: 0.875rem;
+      color: #6b7280;
+    }
+
+    .breadcrumb a { color: var(--primary); text-decoration: none; }
+    .breadcrumb a:hover { text-decoration: underline; }
+
+    .meta {
+      margin-bottom: 1.5rem;
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .content {
+      max-width: 800px;
+    }
+
+    .content h1 { font-size: 2rem; margin-bottom: 1rem; color: var(--text); }
+    .content h2 { font-size: 1.5rem; margin-top: 2rem; margin-bottom: 1rem; color: var(--primary); border-bottom: 2px solid var(--primary); padding-bottom: 0.5rem; }
+    .content h3 { font-size: 1.25rem; margin-top: 1.5rem; margin-bottom: 0.75rem; }
+    .content h4 { font-size: 1.1rem; margin-top: 1.25rem; margin-bottom: 0.5rem; }
+
+    .content p { margin-bottom: 1rem; }
+
+    .content ul, .content ol { margin-bottom: 1rem; padding-left: 1.5rem; }
+    .content li { margin-bottom: 0.5rem; }
+
+    .content pre {
+      background: #1f2937;
+      color: #f3f4f6;
+      padding: 1rem;
+      border-radius: 0.5rem;
+      overflow-x: auto;
+      margin-bottom: 1rem;
+    }
+
+    .content code {
+      font-family: 'Monaco', 'Menlo', monospace;
+      font-size: 0.9rem;
+    }
+
+    .content :not(pre) > code {
+      background: #f3f4f6;
+      padding: 0.2rem 0.4rem;
+      border-radius: 0.25rem;
+      color: var(--primary);
+    }
+
+    .content blockquote {
+      border-left: 4px solid var(--primary);
+      padding-left: 1rem;
+      margin: 1rem 0;
+      color: #6b7280;
+      background: #f9fafb;
+      padding: 1rem;
+      border-radius: 0 0.5rem 0.5rem 0;
+    }
+
+    .content table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 1rem;
+    }
+
+    .content th, .content td {
+      border: 1px solid var(--border);
+      padding: 0.75rem;
+      text-align: left;
+    }
+
+    .content th {
+      background: #f9fafb;
+      font-weight: 600;
+    }
+
+    .content a { color: var(--primary); text-decoration: none; }
+    .content a:hover { text-decoration: underline; }
+
+    .content hr {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 2rem 0;
+    }
+
+    /* 布局 */
+    .layout-wrapper {
+      display: flex;
+      gap: 2rem;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .sidebar-toc {
+      width: 260px;
+      flex-shrink: 0;
+      position: sticky;
+      top: 80px;
+      height: calc(100vh - 100px);
+      overflow-y: auto;
+      padding-right: 1rem;
+    }
+
+    .sidebar-toc-inner {
+      background: #f9fafb;
+      padding: 1rem;
+      border-radius: 0.5rem;
+    }
+
+    .sidebar-toc h3 {
+      font-size: 1rem;
+      margin-bottom: 0.75rem;
+      color: var(--text);
+    }
+
+    .toc-list {
+      list-style: none;
+      padding: 0;
+    }
+
+    .toc-item {
+      margin-bottom: 0.5rem;
+    }
+
+    .toc-item a {
+      color: #6b7280;
+      text-decoration: none;
+      font-size: 0.875rem;
+    }
+
+    .toc-item a:hover {
+      color: var(--primary);
+    }
+
+    .toc-h3 { padding-left: 1rem; }
+    .toc-h4 { padding-left: 2rem; }
+
+    .main-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    /* 导航按钮 */
+    .nav-buttons {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 3rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .nav-buttons a {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.75rem 1.5rem;
+      background: var(--primary);
+      color: white;
+      border-radius: 0.5rem;
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .nav-buttons a:hover { background: #b45309; }
+
+    /* 响应式设计 */
+    @media (max-width: 1024px) {
+      .sidebar-toc {
+        display: none;
+      }
+    }
+
+    @media (max-width: 768px) {
+      nav .container {
+        flex-direction: column;
+        height: auto;
+        padding: 1rem;
+      }
+
+      .nav-links {
+        margin-top: 1rem;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+
+      .content h1 { font-size: 1.5rem; }
+      .content h2 { font-size: 1.25rem; }
+    }
+
+    /* Mermaid 图表 */
+    .mermaid {
+      background: #f9fafb;
+      padding: 1rem;
+      border-radius: 0.5rem;
+      margin-bottom: 1rem;
+      text-align: center;
+    }
+
+    footer {
+      background: #1f2937;
+      color: #f3f4f6;
+      padding: 2rem 0;
+      margin-top: 4rem;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="container">
+      <a href="/index.html" style="font-weight: bold; font-size: 1.25rem;">AI + 期货量化交易教程</a>
+      <ul class="nav-links">
+        <li><a href="/index.html">首页</a></li>
+        <li><a href="/content/modules.html">教程目录</a></li>
+        <li><a href="/content/appendix-varieties.html">品种速查</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main>
+    <div class="container">
+      
+      <div class="layout-wrapper">
+        
+      <aside class="sidebar-toc">
+        <div class="sidebar-toc-inner">
+          <h3>📑 目录</h3>
+          <ul class="toc-list"><li class="toc-item toc-h2"><a href="#为什么需要这个">为什么需要这个？</a></li><li class="toc-item toc-h2"><a href="#一-什么是量化交易">一、什么是量化交易？</a></li><li class="toc-item toc-h3"><a href="#定义">定义</a></li><li class="toc-item toc-h3"><a href="#对比传统交易">对比传统交易</a></li><li class="toc-item toc-h3"><a href="#量化交易不是魔法">量化交易不是魔法</a></li><li class="toc-item toc-h2"><a href="#二-量化交易的类型">二、量化交易的类型</a></li><li class="toc-item toc-h3"><a href="#按交易频率分">按交易频率分</a></li><li class="toc-item toc-h3"><a href="#按策略类型分">按策略类型分</a></li><li class="toc-item toc-h3"><a href="#按技术复杂度分">按技术复杂度分</a></li><li class="toc-item toc-h2"><a href="#三-量化交易的流程">三、量化交易的流程</a></li><li class="toc-item toc-h3"><a href="#标准流程">标准流程</a></li><li class="toc-item toc-h3"><a href="#我们用ai可以做什么">我们用AI可以做什么？</a></li><li class="toc-item toc-h2"><a href="#四-量化交易需要什么">四、量化交易需要什么？</a></li><li class="toc-item toc-h3"><a href="#技术能力">技术能力</a></li><li class="toc-item toc-h3"><a href="#数据支持">数据支持</a></li><li class="toc-item toc-h3"><a href="#资金要求">资金要求</a></li><li class="toc-item toc-h2"><a href="#五-新手如何开始">五、新手如何开始？</a></li><li class="toc-item toc-h3"><a href="#我们的学习路径">我们的学习路径</a></li><li class="toc-item toc-h3"><a href="#新手推荐策略">新手推荐策略</a></li><li class="toc-item toc-h3"><a href="#新手不推荐策略">新手不推荐策略</a></li><li class="toc-item toc-h2"><a href="#try-it-now">🎯 Try It Now</a></li><li class="toc-item toc-h3"><a href="#练习-1-理解量化交易">练习 1：理解量化交易</a></li><li class="toc-item toc-h3"><a href="#练习-2-了解简单策略">练习 2：了解简单策略</a></li><li class="toc-item toc-h3"><a href="#练习-3-思考自己的定位">练习 3：思考自己的定位</a></li><li class="toc-item toc-h2"><a href="#常见问题">常见问题</a></li><li class="toc-item toc-h3"><a href="#q-我不会编程-能做量化交易吗">Q: 我不会编程，能做量化交易吗？</a></li><li class="toc-item toc-h3"><a href="#q-量化交易一定赚钱吗">Q: 量化交易一定赚钱吗？</a></li><li class="toc-item toc-h3"><a href="#q-我需要多少资金才能开始">Q: 我需要多少资金才能开始？</a></li><li class="toc-item toc-h3"><a href="#q-量化交易需要什么软件">Q: 量化交易需要什么软件？</a></li><li class="toc-item toc-h2"><a href="#下一章预告">下一章预告</a></li></ul>
+        </div>
+      </aside>
+    
+        <div class="main-content">
+          <article>
+            <nav class="breadcrumb">
+              <a href="/index.html">首页</a> / <a href="/content/modules.html">教程</a> / 量化交易入门
+            </nav>
+
+            <div class="meta">
+              <span class="badge badge-beginner">
+                🟢 初级
+              </span>
+            </div>
+
+            <div class="content">
+              <blockquote>🟢 <strong>初级</strong> | ⏱ 50 分钟</blockquote>
+<strong>你将学会：</strong> 理解什么是量化交易，知道量化交易的几种类型，了解AI怎样帮助量化交易。
+<h1>量化交易入门</h1>
+<h2 id="为什么需要这个">为什么需要这个？</h2>
+<p>你可能听说过量化交易很厉害：</p>
+<ul><li>有人用程序自动交易赚钱</li>
+<li>AI选股、AI交易越来越流行</li>
+
+</ul>
+<p>但量化交易到底是什么？和我们有什么关系？</p>
+<p>这一章，我们把量化交易讲清楚。</p>
+<h2 id="一-什么是量化交易">一、什么是量化交易？</h2>
+<h3 id="定义">定义</h3>
+<strong>量化交易 = 用数学模型和程序来做交易决策</strong>
+<p>不是凭感觉，不是凭经验，而是用数据和模型。</p>
+<h3 id="对比传统交易">对比传统交易</h3>
+<table>
+<thead>
+<tr>
+<th>方面</th>
+<th>传统交易</th>
+<th>量化交易</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>决策依据</strong></td>
+<td>经验、感觉、判断</td>
+<td>数据、模型、规则</td>
+</tr>
+<tr>
+<td><strong>执行方式</strong></td>
+<td>手动下单</td>
+<td>程序自动执行</td>
+</tr>
+<tr>
+<td><strong>情绪影响</strong></td>
+<td>容易受情绪影响</td>
+<td>规则执行，无情绪</td>
+</tr>
+<tr>
+<td><strong>覆盖范围</strong></td>
+<td>只能关注少数品种</td>
+<td>可以监控很多品种</td>
+</tr>
+<tr>
+<td><strong>速度</strong></td>
+<td>人脑速度</td>
+<td>计算机速度</td>
+</tr>
+<tr>
+<td><strong>记录</strong></td>
+<td>难以完整记录</td>
+<td>所有数据都有记录</td>
+</tr>
+</tbody>
+</table>
+<h3 id="量化交易不是魔法">量化交易不是魔法</h3>
+<pre><code class="language-">误解：量化交易能自动赚钱
+真相：量化交易只是方法，不是保证盈利
+
+量化交易能做的：
+- 把交易想法变成规则
+- 自动执行规则
+- 记录和分析结果
+
+量化交易不能做的：
+- 保证盈利
+- 预测所有行情
+- 完全替代人的思考
+
+量化交易的优势：
+- 执行纪律化（不情绪化）
+- 反应速度快
+- 可以同时做很多事
+
+量化交易的劣势：
+- 模型可能失效
+- 需要技术能力
+- 需要数据支持
+</code></pre>
+<h2 id="二-量化交易的类型">二、量化交易的类型</h2>
+<h3 id="按交易频率分">按交易频率分</h3>
+<table>
+<thead>
+<tr>
+<th>类型</th>
+<th>说明</th>
+<th>特点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>高频交易</strong></td>
+<td>每秒交易多次</td>
+<td>技术要求极高，小散户难做</td>
+</tr>
+<tr>
+<td><strong>日内交易</strong></td>
+<td>当天买卖，不持仓过夜</td>
+<td>中等技术要求</td>
+</tr>
+<tr>
+<td><strong>波段交易</strong></td>
+<td>持仓几天到几周</td>
+<td>较低技术要求</td>
+</tr>
+<tr>
+<td><strong>长线交易</strong></td>
+<td>持仓几周到几月</td>
+<td>可以基本面+量化</td>
+</tr>
+</tbody>
+</table>
+<h3 id="按策略类型分">按策略类型分</h3>
+<pre><code class="language-">类型 1：趋势跟踪策略
+思路：价格有趋势，跟着趋势走
+方法：均线向上就买，均线向下就卖
+例子：突破均线买入，跌破均线卖出
+
+类型 2：均值回归策略
+思路：价格偏离太远会回归
+方法：价格太高就卖，太低就买
+例子：布林带策略、RSI策略
+
+类型 3：套利策略
+思路：相关品种价格应该有稳定关系
+方法：关系偏离时套利
+例子：跨品种套利、跨期套利
+
+类型 4：基本面量化策略
+思路：基本面因素影响价格
+方法：量化基本面因素，建模预测
+例子：库存模型、供需模型
+</code></pre>
+<h3 id="按技术复杂度分">按技术复杂度分</h3>
+<table>
+<thead>
+<tr>
+<th>类型</th>
+<th>说明</th>
+<th>我们能做吗？</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>简单指标策略</strong></td>
+<td>用现成指标（均线、MACD）</td>
+<td>✅ 能做</td>
+</tr>
+<tr>
+<td><strong>统计策略</strong></td>
+<td>用统计方法找规律</td>
+<td>⚠️ 需要学习</td>
+</tr>
+<tr>
+<td><strong>机器学习策略</strong></td>
+<td>用AI学习规律</td>
+<td>✅ AI帮我们能做</td>
+</tr>
+<tr>
+<td><strong>高频策略</strong></td>
+<td>需要极速系统</td>
+<td>❌ 小散户难做</td>
+</tr>
+</tbody>
+</table>
+<h2 id="三-量化交易的流程">三、量化交易的流程</h2>
+<h3 id="标准流程">标准流程</h3>
+<pre><code class="language-">流程 1：策略设计
+- 想法：我想用什么方法交易？
+- 规则：什么条件下买？什么条件下卖？
+- 参数：均线用多少天？突破用多少比例？
+
+流程 2：策略编程
+- 把规则写成代码
+- 用程序实现交易逻辑
+
+流程 3：历史回测
+- 用历史数据测试策略
+- 看看过去表现如何
+
+流程 4：参数优化
+- 调整参数，看效果如何
+- 选择合适的参数
+
+流程 5：实盘测试
+- 小资金真实测试
+- 看实际效果
+
+流程 6：监控改进
+- 持续监控策略表现
+- 根据情况改进
+</code></pre>
+<h3 id="我们用ai可以做什么">我们用AI可以做什么？</h3>
+<pre><code class="language-">AI 能帮我们的：
+
+1. 策略设计
+   - AI 可以提供策略思路
+   - AI 可以分析策略优劣
+
+2. 策略编程
+   - AI 可以写代码
+   - 我们不需要自己写
+
+3. 数据处理
+   - AI 可以处理数据
+   - AI 可以分析数据
+
+4. 结果分析
+   - AI 可以解读回测结果
+   - AI 可以提出改进建议
+
+5. 策略监控
+   - AI 可以帮助监控
+   - AI 可以实时分析
+
+我们需要做的：
+
+1. 明确想法
+   - 告诉AI我们想做什么
+
+2. 审核结果
+   - 检查AI写的代码是否正确
+   - 理解AI的分析结论
+
+3. 实盘决策
+   - 决定是否真实交易
+   - 决定用多少资金
+</code></pre>
+<h2 id="四-量化交易需要什么">四、量化交易需要什么？</h2>
+<h3 id="技术能力">技术能力</h3>
+<table>
+<thead>
+<tr>
+<th>能力</th>
+<th>说明</th>
+<th>我们用AI能解决吗？</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>编程</strong></td>
+<td>Python等语言</td>
+<td>✅ AI能写代码</td>
+</tr>
+<tr>
+<td><strong>数据处理</strong></td>
+<td>获取、清洗数据</td>
+<td>✅ AI能帮助</td>
+</tr>
+<tr>
+<td><strong>数学统计</strong></td>
+<td>理解指标含义</td>
+<td>⚠️ 需要自己理解</td>
+</tr>
+<tr>
+<td><strong>机器学习</strong></td>
+<td>AI模型应用</td>
+<td>✅ AI能帮助</td>
+</tr>
+</tbody>
+</table>
+<h3 id="数据支持">数据支持</h3>
+<pre><code class="language-">需要的数据：
+
+1. 价格数据
+   - 历史：过去的价格走势
+   - 实时：当前的实时行情
+
+2. 基本面数据
+   - 库存数据
+   - 产量数据
+   - 消费数据
+
+3. 其他数据
+   - 新闻数据
+   - 情绪数据
+   - 宏观数据
+
+数据来源：
+
+免费：
+- 交易所官网（部分历史数据）
+- Tushare（Python库，部分免费）
+- AkShare（Python库，免费）
+
+付费：
+- Wind（专业金融数据）
+- 某些期货公司（提供数据服务）
+</code></pre>
+<h3 id="资金要求">资金要求</h3>
+<pre><code class="language-">量化交易的资金要求：
+
+程序化交易：需要期货公司支持程序接口
+- 通常需要 50万以上
+- 部分期货公司门槛较低
+
+手动执行量化策略：不需要程序接口
+- 可以人工按量化信号下单
+- 资金门槛低，几千元即可
+</code></pre>
+<h2 id="五-新手如何开始">五、新手如何开始？</h2>
+<h3 id="我们的学习路径">我们的学习路径</h3>
+<pre><code class="language-">阶段 1：理解概念（当前）
+- 知道量化交易是什么
+- 知道有哪些类型
+- 知道需要什么能力
+
+阶段 2：简单策略（下一步）
+- 学习简单指标策略
+- 用AI写第一个策略代码
+- 用历史数据回测
+
+阶段 3：实盘尝试
+- 用小资金尝试
+- 手动执行策略
+- 积累经验
+
+阶段 4：进阶提升
+- 学习更复杂策略
+- 优化策略效果
+- 扩展到更多品种
+</code></pre>
+<h3 id="新手推荐策略">新手推荐策略</h3>
+<table>
+<thead>
+<tr>
+<th>策略</th>
+<th>难度</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>均线突破</strong></td>
+<td>简单</td>
+<td>价格突破均线时交易</td>
+</tr>
+<tr>
+<td><strong>布林带策略</strong></td>
+<td>简单</td>
+<td>价格触及布林带边缘时交易</td>
+</tr>
+<tr>
+<td><strong>动量策略</strong></td>
+<td>简单</td>
+<td>价格涨了一定比例就买</td>
+</tr>
+<tr>
+<td><strong>RSI策略</strong></td>
+<td>简单</td>
+<td>RSI指标超买超卖时交易</td>
+</tr>
+</tbody>
+</table>
+<h3 id="新手不推荐策略">新手不推荐策略</h3>
+<table>
+<thead>
+<tr>
+<th>策略</th>
+<th>难度</th>
+<th>原因</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>高频交易</strong></td>
+<td>极难</td>
+<td>需要专业设备和接口</td>
+</tr>
+<tr>
+<td><strong>复杂机器学习</strong></td>
+<td>难</td>
+<td>模型容易过拟合</td>
+</tr>
+<tr>
+<td><strong>套利策略</strong></td>
+<td>中</td>
+<td>需要同时监控多个品种</td>
+</tr>
+<tr>
+<td><strong>基本面量化</strong></td>
+<td>中</td>
+<td>数据获取较难</td>
+</tr>
+</tbody>
+</table>
+<h2 id="try-it-now">🎯 Try It Now</h2>
+<h3 id="练习-1-理解量化交易">练习 1：理解量化交易</h3>
+<p>向 AI 提问：</p>
+<pre><code class="language-">请帮我理解量化交易：
+
+1. 量化交易和传统交易的核心区别是什么？
+2. 量化交易有哪些常见策略类型？
+3. 新手适合从哪种策略开始？
+</code></pre>
+<h3 id="练习-2-了解简单策略">练习 2：了解简单策略</h3>
+<p>向 AI 提问：</p>
+<pre><code class="language-">请解释均线突破策略：
+
+1. 这个策略的逻辑是什么？
+2. 需要哪些参数？
+3. 有什么优点和缺点？
+</code></pre>
+<h3 id="练习-3-思考自己的定位">练习 3：思考自己的定位</h3>
+<p>回答这些问题：</p>
+<ul><li>你想用什么频率交易？（日内、波段、长线）</li>
+<li>你有多少资金可以用于期货交易？</li>
+<li>你愿意花多少时间学习？</li>
+<li>基于以上，你觉得适合哪种量化策略？</li>
+
+</ul>
+<h2 id="常见问题">常见问题</h2>
+<h3 id="q-我不会编程-能做量化交易吗">Q: 我不会编程，能做量化交易吗？</h3>
+<strong>A: 可以，用AI帮忙。</strong>
+<ul><li>AI 可以帮你写代码</li>
+<li>你只需要告诉 AI 你想做什么</li>
+<li>但你需要理解策略逻辑，不能完全不懂</li>
+
+</ul>
+<h3 id="q-量化交易一定赚钱吗">Q: 量化交易一定赚钱吗？</h3>
+<strong>A: 不一定。</strong>
+<ul><li>量化只是方法，不是保证</li>
+<li>策略可能失效</li>
+<li>需要不断测试和改进</li>
+
+</ul>
+<h3 id="q-我需要多少资金才能开始">Q: 我需要多少资金才能开始？</h3>
+<strong>A: 几千元就可以尝试。</strong>
+<ul><li>用手动执行方式，不需要程序接口</li>
+<li>做螺纹钢、豆粕等小品种</li>
+<li>1手就能开始尝试</li>
+
+</ul>
+<h3 id="q-量化交易需要什么软件">Q: 量化交易需要什么软件？</h3>
+<strong>A: 分几个层次。</strong>
+<p>最低成本：</p>
+<ul><li>Python + 免费数据源（AkShare、Tushare）</li>
+<li>免费的量化回测框架（如 Backtrader）</li>
+
+</ul>
+<p>中等成本：</p>
+<ul><li>使用期货公司提供的程序化接口</li>
+<li>需要满足资金门槛</li>
+
+</ul>
+<h2 id="下一章预告">下一章预告</h2>
+<p>你已经知道量化交易是什么了。但做量化交易需要大量信息，去哪找研报？怎么用研报？</p>
+<p>下一章，我们学习 <strong>研报与信息获取</strong>：</p>
+<ul><li>研报是什么，去哪找</li>
+<li>怎么快速读懂研报</li>
+<li>AI 怎样帮助分析研报</li>
+
+</ul>
+<p>继续 → <a href="12-research-reports.html">研报与信息获取</a></p>
+            </div>
+
+            
+    <div class="nav-buttons">
+      <a href="/content/10-price-analysis.html">← 价格分析方法</a>
+      <a href="/content/12-research-reports.html">研报与信息获取 →</a>
+    </div>
+  
+          </article>
+        </div>
+      </div>
+    
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>© 2026 AI + 期货量化交易教程</p>
+    </div>
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-python.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-bash.min.js"></script>
+</body>
+</html>

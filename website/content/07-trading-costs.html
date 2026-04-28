@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>交易成本 - AI + 期货量化交易教程</title>
+  <meta name="description" content="学习期货量化交易 交易成本 的完整教程">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+  <style>
+    :root {
+      --primary: #D97706;
+      --secondary: #059669;
+      --bg: #ffffff;
+      --bg-dark: #1f2937;
+      --text: #1f2937;
+      --text-dark: #f3f4f6;
+      --border: #e5e7eb;
+      --border-dark: #374151;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: var(--bg-dark);
+        --text: var(--text-dark);
+        --border: var(--border-dark);
+      }
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 1rem; }
+
+    nav {
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    nav .container {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      height: 64px;
+    }
+
+    nav a { text-decoration: none; color: var(--text); }
+    nav a:hover { color: var(--primary); }
+
+    .nav-links { display: flex; gap: 1.5rem; list-style: none; }
+    .nav-links a { font-weight: 500; }
+    .nav-links a.active { color: var(--primary); }
+
+    main { padding: 2rem 0; min-height: calc(100vh - 200px); }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+      font-size: 0.875rem;
+      font-weight: 500;
+    }
+
+    .badge-beginner { background: #dcfce7; color: #166534; }
+    .badge-intermediate { background: #fef3c7; color: #92400e; }
+    .badge-advanced { background: #fee2e2; color: #991b1b; }
+
+    .breadcrumb {
+      margin-bottom: 1rem;
+      font-size: 0.875rem;
+      color: #6b7280;
+    }
+
+    .breadcrumb a { color: var(--primary); text-decoration: none; }
+    .breadcrumb a:hover { text-decoration: underline; }
+
+    .meta {
+      margin-bottom: 1.5rem;
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .content {
+      max-width: 800px;
+    }
+
+    .content h1 { font-size: 2rem; margin-bottom: 1rem; color: var(--text); }
+    .content h2 { font-size: 1.5rem; margin-top: 2rem; margin-bottom: 1rem; color: var(--primary); border-bottom: 2px solid var(--primary); padding-bottom: 0.5rem; }
+    .content h3 { font-size: 1.25rem; margin-top: 1.5rem; margin-bottom: 0.75rem; }
+    .content h4 { font-size: 1.1rem; margin-top: 1.25rem; margin-bottom: 0.5rem; }
+
+    .content p { margin-bottom: 1rem; }
+
+    .content ul, .content ol { margin-bottom: 1rem; padding-left: 1.5rem; }
+    .content li { margin-bottom: 0.5rem; }
+
+    .content pre {
+      background: #1f2937;
+      color: #f3f4f6;
+      padding: 1rem;
+      border-radius: 0.5rem;
+      overflow-x: auto;
+      margin-bottom: 1rem;
+    }
+
+    .content code {
+      font-family: 'Monaco', 'Menlo', monospace;
+      font-size: 0.9rem;
+    }
+
+    .content :not(pre) > code {
+      background: #f3f4f6;
+      padding: 0.2rem 0.4rem;
+      border-radius: 0.25rem;
+      color: var(--primary);
+    }
+
+    .content blockquote {
+      border-left: 4px solid var(--primary);
+      padding-left: 1rem;
+      margin: 1rem 0;
+      color: #6b7280;
+      background: #f9fafb;
+      padding: 1rem;
+      border-radius: 0 0.5rem 0.5rem 0;
+    }
+
+    .content table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 1rem;
+    }
+
+    .content th, .content td {
+      border: 1px solid var(--border);
+      padding: 0.75rem;
+      text-align: left;
+    }
+
+    .content th {
+      background: #f9fafb;
+      font-weight: 600;
+    }
+
+    .content a { color: var(--primary); text-decoration: none; }
+    .content a:hover { text-decoration: underline; }
+
+    .content hr {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 2rem 0;
+    }
+
+    /* 布局 */
+    .layout-wrapper {
+      display: flex;
+      gap: 2rem;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .sidebar-toc {
+      width: 260px;
+      flex-shrink: 0;
+      position: sticky;
+      top: 80px;
+      height: calc(100vh - 100px);
+      overflow-y: auto;
+      padding-right: 1rem;
+    }
+
+    .sidebar-toc-inner {
+      background: #f9fafb;
+      padding: 1rem;
+      border-radius: 0.5rem;
+    }
+
+    .sidebar-toc h3 {
+      font-size: 1rem;
+      margin-bottom: 0.75rem;
+      color: var(--text);
+    }
+
+    .toc-list {
+      list-style: none;
+      padding: 0;
+    }
+
+    .toc-item {
+      margin-bottom: 0.5rem;
+    }
+
+    .toc-item a {
+      color: #6b7280;
+      text-decoration: none;
+      font-size: 0.875rem;
+    }
+
+    .toc-item a:hover {
+      color: var(--primary);
+    }
+
+    .toc-h3 { padding-left: 1rem; }
+    .toc-h4 { padding-left: 2rem; }
+
+    .main-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    /* 导航按钮 */
+    .nav-buttons {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 3rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .nav-buttons a {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.75rem 1.5rem;
+      background: var(--primary);
+      color: white;
+      border-radius: 0.5rem;
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .nav-buttons a:hover { background: #b45309; }
+
+    /* 响应式设计 */
+    @media (max-width: 1024px) {
+      .sidebar-toc {
+        display: none;
+      }
+    }
+
+    @media (max-width: 768px) {
+      nav .container {
+        flex-direction: column;
+        height: auto;
+        padding: 1rem;
+      }
+
+      .nav-links {
+        margin-top: 1rem;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+
+      .content h1 { font-size: 1.5rem; }
+      .content h2 { font-size: 1.25rem; }
+    }
+
+    /* Mermaid 图表 */
+    .mermaid {
+      background: #f9fafb;
+      padding: 1rem;
+      border-radius: 0.5rem;
+      margin-bottom: 1rem;
+      text-align: center;
+    }
+
+    footer {
+      background: #1f2937;
+      color: #f3f4f6;
+      padding: 2rem 0;
+      margin-top: 4rem;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="container">
+      <a href="/index.html" style="font-weight: bold; font-size: 1.25rem;">AI + 期货量化交易教程</a>
+      <ul class="nav-links">
+        <li><a href="/index.html">首页</a></li>
+        <li><a href="/content/modules.html">教程目录</a></li>
+        <li><a href="/content/appendix-varieties.html">品种速查</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main>
+    <div class="container">
+      
+      <div class="layout-wrapper">
+        
+      <aside class="sidebar-toc">
+        <div class="sidebar-toc-inner">
+          <h3>📑 目录</h3>
+          <ul class="toc-list"><li class="toc-item toc-h2"><a href="#为什么需要这个">为什么需要这个？</a></li><li class="toc-item toc-h2"><a href="#一-手续费">一、手续费</a></li><li class="toc-item toc-h3"><a href="#什么是手续费">什么是手续费？</a></li><li class="toc-item toc-h3"><a href="#手续费怎么收">手续费怎么收？</a></li><li class="toc-item toc-h3"><a href="#各品种手续费-参考">各品种手续费（参考）</a></li><li class="toc-item toc-h3"><a href="#什么是平今仓">什么是平今仓？</a></li><li class="toc-item toc-h3"><a href="#手续费计算">手续费计算</a></li><li class="toc-item toc-h3"><a href="#频繁交易的成本">频繁交易的成本</a></li><li class="toc-item toc-h2"><a href="#二-滑点">二、滑点</a></li><li class="toc-item toc-h3"><a href="#什么是滑点">什么是滑点？</a></li><li class="toc-item toc-h3"><a href="#为什么会有滑点">为什么会有滑点？</a></li><li class="toc-item toc-h3"><a href="#哪些品种滑点大">哪些品种滑点大？</a></li><li class="toc-item toc-h3"><a href="#滑点对策略的影响">滑点对策略的影响</a></li><li class="toc-item toc-h2"><a href="#三-保证金占用成本">三、保证金占用成本</a></li><li class="toc-item toc-h3"><a href="#什么是保证金占用">什么是保证金占用？</a></li><li class="toc-item toc-h3"><a href="#机会成本">机会成本</a></li><li class="toc-item toc-h3"><a href="#实际影响">实际影响</a></li><li class="toc-item toc-h2"><a href="#四-总成本计算">四、总成本计算</a></li><li class="toc-item toc-h3"><a href="#完整公式">完整公式</a></li><li class="toc-item toc-h3"><a href="#成本占盈利比例">成本占盈利比例</a></li><li class="toc-item toc-h2"><a href="#五-回测时如何考虑成本">五、回测时如何考虑成本？</a></li><li class="toc-item toc-h3"><a href="#错误做法">错误做法</a></li><li class="toc-item toc-h3"><a href="#正确做法">正确做法</a></li><li class="toc-item toc-h2"><a href="#try-it-now">🎯 Try It Now</a></li><li class="toc-item toc-h3"><a href="#练习-1-计算成本">练习 1：计算成本</a></li><li class="toc-item toc-h3"><a href="#练习-2-比较品种">练习 2：比较品种</a></li><li class="toc-item toc-h3"><a href="#练习-3-估算年成本">练习 3：估算年成本</a></li><li class="toc-item toc-h2"><a href="#常见问题">常见问题</a></li><li class="toc-item toc-h3"><a href="#q-手续费能降低吗">Q: 手续费能降低吗？</a></li><li class="toc-item toc-h3"><a href="#q-滑点能避免吗">Q: 滑点能避免吗？</a></li><li class="toc-item toc-h3"><a href="#q-回测应该用多少成本">Q: 回测应该用多少成本？</a></li><li class="toc-item toc-h2"><a href="#下一章预告">下一章预告</a></li></ul>
+        </div>
+      </aside>
+    
+        <div class="main-content">
+          <article>
+            <nav class="breadcrumb">
+              <a href="/index.html">首页</a> / <a href="/content/modules.html">教程</a> / 交易成本
+            </nav>
+
+            <div class="meta">
+              <span class="badge badge-beginner">
+                🟢 初级
+              </span>
+            </div>
+
+            <div class="content">
+              <blockquote>🟢 <strong>初级</strong> | ⏱ 35 分钟</blockquote>
+<strong>你将学会：</strong> 理解期货交易的真实成本，包括手续费、滑点、保证金占用成本。
+<h1>交易成本</h1>
+<h2 id="为什么需要这个">为什么需要这个？</h2>
+<p>很多人只看盈亏，忽略了成本。</p>
+<ul><li>手续费看起来不多，频繁交易积少成多</li>
+<li>滑点可能吃掉你的利润</li>
+<li>回测如果不考虑成本，结果是假的</li>
+
+</ul>
+<p>这一章，我们把交易成本算清楚。</p>
+<h2 id="一-手续费">一、手续费</h2>
+<h3 id="什么是手续费">什么是手续费？</h3>
+<strong>手续费 = 期货公司收取的交易费用</strong>
+<p>每次交易（开仓、平仓）都要交手续费。</p>
+<h3 id="手续费怎么收">手续费怎么收？</h3>
+<table>
+<thead>
+<tr>
+<th>收费方式</th>
+<th>说明</th>
+<th>例子</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>按手数收费</td>
+<td>每手固定金额</td>
+<td>螺纹钢 2 元/手</td>
+</tr>
+<tr>
+<td>按金额收费</td>
+<td>按合约价值的比例</td>
+<td>股指期货 0.0023%</td>
+</tr>
+</tbody>
+</table>
+<h3 id="各品种手续费-参考">各品种手续费（参考）</h3>
+<table>
+<thead>
+<tr>
+<th>品种</th>
+<th>开仓手续费</th>
+<th>平仓手续费</th>
+<th>平今仓手续费</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>螺纹钢</td>
+<td>约 2 元/手</td>
+<td>约 2 元/手</td>
+<td>约 2 元/手</td>
+</tr>
+<tr>
+<td>铜</td>
+<td>约 15 元/手</td>
+<td>约 15 元/手</td>
+<td>0（免）</td>
+</tr>
+<tr>
+<td>黄金</td>
+<td>约 10 元/手</td>
+<td>约 10 元/手</td>
+<td>0（免）</td>
+</tr>
+<tr>
+<td>豆粕</td>
+<td>约 1.5 元/手</td>
+<td>约 1.5 元/手</td>
+<td>约 1.5 元/手</td>
+</tr>
+<tr>
+<td>沪深300</td>
+<td>约 35 元/手</td>
+<td>约 35 元/手</td>
+<td>较高（约 200 元）</td>
+</tr>
+</tbody>
+</table>
+<strong>注意：</strong> 手续费会变化，以期货公司实际收费为准。
+<h3 id="什么是平今仓">什么是平今仓？</h3>
+<pre><code class="language-">平仓方式：
+- 平仓 = 平掉历史持仓
+- 平今仓 = 平掉今天开的仓
+
+有些品种对平今仓有特殊收费：
+- 免收：铜、黄金等
+- 加收：股指期货等
+</code></pre>
+<h3 id="手续费计算">手续费计算</h3>
+<pre><code class="language-">例子：交易螺纹钢
+
+开仓：买入 1 手，手续费 2 元
+平仓：卖出 1 手，手续费 2 元
+往返手续费：4 元
+
+如果价格上涨 10 点（10 元/吨 × 10 吨 = 100 元）：
+- 毛利润：100 元
+- 手续费：4 元
+- 净利润：96 元
+</code></pre>
+<h3 id="频繁交易的成本">频繁交易的成本</h3>
+<pre><code class="language-">假设：
+- 每天交易 10 次（往返）
+- 每次手续费 4 元
+- 每月 20 个交易日
+
+月手续费 = 10 × 4 × 20 = 800 元
+年手续费 = 800 × 12 = 9600 元
+
+如果本金 5 万：
+- 年手续费占本金 19.2%！
+- 这意味着你年化收益要超过 19.2% 才能赚钱
+</code></pre>
+<h2 id="二-滑点">二、滑点</h2>
+<h3 id="什么是滑点">什么是滑点？</h3>
+<strong>滑点 = 下单价格与成交价格的差异</strong>
+<pre><code class="language-">例子：
+- 你想以 3800 买入
+- 实际成交价格 3802
+- 滑点 = 2 元/吨
+
+1 手螺纹钢 = 10 吨
+滑点成本 = 2 × 10 = 20 元
+</code></pre>
+<h3 id="为什么会有滑点">为什么会有滑点？</h3>
+<table>
+<thead>
+<tr>
+<th>原因</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>市场波动</strong></td>
+<td>下单到成交之间价格变了</td>
+</tr>
+<tr>
+<td><strong>流动性不足</strong></td>
+<td>没有对手盘在你想要的价格</td>
+</tr>
+<tr>
+<td><strong>大单冲击</strong></td>
+<td>你的单子太大，吃掉了便宜的价格</td>
+</tr>
+</tbody>
+</table>
+<h3 id="哪些品种滑点大">哪些品种滑点大？</h3>
+<table>
+<thead>
+<tr>
+<th>类型</th>
+<th>滑点情况</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>主力合约、热门品种</td>
+<td>小（流动性好）</td>
+</tr>
+<tr>
+<td>非主力合约</td>
+<td>大（流动性差）</td>
+</tr>
+<tr>
+<td>夜盘</td>
+<td>可能大（参与人少）</td>
+</tr>
+<tr>
+<td>重大新闻时</td>
+<td>大（波动剧烈）</td>
+</tr>
+</tbody>
+</table>
+<h3 id="滑点对策略的影响">滑点对策略的影响</h3>
+<pre><code class="language-">假设你的策略：
+- 每次盈利目标：50 元/吨
+- 滑点：2 元/吨
+
+实际盈利 = 50 - 2 - 2（开仓和平仓都有滑点）= 46 元/吨
+
+滑点占盈利的 8%！
+
+如果策略本身盈利就小（如 10 元/吨）：
+- 滑点 4 元
+- 占盈利 40%！
+- 策略可能直接亏钱
+</code></pre>
+<h2 id="三-保证金占用成本">三、保证金占用成本</h2>
+<h3 id="什么是保证金占用">什么是保证金占用？</h3>
+<strong>保证金被占用期间，你不能用来做其他事。</strong>
+<h3 id="机会成本">机会成本</h3>
+<pre><code class="language-">例子：
+- 你有 10 万元
+- 做了 5 手螺纹钢，占用保证金 2 万元
+- 剩余 8 万元
+
+被占用的 2 万元：
+- 如果放余额宝，年化 2%
+- 一年有 400 元收益
+- 现在被占用，这部分收益没有了
+</code></pre>
+<h3 id="实际影响">实际影响</h3>
+<p>对于小资金，保证金占用成本很小。</p>
+<p>但对于大资金，这是需要考虑的因素。</p>
+<h2 id="四-总成本计算">四、总成本计算</h2>
+<h3 id="完整公式">完整公式</h3>
+<pre><code class="language-">总成本 = 手续费 + 滑点成本 + 保证金机会成本
+
+例子（螺纹钢，1 手）：
+- 开仓手续费：2 元
+- 平仓手续费：2 元
+- 开仓滑点：20 元（假设 2 元/吨）
+- 平仓滑点：20 元
+- 保证金机会成本：可忽略
+
+总成本 ≈ 44 元
+</code></pre>
+<h3 id="成本占盈利比例">成本占盈利比例</h3>
+<pre><code class="language-">假设策略平均每次盈利 100 元：
+- 成本 44 元
+- 占盈利 44%
+
+假设策略平均每次盈利 200 元：
+- 成本 44 元
+- 占盈利 22%
+
+结论：盈利越大的策略，成本影响越小
+</code></pre>
+<h2 id="五-回测时如何考虑成本">五、回测时如何考虑成本？</h2>
+<h3 id="错误做法">错误做法</h3>
+<pre><code class="language-">回测结果：年化收益 50%
+考虑成本后：年化收益 30%（差了 20%！）
+
+错误：回测时忽略成本，结果虚高
+</code></pre>
+<h3 id="正确做法">正确做法</h3>
+<pre><code class="language-python"># Python 回测代码示例
+
+def calculate_profit(price_change, lots, fee_per_lot, slippage_per_ton, tons_per_lot):
+    &quot;&quot;&quot;
+    计算净利润
+    
+    参数：
+    - price_change: 价格变动（元/吨）
+    - lots: 手数
+    - fee_per_lot: 每手手续费
+    - slippage_per_ton: 每吨滑点
+    - tons_per_lot: 每手吨数
+    &quot;&quot;&quot;
+    # 毛利润
+    gross_profit = price_change * lots * tons_per_lot
+    
+    # 手续费（开仓 + 平仓）
+    total_fee = fee_per_lot * lots * 2
+    
+    # 滑点（开仓 + 平仓）
+    total_slippage = slippage_per_ton * lots * tons_per_lot * 2
+    
+    # 净利润
+    net_profit = gross_profit - total_fee - total_slippage
+    
+    return {
+        &#039;gross_profit&#039;: gross_profit,
+        &#039;fee&#039;: total_fee,
+        &#039;slippage&#039;: total_slippage,
+        &#039;net_profit&#039;: net_profit
+    }
+
+# 示例
+result = calculate_profit(
+    price_change=50,      # 价格涨 50 元/吨
+    lots=1,               # 1 手
+    fee_per_lot=2,        # 手续费 2 元/手
+    slippage_per_ton=1,   # 滑点 1 元/吨
+    tons_per_lot=10       # 1 手 10 吨
+)
+
+print(result)
+# {&#039;gross_profit&#039;: 500, &#039;fee&#039;: 4, &#039;slippage&#039;: 20, &#039;net_profit&#039;: 476}
+</code></pre>
+<h2 id="try-it-now">🎯 Try It Now</h2>
+<h3 id="练习-1-计算成本">练习 1：计算成本</h3>
+<p>用 AI 帮你计算：</p>
+<pre><code class="language-">请帮我计算期货交易成本：
+- 品种：螺纹钢
+- 手数：2 手
+- 价格变动：涨 30 元/吨
+- 手续费：2 元/手
+- 滑点：1 元/吨
+- 每手吨数：10 吨
+
+计算：
+1. 毛利润
+2. 总手续费
+3. 总滑点成本
+4. 净利润
+5. 成本占毛利润的比例
+</code></pre>
+<h3 id="练习-2-比较品种">练习 2：比较品种</h3>
+<p>用 AI 比较：</p>
+<pre><code class="language-">请帮我比较以下品种的交易成本：
+1. 螺纹钢：手续费 2 元/手，滑点小
+2. 铜：手续费 15 元/手，滑点中等
+3. 股指期货：手续费 35 元/手，滑点小
+
+假设每个品种盈利 500 元，计算各品种的净利润。
+</code></pre>
+<h3 id="练习-3-估算年成本">练习 3：估算年成本</h3>
+<pre><code class="language-">假设你的交易情况：
+- 本金：5 万元
+- 每天交易 3 次（往返）
+- 每次手续费 4 元
+
+计算：
+1. 年手续费大约多少？
+2. 占本金的百分比？
+</code></pre>
+<h2 id="常见问题">常见问题</h2>
+<h3 id="q-手续费能降低吗">Q: 手续费能降低吗？</h3>
+<strong>A: 可以谈。</strong>
+<ul><li>资金量大的客户，可以和期货公司协商</li>
+<li>通常能谈到标准费率的一半或更低</li>
+
+</ul>
+<h3 id="q-滑点能避免吗">Q: 滑点能避免吗？</h3>
+<strong>A: 不能完全避免，但可以减小。</strong>
+<p>方法：</p>
+<ul><li>只交易主力合约</li>
+<li>避开重大新闻时段</li>
+<li>使用限价单而不是市价单</li>
+
+</ul>
+<h3 id="q-回测应该用多少成本">Q: 回测应该用多少成本？</h3>
+<strong>A: 宁可高估。</strong>
+<ul><li>手续费按期货公司标准</li>
+<li>滑点至少按 1-2 跳计算</li>
+<li>宁可高估成本，不要低估</li>
+
+</ul>
+<h2 id="下一章预告">下一章预告</h2>
+<p>你已经知道交易成本了。但期货交易时间是什么？夜盘要不要参与？</p>
+<p>下一章，我们学习 <strong>交易时间</strong>：</p>
+<ul><li>日盘、夜盘时间</li>
+<li>各品种夜盘情况</li>
+<li>外盘对国内的影响</li>
+
+</ul>
+<p>继续 → <a href="08-trading-hours.html">交易时间</a></p>
+            </div>
+
+            
+    <div class="nav-buttons">
+      <a href="/content/06-delivery.html">← 交割机制</a>
+      <a href="/content/08-trading-hours.html">交易时间 →</a>
+    </div>
+  
+          </article>
+        </div>
+      </div>
+    
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>© 2026 AI + 期货量化交易教程</p>
+    </div>
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-python.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-bash.min.js"></script>
+</body>
+</html>

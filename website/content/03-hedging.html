@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>套期保值 - AI + 期货量化交易教程</title>
+  <meta name="description" content="学习期货量化交易 套期保值 的完整教程">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+  <style>
+    :root {
+      --primary: #D97706;
+      --secondary: #059669;
+      --bg: #ffffff;
+      --bg-dark: #1f2937;
+      --text: #1f2937;
+      --text-dark: #f3f4f6;
+      --border: #e5e7eb;
+      --border-dark: #374151;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: var(--bg-dark);
+        --text: var(--text-dark);
+        --border: var(--border-dark);
+      }
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 1rem; }
+
+    nav {
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    nav .container {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      height: 64px;
+    }
+
+    nav a { text-decoration: none; color: var(--text); }
+    nav a:hover { color: var(--primary); }
+
+    .nav-links { display: flex; gap: 1.5rem; list-style: none; }
+    .nav-links a { font-weight: 500; }
+    .nav-links a.active { color: var(--primary); }
+
+    main { padding: 2rem 0; min-height: calc(100vh - 200px); }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+      font-size: 0.875rem;
+      font-weight: 500;
+    }
+
+    .badge-beginner { background: #dcfce7; color: #166534; }
+    .badge-intermediate { background: #fef3c7; color: #92400e; }
+    .badge-advanced { background: #fee2e2; color: #991b1b; }
+
+    .breadcrumb {
+      margin-bottom: 1rem;
+      font-size: 0.875rem;
+      color: #6b7280;
+    }
+
+    .breadcrumb a { color: var(--primary); text-decoration: none; }
+    .breadcrumb a:hover { text-decoration: underline; }
+
+    .meta {
+      margin-bottom: 1.5rem;
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .content {
+      max-width: 800px;
+    }
+
+    .content h1 { font-size: 2rem; margin-bottom: 1rem; color: var(--text); }
+    .content h2 { font-size: 1.5rem; margin-top: 2rem; margin-bottom: 1rem; color: var(--primary); border-bottom: 2px solid var(--primary); padding-bottom: 0.5rem; }
+    .content h3 { font-size: 1.25rem; margin-top: 1.5rem; margin-bottom: 0.75rem; }
+    .content h4 { font-size: 1.1rem; margin-top: 1.25rem; margin-bottom: 0.5rem; }
+
+    .content p { margin-bottom: 1rem; }
+
+    .content ul, .content ol { margin-bottom: 1rem; padding-left: 1.5rem; }
+    .content li { margin-bottom: 0.5rem; }
+
+    .content pre {
+      background: #1f2937;
+      color: #f3f4f6;
+      padding: 1rem;
+      border-radius: 0.5rem;
+      overflow-x: auto;
+      margin-bottom: 1rem;
+    }
+
+    .content code {
+      font-family: 'Monaco', 'Menlo', monospace;
+      font-size: 0.9rem;
+    }
+
+    .content :not(pre) > code {
+      background: #f3f4f6;
+      padding: 0.2rem 0.4rem;
+      border-radius: 0.25rem;
+      color: var(--primary);
+    }
+
+    .content blockquote {
+      border-left: 4px solid var(--primary);
+      padding-left: 1rem;
+      margin: 1rem 0;
+      color: #6b7280;
+      background: #f9fafb;
+      padding: 1rem;
+      border-radius: 0 0.5rem 0.5rem 0;
+    }
+
+    .content table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 1rem;
+    }
+
+    .content th, .content td {
+      border: 1px solid var(--border);
+      padding: 0.75rem;
+      text-align: left;
+    }
+
+    .content th {
+      background: #f9fafb;
+      font-weight: 600;
+    }
+
+    .content a { color: var(--primary); text-decoration: none; }
+    .content a:hover { text-decoration: underline; }
+
+    .content hr {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 2rem 0;
+    }
+
+    /* 布局 */
+    .layout-wrapper {
+      display: flex;
+      gap: 2rem;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .sidebar-toc {
+      width: 260px;
+      flex-shrink: 0;
+      position: sticky;
+      top: 80px;
+      height: calc(100vh - 100px);
+      overflow-y: auto;
+      padding-right: 1rem;
+    }
+
+    .sidebar-toc-inner {
+      background: #f9fafb;
+      padding: 1rem;
+      border-radius: 0.5rem;
+    }
+
+    .sidebar-toc h3 {
+      font-size: 1rem;
+      margin-bottom: 0.75rem;
+      color: var(--text);
+    }
+
+    .toc-list {
+      list-style: none;
+      padding: 0;
+    }
+
+    .toc-item {
+      margin-bottom: 0.5rem;
+    }
+
+    .toc-item a {
+      color: #6b7280;
+      text-decoration: none;
+      font-size: 0.875rem;
+    }
+
+    .toc-item a:hover {
+      color: var(--primary);
+    }
+
+    .toc-h3 { padding-left: 1rem; }
+    .toc-h4 { padding-left: 2rem; }
+
+    .main-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    /* 导航按钮 */
+    .nav-buttons {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 3rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .nav-buttons a {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.75rem 1.5rem;
+      background: var(--primary);
+      color: white;
+      border-radius: 0.5rem;
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .nav-buttons a:hover { background: #b45309; }
+
+    /* 响应式设计 */
+    @media (max-width: 1024px) {
+      .sidebar-toc {
+        display: none;
+      }
+    }
+
+    @media (max-width: 768px) {
+      nav .container {
+        flex-direction: column;
+        height: auto;
+        padding: 1rem;
+      }
+
+      .nav-links {
+        margin-top: 1rem;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+
+      .content h1 { font-size: 1.5rem; }
+      .content h2 { font-size: 1.25rem; }
+    }
+
+    /* Mermaid 图表 */
+    .mermaid {
+      background: #f9fafb;
+      padding: 1rem;
+      border-radius: 0.5rem;
+      margin-bottom: 1rem;
+      text-align: center;
+    }
+
+    footer {
+      background: #1f2937;
+      color: #f3f4f6;
+      padding: 2rem 0;
+      margin-top: 4rem;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="container">
+      <a href="/index.html" style="font-weight: bold; font-size: 1.25rem;">AI + 期货量化交易教程</a>
+      <ul class="nav-links">
+        <li><a href="/index.html">首页</a></li>
+        <li><a href="/content/modules.html">教程目录</a></li>
+        <li><a href="/content/appendix-varieties.html">品种速查</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main>
+    <div class="container">
+      
+      <div class="layout-wrapper">
+        
+      <aside class="sidebar-toc">
+        <div class="sidebar-toc-inner">
+          <h3>📑 目录</h3>
+          <ul class="toc-list"><li class="toc-item toc-h2"><a href="#为什么需要这个">为什么需要这个？</a></li><li class="toc-item toc-h2"><a href="#什么是套期保值">什么是套期保值？</a></li><li class="toc-item toc-h3"><a href="#定义">定义</a></li><li class="toc-item toc-h3"><a href="#核心思想">核心思想</a></li><li class="toc-item toc-h2"><a href="#一个完整的案例">一个完整的案例</a></li><li class="toc-item toc-h3"><a href="#场景-螺纹钢贸易商老王">场景：螺纹钢贸易商老王</a></li><li class="toc-item toc-h3"><a href="#套保操作">套保操作</a></li><li class="toc-item toc-h2"><a href="#套期保值的两种类型">套期保值的两种类型</a></li><li class="toc-item toc-h3"><a href="#1-买入套期保值">1. 买入套期保值</a></li><li class="toc-item toc-h3"><a href="#2-卖出套期保值">2. 卖出套期保值</a></li><li class="toc-item toc-h2"><a href="#套保-vs-投机-本质区别">套保 vs 投机：本质区别</a></li><li class="toc-item toc-h3"><a href="#关键理解">关键理解</a></li><li class="toc-item toc-h2"><a href="#为什么这跟你有关系">为什么这跟你有关系？</a></li><li class="toc-item toc-h3"><a href="#1-你的对手可能是企业">1. 你的对手可能是企业</a></li><li class="toc-item toc-h3"><a href="#2-套保行为影响市场">2. 套保行为影响市场</a></li><li class="toc-item toc-h3"><a href="#3-产业信息的价值">3. 产业信息的价值</a></li><li class="toc-item toc-h2"><a href="#基差-套保的核心概念">基差：套保的核心概念</a></li><li class="toc-item toc-h3"><a href="#什么是基差">什么是基差？</a></li><li class="toc-item toc-h3"><a href="#基差的意义">基差的意义</a></li><li class="toc-item toc-h3"><a href="#套保者的关注点">套保者的关注点</a></li><li class="toc-item toc-h2"><a href="#try-it-now">🎯 Try It Now</a></li><li class="toc-item toc-h3"><a href="#练习-1-理解套保逻辑">练习 1：理解套保逻辑</a></li><li class="toc-item toc-h3"><a href="#练习-2-看基差">练习 2：看基差</a></li><li class="toc-item toc-h2"><a href="#常见问题">常见问题</a></li><li class="toc-item toc-h3"><a href="#q-企业做套保一定赚钱吗">Q: 企业做套保一定赚钱吗？</a></li><li class="toc-item toc-h3"><a href="#q-企业会套保失败吗">Q: 企业会套保失败吗？</a></li><li class="toc-item toc-h3"><a href="#q-散户能做套保吗">Q: 散户能做套保吗？</a></li><li class="toc-item toc-h2"><a href="#下一章预告">下一章预告</a></li></ul>
+        </div>
+      </aside>
+    
+        <div class="main-content">
+          <article>
+            <nav class="breadcrumb">
+              <a href="/index.html">首页</a> / <a href="/content/modules.html">教程</a> / 套期保值
+            </nav>
+
+            <div class="meta">
+              <span class="badge badge-beginner">
+                🟢 初级
+              </span>
+            </div>
+
+            <div class="content">
+              <blockquote>🟢 <strong>初级</strong> | ⏱ 50 分钟</blockquote>
+<strong>你将学会：</strong> 理解企业为什么要做期货，套期保值的原理，以及这跟你的关系。
+<h1>套期保值：企业为什么做期货</h1>
+<h2 id="为什么需要这个">为什么需要这个？</h2>
+<p>你可能在想：企业做期货不也是为了赚钱吗？</p>
+<strong>不是的。</strong>
+<p>大部分企业做期货，目的恰恰相反——<strong>不想赚钱，只想锁定利润</strong>。</p>
+<p>理解这一点，你就能理解市场的底层逻辑。</p>
+<h2 id="什么是套期保值">什么是套期保值？</h2>
+<h3 id="定义">定义</h3>
+<strong>套期保值 = 用期货对冲现货风险</strong>
+<p>说人话：在期货市场上做一个和现货相反的操作，让盈亏相抵。</p>
+<h3 id="核心思想">核心思想</h3>
+<pre><code class="language-">现货市场：担心亏损
+    ↓
+期货市场：做反向操作
+    ↓
+结果：盈亏相抵，风险转移
+</code></pre>
+<h2 id="一个完整的案例">一个完整的案例</h2>
+<h3 id="场景-螺纹钢贸易商老王">场景：螺纹钢贸易商老王</h3>
+<strong>老王的情况：</strong>
+<pre><code class="language-">时间：2026 年 3 月
+
+库存：1000 吨螺纹钢
+成本：3800 元/吨
+库存价值：380 万元
+
+担心：螺纹钢价格下跌
+      如果跌到 3500 元/吨，库存贬值 30 万元
+</code></pre>
+<strong>老王的选择：</strong>
+<table>
+<thead>
+<tr>
+<th>选项</th>
+<th>操作</th>
+<th>风险</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>什么都不做</td>
+<td>如果跌价，亏 30 万</td>
+</tr>
+<tr>
+<td>B</td>
+<td>现在卖掉</td>
+<td>失去涨价收益，还要找买家</td>
+</tr>
+<tr>
+<td>C</td>
+<td>期货套保</td>
+<td>锁定价格，稳稳赚钱</td>
+</tr>
+</tbody>
+</table>
+<h3 id="套保操作">套保操作</h3>
+<strong>步骤 1：在期货市场卖出</strong>
+<pre><code class="language-">操作：卖出 100 手螺纹钢期货（1 手 = 10 吨）
+价格：3850 元/吨
+合约：螺纹钢2505
+
+为什么卖出？
+- 老王手里有货（现货多头）
+- 所以在期货上要做空头（卖出）
+- 这样两个方向相反，盈亏相抵
+</code></pre>
+<strong>步骤 2：一个月后</strong>
+<strong>情况 A：螺纹钢跌到 3500 元</strong>
+<pre><code class="language-">现货市场：
+- 库存价值从 380 万变成 350 万
+- 亏损 30 万元
+
+期货市场：
+- 3850 卖出，3500 买回平仓
+- 赚 350 元/吨 × 1000 吨 = 35 万元
+
+合计：
+- 现货亏 30 万
+- 期货赚 35 万
+- 净赚 5 万（手续费忽略）
+</code></pre>
+<strong>情况 B：螺纹钢涨到 4100 元</strong>
+<pre><code class="language-">现货市场：
+- 库存价值从 380 万变成 410 万
+- 赚 30 万元
+
+期货市场：
+- 3850 卖出，4100 买回平仓
+- 亏 250 元/吨 × 1000 吨 = 25 万元
+
+合计：
+- 现货赚 30 万
+- 期货亏 25 万
+- 净赚 5 万（手续费忽略）
+</code></pre>
+<strong>神奇的结果：无论涨跌，老王都赚 5 万！</strong>
+<p>这就是套期保值的魔力：<strong>锁定了利润</strong>。</p>
+<h2 id="套期保值的两种类型">套期保值的两种类型</h2>
+<h3 id="1-买入套期保值">1. 买入套期保值</h3>
+<strong>谁用？</strong> 需要买原料的企业
+<strong>场景：</strong>
+<table>
+<thead>
+<tr>
+<th>企业</th>
+<th>担心</th>
+<th>操作</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>钢厂</td>
+<td>铁矿石涨价</td>
+<td>买入铁矿石期货</td>
+</tr>
+<tr>
+<td>铜厂</td>
+<td>铜涨价</td>
+<td>买入铜期货</td>
+</tr>
+<tr>
+<td>航空公司</td>
+<td>燃油涨价</td>
+<td>买入燃油期货</td>
+</tr>
+</tbody>
+</table>
+<strong>原理：</strong>
+<pre><code class="language-">担心涨价 → 现在买入期货 → 
+如果涨了：期货赚，抵消现货多花的
+如果跌了：期货亏，但现货也省了
+</code></pre>
+<h3 id="2-卖出套期保值">2. 卖出套期保值</h3>
+<strong>谁用？</strong> 有产品要卖的企业
+<strong>场景：</strong>
+<table>
+<thead>
+<tr>
+<th>企业</th>
+<th>担心</th>
+<th>操作</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>贸易商</td>
+<td>库存贬值</td>
+<td>卖出期货</td>
+</tr>
+<tr>
+<td>粮企</td>
+<td>粮价下跌</td>
+<td>卖出农产品期货</td>
+</tr>
+<tr>
+<td>铜矿</td>
+<td>铜价下跌</td>
+<td>卖出铜期货</td>
+</tr>
+</tbody>
+</table>
+<strong>原理：</strong>
+<pre><code class="language-">担心跌价 → 现在卖出期货 →
+如果跌了：期货赚，抵消现货贬值
+如果涨了：期货亏，但现货也涨了
+</code></pre>
+<h2 id="套保-vs-投机-本质区别">套保 vs 投机：本质区别</h2>
+<table>
+<thead>
+<tr>
+<th>对比项</th>
+<th>套期保值</th>
+<th>投机（你）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>目的</strong></td>
+<td>锁定价格，规避风险</td>
+<td>赚取价差</td>
+</tr>
+<tr>
+<td><strong>有无现货</strong></td>
+<td>有现货背景</td>
+<td>纯资金博弈</td>
+</tr>
+<tr>
+<td><strong>方向选择</strong></td>
+<td>与现货相反</td>
+<td>根据市场判断</td>
+</tr>
+<tr>
+<td><strong>风险态度</strong></td>
+<td>避险</td>
+<td>承担风险</td>
+</tr>
+<tr>
+<td><strong>盈亏来源</strong></td>
+<td>现货+期货综合</td>
+<td>纯期货价差</td>
+</tr>
+</tbody>
+</table>
+<h3 id="关键理解">关键理解</h3>
+<strong>套保者不是来"赌"的，他们是在"买保险"。</strong>
+<ul><li>保费 = 放弃可能的超额收益</li>
+<li>保障 = 锁定成本或利润</li>
+
+</ul>
+<h2 id="为什么这跟你有关系">为什么这跟你有关系？</h2>
+<h3 id="1-你的对手可能是企业">1. 你的对手可能是企业</h3>
+<p>当你做期货交易时：</p>
+<ul><li>如果你在买入，对手可能在套保卖出</li>
+<li>如果你在卖出，对手可能在套保买入</li>
+
+</ul>
+<strong>你的对手可能比你更懂基本面，但他们不在乎单边盈亏。</strong>
+<h3 id="2-套保行为影响市场">2. 套保行为影响市场</h3>
+<pre><code class="language-">某钢厂套保：
+- 担心螺纹钢跌价
+- 大量卖出螺纹钢期货
+- 期货价格被压低
+→ 这可能是做多的机会
+</code></pre>
+<strong>理解套保逻辑，帮你判断市场方向。</strong>
+<h3 id="3-产业信息的价值">3. 产业信息的价值</h3>
+<table>
+<thead>
+<tr>
+<th>你需要了解的</th>
+<th>为什么重要</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>钢厂开工率</td>
+<td>影响套保需求</td>
+</tr>
+<tr>
+<td>库存水平</td>
+<td>套保意愿强弱</td>
+</tr>
+<tr>
+<td>基差（现货-期货）</td>
+<td>套保时机选择</td>
+</tr>
+</tbody>
+</table>
+<h2 id="基差-套保的核心概念">基差：套保的核心概念</h2>
+<h3 id="什么是基差">什么是基差？</h3>
+<pre><code class="language-">基差 = 现货价格 - 期货价格
+</code></pre>
+<h3 id="基差的意义">基差的意义</h3>
+<table>
+<thead>
+<tr>
+<th>基差状态</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>基差 > 0（正基差）</td>
+<td>现货比期货贵，期货贴水</td>
+</tr>
+<tr>
+<td>基差 < 0（负基差）</td>
+<td>现货比期货便宜，期货升水</td>
+</tr>
+</tbody>
+</table>
+<h3 id="套保者的关注点">套保者的关注点</h3>
+<pre><code class="language-">卖出套保者（有货的人）：
+- 希望基差走强（现货相对涨，期货相对跌）
+- 这样现货卖得贵，期货买回便宜
+
+买入套保者（要买货的人）：
+- 希望基差走弱（现货相对跌，期货相对涨）
+- 这样现货买得便宜，期货平仓赚
+</code></pre>
+<h2 id="try-it-now">🎯 Try It Now</h2>
+<h3 id="练习-1-理解套保逻辑">练习 1：理解套保逻辑</h3>
+<p>假设你是一个豆粕贸易商：</p>
+<pre><code class="language-">情况：
+- 库存：500 吨豆粕
+- 成本：3500 元/吨
+- 担心：豆粕价格下跌
+
+问题：
+1. 你应该怎么套保？
+2. 如果豆粕跌到 3200，你套保后盈亏如何？
+3. 如果豆粕涨到 3800，你套保后盈亏如何？
+</code></pre>
+<strong>用 AI 帮你验算：</strong>
+<pre><code class="language-">我是豆粕贸易商，库存 500 吨，成本 3500 元/吨。
+我担心价格下跌，决定用期货套保。
+请帮我计算：
+1. 我应该买入还是卖出期货？
+2. 如果价格跌到 3200，套保后的总盈亏？
+3. 如果价格涨到 3800，套保后的总盈亏？
+</code></pre>
+<h3 id="练习-2-看基差">练习 2：看基差</h3>
+<ul><li>查询螺纹钢的现货价格（搜索"我的钢铁网 螺纹钢价格"）</li>
+<li>查询螺纹钢期货主力合约价格</li>
+<li>计算基差</li>
+<li>判断：现在适合做卖出套保还是买入套保？</li>
+
+</ul>
+<h2 id="常见问题">常见问题</h2>
+<h3 id="q-企业做套保一定赚钱吗">Q: 企业做套保一定赚钱吗？</h3>
+<strong>A: 不一定。</strong>
+<p>套保锁定的是利润，但利润本身由现货业务决定。</p>
+<p>如果企业的现货成本太高，套保也救不了。套保只是让利润"确定"下来。</p>
+<h3 id="q-企业会套保失败吗">Q: 企业会套保失败吗？</h3>
+<strong>A: 会的。</strong>
+<p>常见失败原因：</p>
+<ul><li>套保方向做反了（变成了投机）</li>
+<li>没有严格套保，留了敞口</li>
+<li>资金管理不当，期货端亏损太大被迫平仓</li>
+
+</ul>
+<h3 id="q-散户能做套保吗">Q: 散户能做套保吗？</h3>
+<strong>A: 严格来说不能。</strong>
+<ul><li>套保需要现货背景</li>
+<li>散户没有现货，做的是投机</li>
+
+</ul>
+<p>但你可以<strong>学习套保者的思维</strong>：理解他们的行为，预测市场走势。</p>
+<h2 id="下一章预告">下一章预告</h2>
+<p>你已经理解了套期保值的原理。现在，是时候学习期货交易的核心机制了。</p>
+<p>下一章，我们学习 <strong>交易核心机制</strong>：</p>
+<ul><li>保证金到底是什么？</li>
+<li>杠杆怎么放大盈亏？</li>
+<li>什么情况下会爆仓？</li>
+<li>怎么避免被强平？</li>
+
+</ul>
+<p>继续 → <a href="04-trading-mechanism.html">交易核心机制</a></p>
+            </div>
+
+            
+    <div class="nav-buttons">
+      <a href="/content/02-market-participants.html">← 市场参与者</a>
+      <a href="/content/04-trading-mechanism.html">交易核心机制 →</a>
+    </div>
+  
+          </article>
+        </div>
+      </div>
+    
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>© 2026 AI + 期货量化交易教程</p>
+    </div>
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-python.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-bash.min.js"></script>
+</body>
+</html>

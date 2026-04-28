@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>期货是什么 - AI + 期货量化交易教程</title>
+  <meta name="description" content="学习期货量化交易 期货是什么 的完整教程">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+  <style>
+    :root {
+      --primary: #D97706;
+      --secondary: #059669;
+      --bg: #ffffff;
+      --bg-dark: #1f2937;
+      --text: #1f2937;
+      --text-dark: #f3f4f6;
+      --border: #e5e7eb;
+      --border-dark: #374151;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: var(--bg-dark);
+        --text: var(--text-dark);
+        --border: var(--border-dark);
+      }
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 1rem; }
+
+    nav {
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    nav .container {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      height: 64px;
+    }
+
+    nav a { text-decoration: none; color: var(--text); }
+    nav a:hover { color: var(--primary); }
+
+    .nav-links { display: flex; gap: 1.5rem; list-style: none; }
+    .nav-links a { font-weight: 500; }
+    .nav-links a.active { color: var(--primary); }
+
+    main { padding: 2rem 0; min-height: calc(100vh - 200px); }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+      font-size: 0.875rem;
+      font-weight: 500;
+    }
+
+    .badge-beginner { background: #dcfce7; color: #166534; }
+    .badge-intermediate { background: #fef3c7; color: #92400e; }
+    .badge-advanced { background: #fee2e2; color: #991b1b; }
+
+    .breadcrumb {
+      margin-bottom: 1rem;
+      font-size: 0.875rem;
+      color: #6b7280;
+    }
+
+    .breadcrumb a { color: var(--primary); text-decoration: none; }
+    .breadcrumb a:hover { text-decoration: underline; }
+
+    .meta {
+      margin-bottom: 1.5rem;
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .content {
+      max-width: 800px;
+    }
+
+    .content h1 { font-size: 2rem; margin-bottom: 1rem; color: var(--text); }
+    .content h2 { font-size: 1.5rem; margin-top: 2rem; margin-bottom: 1rem; color: var(--primary); border-bottom: 2px solid var(--primary); padding-bottom: 0.5rem; }
+    .content h3 { font-size: 1.25rem; margin-top: 1.5rem; margin-bottom: 0.75rem; }
+    .content h4 { font-size: 1.1rem; margin-top: 1.25rem; margin-bottom: 0.5rem; }
+
+    .content p { margin-bottom: 1rem; }
+
+    .content ul, .content ol { margin-bottom: 1rem; padding-left: 1.5rem; }
+    .content li { margin-bottom: 0.5rem; }
+
+    .content pre {
+      background: #1f2937;
+      color: #f3f4f6;
+      padding: 1rem;
+      border-radius: 0.5rem;
+      overflow-x: auto;
+      margin-bottom: 1rem;
+    }
+
+    .content code {
+      font-family: 'Monaco', 'Menlo', monospace;
+      font-size: 0.9rem;
+    }
+
+    .content :not(pre) > code {
+      background: #f3f4f6;
+      padding: 0.2rem 0.4rem;
+      border-radius: 0.25rem;
+      color: var(--primary);
+    }
+
+    .content blockquote {
+      border-left: 4px solid var(--primary);
+      padding-left: 1rem;
+      margin: 1rem 0;
+      color: #6b7280;
+      background: #f9fafb;
+      padding: 1rem;
+      border-radius: 0 0.5rem 0.5rem 0;
+    }
+
+    .content table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 1rem;
+    }
+
+    .content th, .content td {
+      border: 1px solid var(--border);
+      padding: 0.75rem;
+      text-align: left;
+    }
+
+    .content th {
+      background: #f9fafb;
+      font-weight: 600;
+    }
+
+    .content a { color: var(--primary); text-decoration: none; }
+    .content a:hover { text-decoration: underline; }
+
+    .content hr {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 2rem 0;
+    }
+
+    /* 布局 */
+    .layout-wrapper {
+      display: flex;
+      gap: 2rem;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .sidebar-toc {
+      width: 260px;
+      flex-shrink: 0;
+      position: sticky;
+      top: 80px;
+      height: calc(100vh - 100px);
+      overflow-y: auto;
+      padding-right: 1rem;
+    }
+
+    .sidebar-toc-inner {
+      background: #f9fafb;
+      padding: 1rem;
+      border-radius: 0.5rem;
+    }
+
+    .sidebar-toc h3 {
+      font-size: 1rem;
+      margin-bottom: 0.75rem;
+      color: var(--text);
+    }
+
+    .toc-list {
+      list-style: none;
+      padding: 0;
+    }
+
+    .toc-item {
+      margin-bottom: 0.5rem;
+    }
+
+    .toc-item a {
+      color: #6b7280;
+      text-decoration: none;
+      font-size: 0.875rem;
+    }
+
+    .toc-item a:hover {
+      color: var(--primary);
+    }
+
+    .toc-h3 { padding-left: 1rem; }
+    .toc-h4 { padding-left: 2rem; }
+
+    .main-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    /* 导航按钮 */
+    .nav-buttons {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 3rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .nav-buttons a {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.75rem 1.5rem;
+      background: var(--primary);
+      color: white;
+      border-radius: 0.5rem;
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .nav-buttons a:hover { background: #b45309; }
+
+    /* 响应式设计 */
+    @media (max-width: 1024px) {
+      .sidebar-toc {
+        display: none;
+      }
+    }
+
+    @media (max-width: 768px) {
+      nav .container {
+        flex-direction: column;
+        height: auto;
+        padding: 1rem;
+      }
+
+      .nav-links {
+        margin-top: 1rem;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+
+      .content h1 { font-size: 1.5rem; }
+      .content h2 { font-size: 1.25rem; }
+    }
+
+    /* Mermaid 图表 */
+    .mermaid {
+      background: #f9fafb;
+      padding: 1rem;
+      border-radius: 0.5rem;
+      margin-bottom: 1rem;
+      text-align: center;
+    }
+
+    footer {
+      background: #1f2937;
+      color: #f3f4f6;
+      padding: 2rem 0;
+      margin-top: 4rem;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="container">
+      <a href="/index.html" style="font-weight: bold; font-size: 1.25rem;">AI + 期货量化交易教程</a>
+      <ul class="nav-links">
+        <li><a href="/index.html">首页</a></li>
+        <li><a href="/content/modules.html">教程目录</a></li>
+        <li><a href="/content/appendix-varieties.html">品种速查</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main>
+    <div class="container">
+      
+      <div class="layout-wrapper">
+        
+      <aside class="sidebar-toc">
+        <div class="sidebar-toc-inner">
+          <h3>📑 目录</h3>
+          <ul class="toc-list"><li class="toc-item toc-h2"><a href="#为什么需要这个">为什么需要这个？</a></li><li class="toc-item toc-h2"><a href="#期货的起源故事">期货的起源故事</a></li><li class="toc-item toc-h3"><a href="#故事从一个农民说起">故事从一个农民说起</a></li><li class="toc-item toc-h3"><a href="#商人的解决方案">商人的解决方案</a></li><li class="toc-item toc-h2"><a href="#期货的定义">期货的定义</a></li><li class="toc-item toc-h3"><a href="#一个具体的例子">一个具体的例子</a></li><li class="toc-item toc-h2"><a href="#期货与股票的区别">期货与股票的区别</a></li><li class="toc-item toc-h3"><a href="#关键区别详解">关键区别详解</a></li><li class="toc-item toc-h4"><a href="#1-有到期日">1. 有到期日</a></li><li class="toc-item toc-h4"><a href="#2-可以做空">2. 可以做空</a></li><li class="toc-item toc-h4"><a href="#3-杠杆">3. 杠杆</a></li><li class="toc-item toc-h2"><a href="#期货的两大功能">期货的两大功能</a></li><li class="toc-item toc-h3"><a href="#1-套期保值-风险管理">1. 套期保值（风险管理）</a></li><li class="toc-item toc-h3"><a href="#2-价格发现">2. 价格发现</a></li><li class="toc-item toc-h2"><a href="#你作为散户的角色">你作为散户的角色</a></li><li class="toc-item toc-h2"><a href="#try-it-now">🎯 Try It Now</a></li><li class="toc-item toc-h3"><a href="#练习-1-认识期货品种">练习 1：认识期货品种</a></li><li class="toc-item toc-h3"><a href="#练习-2-理解合约条款">练习 2：理解合约条款</a></li><li class="toc-item toc-h3"><a href="#练习-3-用-ai-帮你理解">练习 3：用 AI 帮你理解</a></li><li class="toc-item toc-h2"><a href="#常见问题">常见问题</a></li><li class="toc-item toc-h3"><a href="#q-期货是赌博吗">Q: 期货是赌博吗？</a></li><li class="toc-item toc-h3"><a href="#q-普通人能做期货吗">Q: 普通人能做期货吗？</a></li><li class="toc-item toc-h3"><a href="#q-期货交易需要多少钱">Q: 期货交易需要多少钱？</a></li><li class="toc-item toc-h2"><a href="#下一章预告">下一章预告</a></li></ul>
+        </div>
+      </aside>
+    
+        <div class="main-content">
+          <article>
+            <nav class="breadcrumb">
+              <a href="/index.html">首页</a> / <a href="/content/modules.html">教程</a> / 期货是什么
+            </nav>
+
+            <div class="meta">
+              <span class="badge badge-beginner">
+                🟢 初级
+              </span>
+            </div>
+
+            <div class="content">
+              <blockquote>🟢 <strong>初级</strong> | ⏱ 45 分钟</blockquote>
+<strong>你将学会：</strong> 理解期货是什么，为什么世界上需要期货，期货和股票有什么区别。
+<h1>期货是什么？</h1>
+<h2 id="为什么需要这个">为什么需要这个？</h2>
+<p>你可能听说过"期货"这个词，但完全不知道它是什么。或者你只知道它是一种投资工具，但不清楚它和股票有什么区别。</p>
+<p>这一章，我们从最基础的问题开始：<strong>期货到底是什么？</strong></p>
+<h2 id="期货的起源故事">期货的起源故事</h2>
+<p>期货不是什么新鲜事物，它已经有几百年的历史了。</p>
+<h3 id="故事从一个农民说起">故事从一个农民说起</h3>
+<p>想象一下，你是一个种小麦的农民：</p>
+<ul><li>你辛勤劳作半年，种了 100 亩小麦</li>
+<li>到了收获季节，小麦丰收了</li>
+<li>你把小麦拉到市场上卖</li>
+<li>但是！市场上所有人都在卖小麦</li>
+<li>价格被压得很低，你亏惨了</li>
+
+</ul>
+<strong>问题：</strong> 农民不知道未来价格会怎样，只能"赌"一把。
+<h3 id="商人的解决方案">商人的解决方案</h3>
+<p>有个聪明的商人说：<strong>"我在你种地的时候就告诉你，我保证用 2000 元/吨买你的小麦。"</strong></p>
+<ul><li>农民：太好了！我不用担心价格跌了。</li>
+<li>商人：我赌小麦价格会涨，如果涨到 2500，我就赚了。</li>
+
+</ul>
+<p>这就是<strong>期货的雏形</strong>：提前约定未来交易的价格。</p>
+<h2 id="期货的定义">期货的定义</h2>
+<strong>期货 = 标准化的远期合约</strong>
+<p>让我拆开解释：</p>
+<table>
+<thead>
+<tr>
+<th>概念</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>远期合约</strong></td>
+<td>约定未来某个时间，以某个价格买卖某样东西</td>
+</tr>
+<tr>
+<td><strong>标准化</strong></td>
+<td>合约的内容是统一的，比如交易单位、交割时间等</td>
+</tr>
+<tr>
+<td><strong>交易所担保</strong></td>
+<td>不用担心对方违约，交易所做担保</td>
+</tr>
+</tbody>
+</table>
+<h3 id="一个具体的例子">一个具体的例子</h3>
+<strong>螺纹钢期货合约：</strong>
+<table>
+<thead>
+<tr>
+<th>条款</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>交易品种</td>
+<td>螺纹钢</td>
+</tr>
+<tr>
+<td>交易单位</td>
+<td>10 吨/手</td>
+</tr>
+<tr>
+<td>最小变动价位</td>
+<td>1 元/吨</td>
+</tr>
+<tr>
+<td>合约月份</td>
+<td>1、5、10 月</td>
+</tr>
+<tr>
+<td>最后交易日</td>
+<td>合约月份的 15 日</td>
+</tr>
+<tr>
+<td>交割品级</td>
+<td>标准品：符合国标 HRB400 的钢筋</td>
+</tr>
+</tbody>
+</table>
+<strong>这意味着什么？</strong>
+<ul><li>如果你买入 1 手螺纹钢期货，就是约定在未来某个时间，买入 10 吨螺纹钢</li>
+<li>价格在波动，每波动 1 元，你的盈亏就是 10 元</li>
+
+</ul>
+<h2 id="期货与股票的区别">期货与股票的区别</h2>
+<p>这是最常见的问题。让我用一个表格说清楚：</p>
+<table>
+<thead>
+<tr>
+<th>对比项</th>
+<th>股票</th>
+<th>期货</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>交易对象</strong></td>
+<td>公司股份</td>
+<td>标准化合约</td>
+</tr>
+<tr>
+<td><strong>有到期日吗？</strong></td>
+<td>没有，可以一直持有</td>
+<td>有，到期必须平仓或交割</td>
+</tr>
+<tr>
+<td><strong>能做空吗？</strong></td>
+<td>困难，需要融券</td>
+<td>容易，直接卖出就行</td>
+</tr>
+<tr>
+<td><strong>杠杆</strong></td>
+<td>无（除非融资融券）</td>
+<td>有，通常 5-15 倍</td>
+</tr>
+<tr>
+<td><strong>交易时间</strong></td>
+<td>T+1（今天买明天卖）</td>
+<td>T+0（当天买卖不限次数）</td>
+</tr>
+<tr>
+<td><strong>交易时间</strong></td>
+<td>9:30-15:00</td>
+<td>9:00-15:00 + 夜盘</td>
+</tr>
+<tr>
+<td><strong>交易成本</strong></td>
+<td>佣金 + 印花税</td>
+<td>只有手续费</td>
+</tr>
+</tbody>
+</table>
+<h3 id="关键区别详解">关键区别详解</h3>
+<h4 id="1-有到期日">1. 有到期日</h4>
+<strong>股票：</strong> 你买了茅台，可以持有 10 年、20 年，只要公司不倒闭。
+<strong>期货：</strong> 每个合约都有到期日。比如"螺纹钢2505"合约，就是 2025 年 5 月到期的合约。到期前必须平仓或交割。
+<h4 id="2-可以做空">2. 可以做空</h4>
+<strong>股票：</strong> 你觉得茅台要跌，想做空，需要先借股票再卖，很麻烦。
+<strong>期货：</strong> 你觉得螺纹钢要跌，直接"卖出开仓"就行。跌了你就赚。
+<h4 id="3-杠杆">3. 杠杆</h4>
+<strong>股票：</strong> 10 万元只能买 10 万元的股票。
+<strong>期货：</strong> 10 万元保证金，可以交易价值 100 万的期货合约（假设 10% 保证金）。
+<strong>杠杆是把双刃剑：</strong>
+<ul><li>涨 10%，你赚 100%</li>
+<li>跌 10%，你亏 100%（爆仓）</li>
+
+</ul>
+<h2 id="期货的两大功能">期货的两大功能</h2>
+<h3 id="1-套期保值-风险管理">1. 套期保值（风险管理）</h3>
+<p>企业用期货来锁定成本或利润。</p>
+<strong>例子：航空公司</strong>
+<ul><li>航空公司担心燃油价格上涨</li>
+<li>在期货市场买入燃油期货</li>
+<li>如果燃油涨价，期货赚钱，抵消成本上升</li>
+<li>如果燃油跌价，期货亏钱，但燃油成本也降了</li>
+<li><strong>结果：成本稳定了</strong></li>
+
+</ul>
+<h3 id="2-价格发现">2. 价格发现</h3>
+<p>期货价格反映了市场对未来价格的预期。</p>
+<strong>例子：螺纹钢期货</strong>
+<ul><li>如果螺纹钢期货价格持续高于现货价格</li>
+<li>说明市场预期未来价格会涨</li>
+<li>这对生产者、消费者都有参考价值</li>
+
+</ul>
+<h2 id="你作为散户的角色">你作为散户的角色</h2>
+<p>期货市场参与者：</p>
+<table>
+<thead>
+<tr>
+<th>参与者</th>
+<th>目的</th>
+<th>比例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>套期保值者</td>
+<td>锁定成本/利润</td>
+<td>约 30%</td>
+</tr>
+<tr>
+<td>投机者</td>
+<td>赚取价差</td>
+<td>约 60%</td>
+</tr>
+<tr>
+<td>套利者</td>
+<td>赚取无风险收益</td>
+<td>约 10%</td>
+</tr>
+</tbody>
+</table>
+<strong>你属于投机者。</strong>
+<p>投机者提供流动性，让套期保值者能够顺利成交。没有投机者，期货市场就无法有效运转。</p>
+<h2 id="try-it-now">🎯 Try It Now</h2>
+<h3 id="练习-1-认识期货品种">练习 1：认识期货品种</h3>
+<ul><li>打开期货行情软件或网站（推荐：东方财富期货、文华财经）</li>
+<li>找到以下品种，记录它们的主力合约：</li>
+   </ul>
+<p>- 螺纹钢
+   - 铜
+   - 豆粕
+   - 沪深300 指数</p>
+<h3 id="练习-2-理解合约条款">练习 2：理解合约条款</h3>
+<ul><li>找到螺纹钢的主力合约</li>
+<li>记录以下信息：</li>
+   </ul>
+<p>- 当前价格是多少？
+   - 1 手代表多少吨？
+   - 最小变动价位是多少？
+   - 保证金比例是多少？</p>
+<h3 id="练习-3-用-ai-帮你理解">练习 3：用 AI 帮你理解</h3>
+<p>向 AI 提问：</p>
+<pre><code class="language-">请解释期货和股票的区别，用小白能听懂的话。
+重点解释：
+1. 为什么期货有到期日？
+2. 什么是保证金制度？
+3. 普通人适合做期货吗？
+</code></pre>
+<h2 id="常见问题">常见问题</h2>
+<h3 id="q-期货是赌博吗">Q: 期货是赌博吗？</h3>
+<strong>A: 不是。</strong>
+<ul><li>赌博是零和游戏，不创造价值</li>
+<li>期货有套期保值功能，帮助企业规避风险</li>
+<li>期货有价格发现功能，指导生产和消费</li>
+
+</ul>
+<p>但如果你只是盲目投机，没有策略，那就和赌博差不多了。</p>
+<h3 id="q-普通人能做期货吗">Q: 普通人能做期货吗？</h3>
+<strong>A: 能，但要谨慎。</strong>
+<p>期货风险比股票大：</p>
+<ul><li>杠杆放大收益，也放大亏损</li>
+<li>到期必须平仓，不能长期持有</li>
+<li>波动剧烈，心理压力大</li>
+
+</ul>
+<strong>建议：</strong>
+<ul><li>先学习，再入市</li>
+<li>用闲钱交易</li>
+<li>严格风险控制</li>
+
+</ul>
+<h3 id="q-期货交易需要多少钱">Q: 期货交易需要多少钱？</h3>
+<strong>A: 几千元就能开始。</strong>
+<p>以螺纹钢为例：</p>
+<ul><li>1 手 = 10 吨</li>
+<li>假设价格 3800 元/吨</li>
+<li>合约价值 = 3800 × 10 = 38000 元</li>
+<li>保证金比例约 10%</li>
+<li>做 1 手需要约 3800 元保证金</li>
+
+</ul>
+<p>但要注意：这 3800 元只是入场券，如果亏损超过这个数，还要补钱。</p>
+<h2 id="下一章预告">下一章预告</h2>
+<p>你已经知道期货是什么了。但期货市场里都有哪些人？你的对手是谁？</p>
+<p>下一章，我们学习 <strong>市场参与者</strong>：</p>
+<ul><li>套期保值者是谁？他们怎么操作？</li>
+<li>投机者是谁？你属于哪一类？</li>
+<li>为什么了解对手很重要？</li>
+
+</ul>
+<p>继续 → <a href="02-market-participants.html">市场参与者</a></p>
+            </div>
+
+            
+    <div class="nav-buttons">
+      <span></span>
+      <a href="/content/02-market-participants.html">市场参与者 →</a>
+    </div>
+  
+          </article>
+        </div>
+      </div>
+    
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>© 2026 AI + 期货量化交易教程</p>
+    </div>
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-python.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-bash.min.js"></script>
+</body>
+</html>

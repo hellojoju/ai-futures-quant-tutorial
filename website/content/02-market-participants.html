@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>市场参与者 - AI + 期货量化交易教程</title>
+  <meta name="description" content="学习期货量化交易 市场参与者 的完整教程">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+  <style>
+    :root {
+      --primary: #D97706;
+      --secondary: #059669;
+      --bg: #ffffff;
+      --bg-dark: #1f2937;
+      --text: #1f2937;
+      --text-dark: #f3f4f6;
+      --border: #e5e7eb;
+      --border-dark: #374151;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: var(--bg-dark);
+        --text: var(--text-dark);
+        --border: var(--border-dark);
+      }
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 1rem; }
+
+    nav {
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    nav .container {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      height: 64px;
+    }
+
+    nav a { text-decoration: none; color: var(--text); }
+    nav a:hover { color: var(--primary); }
+
+    .nav-links { display: flex; gap: 1.5rem; list-style: none; }
+    .nav-links a { font-weight: 500; }
+    .nav-links a.active { color: var(--primary); }
+
+    main { padding: 2rem 0; min-height: calc(100vh - 200px); }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+      font-size: 0.875rem;
+      font-weight: 500;
+    }
+
+    .badge-beginner { background: #dcfce7; color: #166534; }
+    .badge-intermediate { background: #fef3c7; color: #92400e; }
+    .badge-advanced { background: #fee2e2; color: #991b1b; }
+
+    .breadcrumb {
+      margin-bottom: 1rem;
+      font-size: 0.875rem;
+      color: #6b7280;
+    }
+
+    .breadcrumb a { color: var(--primary); text-decoration: none; }
+    .breadcrumb a:hover { text-decoration: underline; }
+
+    .meta {
+      margin-bottom: 1.5rem;
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .content {
+      max-width: 800px;
+    }
+
+    .content h1 { font-size: 2rem; margin-bottom: 1rem; color: var(--text); }
+    .content h2 { font-size: 1.5rem; margin-top: 2rem; margin-bottom: 1rem; color: var(--primary); border-bottom: 2px solid var(--primary); padding-bottom: 0.5rem; }
+    .content h3 { font-size: 1.25rem; margin-top: 1.5rem; margin-bottom: 0.75rem; }
+    .content h4 { font-size: 1.1rem; margin-top: 1.25rem; margin-bottom: 0.5rem; }
+
+    .content p { margin-bottom: 1rem; }
+
+    .content ul, .content ol { margin-bottom: 1rem; padding-left: 1.5rem; }
+    .content li { margin-bottom: 0.5rem; }
+
+    .content pre {
+      background: #1f2937;
+      color: #f3f4f6;
+      padding: 1rem;
+      border-radius: 0.5rem;
+      overflow-x: auto;
+      margin-bottom: 1rem;
+    }
+
+    .content code {
+      font-family: 'Monaco', 'Menlo', monospace;
+      font-size: 0.9rem;
+    }
+
+    .content :not(pre) > code {
+      background: #f3f4f6;
+      padding: 0.2rem 0.4rem;
+      border-radius: 0.25rem;
+      color: var(--primary);
+    }
+
+    .content blockquote {
+      border-left: 4px solid var(--primary);
+      padding-left: 1rem;
+      margin: 1rem 0;
+      color: #6b7280;
+      background: #f9fafb;
+      padding: 1rem;
+      border-radius: 0 0.5rem 0.5rem 0;
+    }
+
+    .content table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 1rem;
+    }
+
+    .content th, .content td {
+      border: 1px solid var(--border);
+      padding: 0.75rem;
+      text-align: left;
+    }
+
+    .content th {
+      background: #f9fafb;
+      font-weight: 600;
+    }
+
+    .content a { color: var(--primary); text-decoration: none; }
+    .content a:hover { text-decoration: underline; }
+
+    .content hr {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 2rem 0;
+    }
+
+    /* 布局 */
+    .layout-wrapper {
+      display: flex;
+      gap: 2rem;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .sidebar-toc {
+      width: 260px;
+      flex-shrink: 0;
+      position: sticky;
+      top: 80px;
+      height: calc(100vh - 100px);
+      overflow-y: auto;
+      padding-right: 1rem;
+    }
+
+    .sidebar-toc-inner {
+      background: #f9fafb;
+      padding: 1rem;
+      border-radius: 0.5rem;
+    }
+
+    .sidebar-toc h3 {
+      font-size: 1rem;
+      margin-bottom: 0.75rem;
+      color: var(--text);
+    }
+
+    .toc-list {
+      list-style: none;
+      padding: 0;
+    }
+
+    .toc-item {
+      margin-bottom: 0.5rem;
+    }
+
+    .toc-item a {
+      color: #6b7280;
+      text-decoration: none;
+      font-size: 0.875rem;
+    }
+
+    .toc-item a:hover {
+      color: var(--primary);
+    }
+
+    .toc-h3 { padding-left: 1rem; }
+    .toc-h4 { padding-left: 2rem; }
+
+    .main-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    /* 导航按钮 */
+    .nav-buttons {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 3rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .nav-buttons a {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.75rem 1.5rem;
+      background: var(--primary);
+      color: white;
+      border-radius: 0.5rem;
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .nav-buttons a:hover { background: #b45309; }
+
+    /* 响应式设计 */
+    @media (max-width: 1024px) {
+      .sidebar-toc {
+        display: none;
+      }
+    }
+
+    @media (max-width: 768px) {
+      nav .container {
+        flex-direction: column;
+        height: auto;
+        padding: 1rem;
+      }
+
+      .nav-links {
+        margin-top: 1rem;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+
+      .content h1 { font-size: 1.5rem; }
+      .content h2 { font-size: 1.25rem; }
+    }
+
+    /* Mermaid 图表 */
+    .mermaid {
+      background: #f9fafb;
+      padding: 1rem;
+      border-radius: 0.5rem;
+      margin-bottom: 1rem;
+      text-align: center;
+    }
+
+    footer {
+      background: #1f2937;
+      color: #f3f4f6;
+      padding: 2rem 0;
+      margin-top: 4rem;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="container">
+      <a href="/index.html" style="font-weight: bold; font-size: 1.25rem;">AI + 期货量化交易教程</a>
+      <ul class="nav-links">
+        <li><a href="/index.html">首页</a></li>
+        <li><a href="/content/modules.html">教程目录</a></li>
+        <li><a href="/content/appendix-varieties.html">品种速查</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main>
+    <div class="container">
+      
+      <div class="layout-wrapper">
+        
+      <aside class="sidebar-toc">
+        <div class="sidebar-toc-inner">
+          <h3>📑 目录</h3>
+          <ul class="toc-list"><li class="toc-item toc-h2"><a href="#为什么需要这个">为什么需要这个？</a></li><li class="toc-item toc-h2"><a href="#四类市场参与者">四类市场参与者</a></li><li class="toc-item toc-h2"><a href="#一-套期保值者">一、套期保值者</a></li><li class="toc-item toc-h3"><a href="#他们是谁">他们是谁？</a></li><li class="toc-item toc-h3"><a href="#他们怎么操作">他们怎么操作？</a></li><li class="toc-item toc-h3"><a href="#为什么这跟你有关系">为什么这跟你有关系？</a></li><li class="toc-item toc-h2"><a href="#二-投机者">二、投机者</a></li><li class="toc-item toc-h3"><a href="#他们是谁">他们是谁？</a></li><li class="toc-item toc-h3"><a href="#他们的目的是什么">他们的目的是什么？</a></li><li class="toc-item toc-h3"><a href="#投机者的特点">投机者的特点</a></li><li class="toc-item toc-h3"><a href="#散户能赚钱吗">散户能赚钱吗？</a></li><li class="toc-item toc-h3"><a href="#量化交易能改变什么">量化交易能改变什么？</a></li><li class="toc-item toc-h2"><a href="#三-套利者">三、套利者</a></li><li class="toc-item toc-h3"><a href="#他们是谁">他们是谁？</a></li><li class="toc-item toc-h3"><a href="#他们怎么赚钱">他们怎么赚钱？</a></li><li class="toc-item toc-h3"><a href="#套利者的作用">套利者的作用</a></li><li class="toc-item toc-h2"><a href="#四-做市商">四、做市商</a></li><li class="toc-item toc-h3"><a href="#他们是谁">他们是谁？</a></li><li class="toc-item toc-h3"><a href="#他们做什么">他们做什么？</a></li><li class="toc-item toc-h3"><a href="#做市商怎么赚钱">做市商怎么赚钱？</a></li><li class="toc-item toc-h2"><a href="#怎么看龙虎榜">怎么看龙虎榜？</a></li><li class="toc-item toc-h3"><a href="#在哪看">在哪看？</a></li><li class="toc-item toc-h3"><a href="#怎么解读">怎么解读？</a></li><li class="toc-item toc-h2"><a href="#try-it-now">🎯 Try It Now</a></li><li class="toc-item toc-h3"><a href="#练习-1-查看龙虎榜">练习 1：查看龙虎榜</a></li><li class="toc-item toc-h3"><a href="#练习-2-用-ai-分析">练习 2：用 AI 分析</a></li><li class="toc-item toc-h3"><a href="#练习-3-思考你的定位">练习 3：思考你的定位</a></li><li class="toc-item toc-h2"><a href="#常见问题">常见问题</a></li><li class="toc-item toc-h3"><a href="#q-散户能跟着机构做吗">Q: 散户能跟着机构做吗？</a></li><li class="toc-item toc-h3"><a href="#q-怎么判断多空力量对比">Q: 怎么判断多空力量对比？</a></li><li class="toc-item toc-h3"><a href="#q-量化交易和主观交易怎么选">Q: 量化交易和主观交易怎么选？</a></li><li class="toc-item toc-h2"><a href="#下一章预告">下一章预告</a></li></ul>
+        </div>
+      </aside>
+    
+        <div class="main-content">
+          <article>
+            <nav class="breadcrumb">
+              <a href="/index.html">首页</a> / <a href="/content/modules.html">教程</a> / 市场参与者
+            </nav>
+
+            <div class="meta">
+              <span class="badge badge-beginner">
+                🟢 初级
+              </span>
+            </div>
+
+            <div class="content">
+              <blockquote>🟢 <strong>初级</strong> | ⏱ 40 分钟</blockquote>
+<strong>你将学会：</strong> 知道期货市场里有哪些人，你的对手是谁，散户能赚钱吗。
+<h1>期货市场的参与者</h1>
+<h2 id="为什么需要这个">为什么需要这个？</h2>
+<p>了解市场参与者，就是了解你的对手。</p>
+<ul><li>如果你知道对手在想什么，你就占了先机</li>
+<li>如果你知道谁在主导市场，你就知道该跟随还是反向</li>
+
+</ul>
+<p>这一章，我们来认识期货市场里的各路人马。</p>
+<h2 id="四类市场参与者">四类市场参与者</h2>
+<p>期货市场主要有四类参与者：</p>
+<pre><code class="language-">┌─────────────────────────────────────────────────────┐
+│                  期货市场参与者                       │
+├─────────────────────────────────────────────────────┤
+│                                                     │
+│   ┌─────────────┐    ┌─────────────┐               │
+│   │ 套期保值者   │    │   投机者    │               │
+│   │  (企业)     │    │   (你)     │               │
+│   │   30%      │    │    60%     │               │
+│   └─────────────┘    └─────────────┘               │
+│                                                     │
+│   ┌─────────────┐    ┌─────────────┐               │
+│   │   套利者    │    │   做市商    │               │
+│   │   8%       │    │    2%      │               │
+│   └─────────────┘    └─────────────┘               │
+│                                                     │
+└─────────────────────────────────────────────────────┘
+</code></pre>
+<h2 id="一-套期保值者">一、套期保值者</h2>
+<h3 id="他们是谁">他们是谁？</h3>
+<p>套期保值者主要是<strong>实体企业</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>行业</th>
+<th>企业类型</th>
+<th>套保目的</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>钢铁</td>
+<td>钢厂、贸易商</td>
+<td>锁定铁矿石成本、螺纹钢售价</td>
+</tr>
+<tr>
+<td>农业</td>
+<td>农户、粮油企业</td>
+<td>锁定粮食售价、原料成本</td>
+</tr>
+<tr>
+<td>有色</td>
+<td>铜厂、铝厂</td>
+<td>锁定金属价格</td>
+</tr>
+<tr>
+<td>能源</td>
+<td>航空公司、电厂</td>
+<td>锁定燃油、煤炭成本</td>
+</tr>
+<tr>
+<td>金融</td>
+<td>银行、基金</td>
+<td>对冲利率、汇率风险</td>
+</tr>
+</tbody>
+</table>
+<h3 id="他们怎么操作">他们怎么操作？</h3>
+<strong>案例 1：钢厂</strong>
+<pre><code class="language-">钢厂情况：
+- 下个月要买 1 万吨铁矿石
+- 担心铁矿石价格上涨
+
+套保操作：
+- 现在：买入铁矿石期货
+- 下个月：
+  - 如果铁矿石涨了：期货赚钱，抵消现货多花的钱
+  - 如果铁矿石跌了：期货亏钱，但现货也省了
+- 结果：成本锁定了！
+</code></pre>
+<strong>案例 2：螺纹钢贸易商</strong>
+<pre><code class="language-">贸易商情况：
+- 库存有 5000 吨螺纹钢
+- 担心价格下跌，库存贬值
+
+套保操作：
+- 现在：卖出螺纹钢期货
+- 未来：
+  - 如果价格跌了：期货赚钱，抵消库存贬值
+  - 如果价格涨了：期货亏钱，但库存升值了
+- 结果：利润锁定了！
+</code></pre>
+<h3 id="为什么这跟你有关系">为什么这跟你有关系？</h3>
+<ul><li><strong>套保盘是市场的重要力量</strong></li>
+   </ul>
+<p>- 他们交易量大
+   - 他们的行为会影响价格</p>
+<ul><li><strong>理解他们，理解市场</strong></li>
+   </ul>
+<p>- 某品种突然大量卖出 → 可能是企业套保
+   - 某品种突然大量买入 → 可能是锁定成本</p>
+<ul><li><strong>你的对手可能是企业</strong></li>
+   </ul>
+<p>- 他们有现货优势
+   - 他们有信息优势
+   - 但他们的目标不是赚钱，而是锁定价格</p>
+<h2 id="二-投机者">二、投机者</h2>
+<h3 id="他们是谁">他们是谁？</h3>
+<p>投机者就是<strong>你和我</strong>这样的散户，还有私募、对冲基金等专业机构。</p>
+<h3 id="他们的目的是什么">他们的目的是什么？</h3>
+<strong>目的只有一个：赚取价差</strong>
+<ul><li>看涨 → 买入 → 涨了赚钱</li>
+<li>看跌 → 卖出 → 跌了赚钱</li>
+
+</ul>
+<h3 id="投机者的特点">投机者的特点</h3>
+<table>
+<thead>
+<tr>
+<th>特点</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>交易频繁</strong></td>
+<td>追求短期收益</td>
+</tr>
+<tr>
+<td><strong>风险偏好高</strong></td>
+<td>愿意承担风险换取收益</td>
+</tr>
+<tr>
+<td><strong>提供流动性</strong></td>
+<td>让套保者能顺利成交</td>
+</tr>
+<tr>
+<td><strong>承担风险</strong></td>
+<td>接受套保者转移的风险</td>
+</tr>
+</tbody>
+</table>
+<h3 id="散户能赚钱吗">散户能赚钱吗？</h3>
+<strong>残酷的现实：大部分散户亏钱</strong>
+<table>
+<thead>
+<tr>
+<th>参与者</th>
+<th>盈利比例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>散户</td>
+<td>约 10% 盈利</td>
+</tr>
+<tr>
+<td>专业机构</td>
+<td>约 50% 盈利</td>
+</tr>
+</tbody>
+</table>
+<strong>为什么散户容易亏？</strong>
+<ul><li><strong>信息不对称</strong> — 机构有更多数据和资源</li>
+<li><strong>资金劣势</strong> — 机构能扛，散户扛不住</li>
+<li><strong>情绪化</strong> — 追涨杀跌，频繁交易</li>
+<li><strong>缺乏系统</strong> — 没有稳定的交易策略</li>
+
+</ul>
+<h3 id="量化交易能改变什么">量化交易能改变什么？</h3>
+<strong>量化交易的优势：</strong>
+<table>
+<thead>
+<tr>
+<th>优势</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>纪律性</strong></td>
+<td>机器执行，不受情绪影响</td>
+</tr>
+<tr>
+<td><strong>可回测</strong></td>
+<td>先用历史数据验证策略</td>
+</tr>
+<tr>
+<td><strong>高效率</strong></td>
+<td>机器监控，自动执行</td>
+</tr>
+<tr>
+<td><strong>可规模化</strong></td>
+<td>一个策略可以多品种运行</td>
+</tr>
+</tbody>
+</table>
+<strong>但量化不是万能的：</strong>
+<ul><li>如果策略本身不行，量化只是加速亏损</li>
+<li>需要不断学习和优化</li>
+
+</ul>
+<h2 id="三-套利者">三、套利者</h2>
+<h3 id="他们是谁">他们是谁？</h3>
+<p>套利者是<strong>专业机构</strong>，利用价格差异赚取无风险收益。</p>
+<h3 id="他们怎么赚钱">他们怎么赚钱？</h3>
+<strong>案例：螺纹钢跨期套利</strong>
+<pre><code class="language-">假设：
+- 螺纹钢2505价格：3800 元
+- 螺纹钢2510价格：3950 元
+- 价差：150 元
+
+分析：
+- 正常情况下，两个合约价格应该接近
+- 150 元的价差可能过大
+- 未来价差可能缩小
+
+操作：
+- 买入 2505 合约（便宜的）
+- 卖出 2510 合约（贵的）
+
+结果（价差缩小到 50 元）：
+- 2505 涨了 50 元 → 赚 50
+- 2510 跌了 50 元 → 赚 50
+- 总共赚 100 元/吨
+</code></pre>
+<h3 id="套利者的作用">套利者的作用</h3>
+<ul><li>让价格回归合理水平</li>
+<li>提高市场效率</li>
+<li>增加市场流动性</li>
+
+</ul>
+<h2 id="四-做市商">四、做市商</h2>
+<h3 id="他们是谁">他们是谁？</h3>
+<p>做市商是<strong>交易所指定的机构</strong>，负责提供流动性。</p>
+<h3 id="他们做什么">他们做什么？</h3>
+<pre><code class="language-">做市商同时报两个价格：
+- 买入价：愿意以此价格买入
+- 卖出价：愿意以此价格卖出
+
+比如螺纹钢：
+- 买入价：3798 元
+- 卖出价：3802 元
+- 价差：4 元
+
+你在任何时刻都能：
+- 以 3802 元买入（卖给做市商）
+- 以 3798 元卖出（做市商买你的）
+</code></pre>
+<h3 id="做市商怎么赚钱">做市商怎么赚钱？</h3>
+<ul><li>买入价低，卖出价高</li>
+<li>赚取买卖价差</li>
+<li>只要交易量够大，差价也能赚钱</li>
+
+</ul>
+<h2 id="怎么看龙虎榜">怎么看龙虎榜？</h2>
+<strong>龙虎榜</strong>显示某品种的主力持仓情况。
+<h3 id="在哪看">在哪看？</h3>
+<table>
+<thead>
+<tr>
+<th>渠道</th>
+<th>网址/方法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>东方财富</td>
+<td>期货频道 → 持仓分析</td>
+</tr>
+<tr>
+<td>文华财经</td>
+<td>行情软件 → 持仓龙虎榜</td>
+</tr>
+<tr>
+<td>各交易所官网</td>
+<td>每日持仓排名</td>
+</tr>
+</tbody>
+</table>
+<h3 id="怎么解读">怎么解读？</h3>
+<pre><code class="language-">假设螺纹钢龙虎榜：
+
+多头前5名：
+1. 永安期货：10万手
+2. 中信期货：8万手
+3. ...
+
+空头前5名：
+1. 国泰君安：12万手
+2. 华泰期货：9万手
+3. ...
+
+解读：
+- 空头力量略强（12万 &gt; 10万）
+- 永安、中信是传统多头大户
+- 如果某席位突然大幅增仓/减仓，值得关注
+</code></pre>
+<h2 id="try-it-now">🎯 Try It Now</h2>
+<h3 id="练习-1-查看龙虎榜">练习 1：查看龙虎榜</h3>
+<ul><li>打开东方财富期货频道：http://futures.eastmoney.com/</li>
+<li>找到"持仓龙虎榜"或"持仓分析"</li>
+<li>查看螺纹钢的主力持仓</li>
+<li>记录：</li>
+   </ul>
+<p>- 多头第一名是谁？持仓多少？
+   - 空头第一名是谁？持仓多少？</p>
+<h3 id="练习-2-用-ai-分析">练习 2：用 AI 分析</h3>
+<p>向 AI 提问：</p>
+<pre><code class="language-">我正在学习期货市场参与者。请帮我理解：
+1. 套期保值者和投机者有什么区别？
+2. 为什么企业要做套期保值？
+3. 散户在期货市场有什么优势和劣势？
+</code></pre>
+<h3 id="练习-3-思考你的定位">练习 3：思考你的定位</h3>
+<p>回答以下问题：</p>
+<ul><li>你做期货的目的是什么？（赚钱/学习/挑战自己）</li>
+<li>你能承受多大的风险？</li>
+<li>你有多少时间可以花在交易上？</li>
+<li>你准备用什么策略？（主观/量化）</li>
+
+</ul>
+<h2 id="常见问题">常见问题</h2>
+<h3 id="q-散户能跟着机构做吗">Q: 散户能跟着机构做吗？</h3>
+<strong>A: 不建议简单跟随。</strong>
+<ul><li>机构的信息比你多</li>
+<li>机构的目标可能和你不同（套保 vs 投机）</li>
+<li>当你看到机构的持仓时，可能已经晚了</li>
+
+</ul>
+<h3 id="q-怎么判断多空力量对比">Q: 怎么判断多空力量对比？</h3>
+<strong>A: 看持仓量和成交量。</strong>
+<ul><li>持仓量增加 + 价格上涨 → 多头主动增仓，看多</li>
+<li>持仓量增加 + 价格下跌 → 空头主动增仓，看空</li>
+<li>持仓量减少 + 价格上涨 → 空头止损，短期看多</li>
+<li>持仓量减少 + 价格下跌 → 多头止损，短期看空</li>
+
+</ul>
+<h3 id="q-量化交易和主观交易怎么选">Q: 量化交易和主观交易怎么选？</h3>
+<strong>A: 根据你的情况选择。</strong>
+<table>
+<thead>
+<tr>
+<th>类型</th>
+<th>适合人群</th>
+<th>特点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>主观交易</td>
+<td>有交易经验、时间充裕</td>
+<td>灵活，依赖个人判断</td>
+</tr>
+<tr>
+<td>量化交易</td>
+<td>懂编程或愿意用 AI</td>
+<td>纪律性强，可回测</td>
+</tr>
+</tbody>
+</table>
+<p>本教程专注于<strong>量化交易 + AI 辅助</strong>。</p>
+<h2 id="下一章预告">下一章预告</h2>
+<p>你已经知道市场里有哪些人了。但企业做期货的真正目的是什么？套期保值到底怎么操作？</p>
+<p>下一章，我们深入学习 <strong>套期保值</strong>：</p>
+<ul><li>具体案例：螺纹钢贸易商怎么套保</li>
+<li>套保和投机的本质区别</li>
+<li>为什么理解套保对你很重要</li>
+
+</ul>
+<p>继续 → <a href="03-hedging.html">套期保值</a></p>
+            </div>
+
+            
+    <div class="nav-buttons">
+      <a href="/content/01-futures-basics.html">← 期货是什么</a>
+      <a href="/content/03-hedging.html">套期保值 →</a>
+    </div>
+  
+          </article>
+        </div>
+      </div>
+    
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>© 2026 AI + 期货量化交易教程</p>
+    </div>
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-python.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-bash.min.js"></script>
+</body>
+</html>

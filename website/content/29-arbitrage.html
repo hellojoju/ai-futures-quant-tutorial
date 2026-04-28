@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>套利策略 - AI + 期货量化交易教程</title>
+  <meta name="description" content="学习期货量化交易 套利策略 的完整教程">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+  <style>
+    :root {
+      --primary: #D97706;
+      --secondary: #059669;
+      --bg: #ffffff;
+      --bg-dark: #1f2937;
+      --text: #1f2937;
+      --text-dark: #f3f4f6;
+      --border: #e5e7eb;
+      --border-dark: #374151;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: var(--bg-dark);
+        --text: var(--text-dark);
+        --border: var(--border-dark);
+      }
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 1rem; }
+
+    nav {
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    nav .container {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      height: 64px;
+    }
+
+    nav a { text-decoration: none; color: var(--text); }
+    nav a:hover { color: var(--primary); }
+
+    .nav-links { display: flex; gap: 1.5rem; list-style: none; }
+    .nav-links a { font-weight: 500; }
+    .nav-links a.active { color: var(--primary); }
+
+    main { padding: 2rem 0; min-height: calc(100vh - 200px); }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+      font-size: 0.875rem;
+      font-weight: 500;
+    }
+
+    .badge-beginner { background: #dcfce7; color: #166534; }
+    .badge-intermediate { background: #fef3c7; color: #92400e; }
+    .badge-advanced { background: #fee2e2; color: #991b1b; }
+
+    .breadcrumb {
+      margin-bottom: 1rem;
+      font-size: 0.875rem;
+      color: #6b7280;
+    }
+
+    .breadcrumb a { color: var(--primary); text-decoration: none; }
+    .breadcrumb a:hover { text-decoration: underline; }
+
+    .meta {
+      margin-bottom: 1.5rem;
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .content {
+      max-width: 800px;
+    }
+
+    .content h1 { font-size: 2rem; margin-bottom: 1rem; color: var(--text); }
+    .content h2 { font-size: 1.5rem; margin-top: 2rem; margin-bottom: 1rem; color: var(--primary); border-bottom: 2px solid var(--primary); padding-bottom: 0.5rem; }
+    .content h3 { font-size: 1.25rem; margin-top: 1.5rem; margin-bottom: 0.75rem; }
+    .content h4 { font-size: 1.1rem; margin-top: 1.25rem; margin-bottom: 0.5rem; }
+
+    .content p { margin-bottom: 1rem; }
+
+    .content ul, .content ol { margin-bottom: 1rem; padding-left: 1.5rem; }
+    .content li { margin-bottom: 0.5rem; }
+
+    .content pre {
+      background: #1f2937;
+      color: #f3f4f6;
+      padding: 1rem;
+      border-radius: 0.5rem;
+      overflow-x: auto;
+      margin-bottom: 1rem;
+    }
+
+    .content code {
+      font-family: 'Monaco', 'Menlo', monospace;
+      font-size: 0.9rem;
+    }
+
+    .content :not(pre) > code {
+      background: #f3f4f6;
+      padding: 0.2rem 0.4rem;
+      border-radius: 0.25rem;
+      color: var(--primary);
+    }
+
+    .content blockquote {
+      border-left: 4px solid var(--primary);
+      padding-left: 1rem;
+      margin: 1rem 0;
+      color: #6b7280;
+      background: #f9fafb;
+      padding: 1rem;
+      border-radius: 0 0.5rem 0.5rem 0;
+    }
+
+    .content table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 1rem;
+    }
+
+    .content th, .content td {
+      border: 1px solid var(--border);
+      padding: 0.75rem;
+      text-align: left;
+    }
+
+    .content th {
+      background: #f9fafb;
+      font-weight: 600;
+    }
+
+    .content a { color: var(--primary); text-decoration: none; }
+    .content a:hover { text-decoration: underline; }
+
+    .content hr {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 2rem 0;
+    }
+
+    /* 布局 */
+    .layout-wrapper {
+      display: flex;
+      gap: 2rem;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .sidebar-toc {
+      width: 260px;
+      flex-shrink: 0;
+      position: sticky;
+      top: 80px;
+      height: calc(100vh - 100px);
+      overflow-y: auto;
+      padding-right: 1rem;
+    }
+
+    .sidebar-toc-inner {
+      background: #f9fafb;
+      padding: 1rem;
+      border-radius: 0.5rem;
+    }
+
+    .sidebar-toc h3 {
+      font-size: 1rem;
+      margin-bottom: 0.75rem;
+      color: var(--text);
+    }
+
+    .toc-list {
+      list-style: none;
+      padding: 0;
+    }
+
+    .toc-item {
+      margin-bottom: 0.5rem;
+    }
+
+    .toc-item a {
+      color: #6b7280;
+      text-decoration: none;
+      font-size: 0.875rem;
+    }
+
+    .toc-item a:hover {
+      color: var(--primary);
+    }
+
+    .toc-h3 { padding-left: 1rem; }
+    .toc-h4 { padding-left: 2rem; }
+
+    .main-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    /* 导航按钮 */
+    .nav-buttons {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 3rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .nav-buttons a {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.75rem 1.5rem;
+      background: var(--primary);
+      color: white;
+      border-radius: 0.5rem;
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .nav-buttons a:hover { background: #b45309; }
+
+    /* 响应式设计 */
+    @media (max-width: 1024px) {
+      .sidebar-toc {
+        display: none;
+      }
+    }
+
+    @media (max-width: 768px) {
+      nav .container {
+        flex-direction: column;
+        height: auto;
+        padding: 1rem;
+      }
+
+      .nav-links {
+        margin-top: 1rem;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+
+      .content h1 { font-size: 1.5rem; }
+      .content h2 { font-size: 1.25rem; }
+    }
+
+    /* Mermaid 图表 */
+    .mermaid {
+      background: #f9fafb;
+      padding: 1rem;
+      border-radius: 0.5rem;
+      margin-bottom: 1rem;
+      text-align: center;
+    }
+
+    footer {
+      background: #1f2937;
+      color: #f3f4f6;
+      padding: 2rem 0;
+      margin-top: 4rem;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="container">
+      <a href="/index.html" style="font-weight: bold; font-size: 1.25rem;">AI + 期货量化交易教程</a>
+      <ul class="nav-links">
+        <li><a href="/index.html">首页</a></li>
+        <li><a href="/content/modules.html">教程目录</a></li>
+        <li><a href="/content/appendix-varieties.html">品种速查</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main>
+    <div class="container">
+      
+      <div class="layout-wrapper">
+        
+      <aside class="sidebar-toc">
+        <div class="sidebar-toc-inner">
+          <h3>📑 目录</h3>
+          <ul class="toc-list"><li class="toc-item toc-h2"><a href="#什么是套利">什么是套利？</a></li><li class="toc-item toc-h2"><a href="#一-跨期套利">一、跨期套利</a></li><li class="toc-item toc-h3"><a href="#原理">原理</a></li><li class="toc-item toc-h3"><a href="#实现">实现</a></li><li class="toc-item toc-h2"><a href="#二-跨品种套利">二、跨品种套利</a></li><li class="toc-item toc-h3"><a href="#原理">原理</a></li><li class="toc-item toc-h3"><a href="#实现">实现</a></li><li class="toc-item toc-h2"><a href="#三-统计套利">三、统计套利</a></li><li class="toc-item toc-h3"><a href="#协整套利">协整套利</a></li><li class="toc-item toc-h2"><a href="#四-套利风险管理">四、套利风险管理</a></li><li class="toc-item toc-h3"><a href="#风险点">风险点</a></li><li class="toc-item toc-h3"><a href="#风险控制">风险控制</a></li><li class="toc-item toc-h2"><a href="#五-套利实战要点">五、套利实战要点</a></li><li class="toc-item toc-h3"><a href="#品种选择">品种选择</a></li><li class="toc-item toc-h3"><a href="#时机选择">时机选择</a></li><li class="toc-item toc-h2"><a href="#try-it-now">🎯 Try It Now</a></li><li class="toc-item toc-h3"><a href="#练习-1-计算跨期价差">练习 1：计算跨期价差</a></li><li class="toc-item toc-h3"><a href="#练习-2-检验协整关系">练习 2：检验协整关系</a></li><li class="toc-item toc-h3"><a href="#练习-3-理解套利风险">练习 3：理解套利风险</a></li><li class="toc-item toc-h2"><a href="#常见问题">常见问题</a></li><li class="toc-item toc-h3"><a href="#q-套利是无风险吗">Q: 套利是无风险吗？</a></li><li class="toc-item toc-h3"><a href="#q-小资金能做套利吗">Q: 小资金能做套利吗？</a></li><li class="toc-item toc-h3"><a href="#q-如何找到套利机会">Q: 如何找到套利机会？</a></li><li class="toc-item toc-h2"><a href="#阶段三完成">阶段三完成</a></li></ul>
+        </div>
+      </aside>
+    
+        <div class="main-content">
+          <article>
+            <nav class="breadcrumb">
+              <a href="/index.html">首页</a> / <a href="/content/modules.html">教程</a> / 套利策略
+            </nav>
+
+            <div class="meta">
+              <span class="badge badge-advanced">
+                🔴 高级
+              </span>
+            </div>
+
+            <div class="content">
+              <blockquote>🔴 <strong>高级</strong> | ⏱ 90 分钟</blockquote>
+<strong>你将学会：</strong> 理解套利原理，学习跨期套利、跨品种套利和统计套利的实现方法。
+<h1>套利策略</h1>
+<h2 id="什么是套利">什么是套利？</h2>
+<pre><code class="language-">套利 = 利用价格不合理关系获利
+
+核心思想：
+- 相关品种价格应该有稳定关系
+- 当关系偏离时，买低估、卖高估
+- 等待价格关系恢复正常时获利
+
+特点：
+- 风险相对较低（对冲后）
+- 收益相对稳定
+- 需要同时操作多个品种
+</code></pre>
+<h2 id="一-跨期套利">一、跨期套利</h2>
+<h3 id="原理">原理</h3>
+<pre><code class="language-">跨期套利 = 同一品种不同月份合约之间的套利
+
+例子：
+- 螺纹钢05合约：3800
+- 螺纹钢10合约：3900
+- 价差：100元
+
+如果认为价差过大：
+- 买05合约
+- 卖10合约
+- 等价差缩小平仓获利
+</code></pre>
+<h3 id="实现">实现</h3>
+<pre><code class="language-python">&quot;&quot;&quot;
+跨期套利
+文件：arbitrage.py
+&quot;&quot;&quot;
+
+import pandas as pd
+import numpy as np
+
+class InterperiodArbitrage:
+    &quot;&quot;&quot;跨期套利&quot;&quot;&quot;
+    
+    def __init__(self, near_symbol, far_symbol, spread_threshold=50):
+        &quot;&quot;&quot;
+        参数：
+        - near_symbol: 近月合约代码
+        - far_symbol: 远月合约代码
+        - spread_threshold: 价差阈值
+        &quot;&quot;&quot;
+        self.near_symbol = near_symbol
+        self.far_symbol = far_symbol
+        self.spread_threshold = spread_threshold
+    
+    def calculate_spread(self, near_df, far_df):
+        &quot;&quot;&quot;
+        计算价差
+        
+        参数：
+        - near_df: 近月合约数据
+        - far_df: 远月合约数据
+        &quot;&quot;&quot;
+        # 合并数据
+        merged = pd.merge(
+            near_df[[&#039;日期&#039;, &#039;收盘价&#039;]],
+            far_df[[&#039;日期&#039;, &#039;收盘价&#039;]],
+            on=&#039;日期&#039;,
+            suffixes=(&#039;_近月&#039;, &#039;_远月&#039;)
+        )
+        
+        # 计算价差
+        merged[&#039;价差&#039;] = merged[&#039;收盘价_近月&#039;] - merged[&#039;收盘价_远月&#039;]
+        merged[&#039;价差_MA&#039;] = merged[&#039;价差&#039;].rolling(window=20).mean()
+        merged[&#039;价差_STD&#039;] = merged[&#039;价差&#039;].rolling(window=20).std()
+        
+        return merged
+    
+    def generate_signals(self, spread_df):
+        &quot;&quot;&quot;生成套利信号&quot;&quot;&quot;
+        spread_df = spread_df.copy()
+        
+        # 价差标准化
+        spread_df[&#039;Z值&#039;] = (spread_df[&#039;价差&#039;] - spread_df[&#039;价差_MA&#039;]) / spread_df[&#039;价差_STD&#039;]
+        
+        signals = []
+        
+        for i in range(len(spread_df)):
+            z = spread_df[&#039;Z值&#039;].iloc[i]
+            
+            if pd.isna(z):
+                signals.append(&#039;持有&#039;)
+            elif z &gt; 2:
+                # 价差过大，做空价差（卖近月，买远月）
+                signals.append(&#039;卖近买远&#039;)
+            elif z &lt; -2:
+                # 价差过小，做多价差（买近月，卖远月）
+                signals.append(&#039;买近卖远&#039;)
+            else:
+                signals.append(&#039;持有&#039;)
+        
+        spread_df[&#039;信号&#039;] = signals
+        return spread_df
+</code></pre>
+<h2 id="二-跨品种套利">二、跨品种套利</h2>
+<h3 id="原理">原理</h3>
+<pre><code class="language-">跨品种套利 = 相关品种之间的套利
+
+常见组合：
+- 螺纹钢 vs 热卷（同属钢材）
+- 豆粕 vs 豆油（同源产品）
+- 螺纹钢 vs 铁矿石（产业链上下游）
+</code></pre>
+<h3 id="实现">实现</h3>
+<pre><code class="language-python">class CrossVarietyArbitrage:
+    &quot;&quot;&quot;跨品种套利&quot;&quot;&quot;
+    
+    def __init__(self, symbol_a, symbol_b, ratio_range=None):
+        &quot;&quot;&quot;
+        参数：
+        - symbol_a: 品种A代码
+        - symbol_b: 品种B代码
+        - ratio_range: 比值合理范围 (下限, 上限)
+        &quot;&quot;&quot;
+        self.symbol_a = symbol_a
+        self.symbol_b = symbol_b
+        self.ratio_range = ratio_range or (0.9, 1.1)
+    
+    def calculate_ratio(self, df_a, df_b):
+        &quot;&quot;&quot;计算价格比值&quot;&quot;&quot;
+        merged = pd.merge(
+            df_a[[&#039;日期&#039;, &#039;收盘价&#039;]],
+            df_b[[&#039;日期&#039;, &#039;收盘价&#039;]],
+            on=&#039;日期&#039;,
+            suffixes=(&#039;_A&#039;, &#039;_B&#039;)
+        )
+        
+        # 价格比值
+        merged[&#039;比值&#039;] = merged[&#039;收盘价_A&#039;] / merged[&#039;收盘价_B&#039;]
+        
+        # 比值统计
+        merged[&#039;比值_MA&#039;] = merged[&#039;比值&#039;].rolling(window=20).mean()
+        merged[&#039;比值_STD&#039;] = merged[&#039;比值&#039;].rolling(window=20).std()
+        
+        return merged
+    
+    def generate_signals(self, ratio_df):
+        &quot;&quot;&quot;生成套利信号&quot;&quot;&quot;
+        ratio_df = ratio_df.copy()
+        
+        # 比值标准化
+        ratio_df[&#039;Z值&#039;] = (ratio_df[&#039;比值&#039;] - ratio_df[&#039;比值_MA&#039;]) / ratio_df[&#039;比值_STD&#039;]
+        
+        signals = []
+        
+        for i in range(len(ratio_df)):
+            z = ratio_df[&#039;Z值&#039;].iloc[i]
+            
+            if pd.isna(z):
+                signals.append(&#039;持有&#039;)
+            elif z &gt; 2:
+                # 比值过大，卖A买B
+                signals.append(f&#039;卖{self.symbol_a}买{self.symbol_b}&#039;)
+            elif z &lt; -2:
+                # 比值过小，买A卖B
+                signals.append(f&#039;买{self.symbol_a}卖{self.symbol_b}&#039;)
+            else:
+                signals.append(&#039;持有&#039;)
+        
+        ratio_df[&#039;信号&#039;] = signals
+        return ratio_df
+
+
+class SteelArbitrage:
+    &quot;&quot;&quot;钢材套利（螺纹钢 vs 热卷）&quot;&quot;&quot;
+    
+    def __init__(self):
+        self.strategy = CrossVarietyArbitrage(&#039;RB&#039;, &#039;HC&#039;)
+    
+    def run(self, rb_df, hc_df):
+        &quot;&quot;&quot;运行套利策略&quot;&quot;&quot;
+        ratio_df = self.strategy.calculate_ratio(rb_df, hc_df)
+        signals = self.strategy.generate_signals(ratio_df)
+        return signals
+</code></pre>
+<h2 id="三-统计套利">三、统计套利</h2>
+<h3 id="协整套利">协整套利</h3>
+<pre><code class="language-python">&quot;&quot;&quot;
+协整套利
+&quot;&quot;&quot;
+
+from statsmodels.tsa.stattools import coint
+
+class CointegrationArbitrage:
+    &quot;&quot;&quot;协整套利&quot;&quot;&quot;
+    
+    def __init__(self, significance=0.05):
+        &quot;&quot;&quot;
+        参数：
+        - significance: 协整检验显著性水平
+        &quot;&quot;&quot;
+        self.significance = significance
+    
+    def test_cointegration(self, series_a, series_b):
+        &quot;&quot;&quot;
+        检验协整关系
+        
+        参数：
+        - series_a: 价格序列A
+        - series_b: 价格序列B
+        
+        返回：
+        - 是否协整
+        - 协整系数
+        &quot;&quot;&quot;
+        score, pvalue, _ = coint(series_a, series_b)
+        
+        is_cointegrated = pvalue &lt; self.significance
+        
+        return is_cointegrated, pvalue
+    
+    def calculate_spread(self, series_a, series_b, window=20):
+        &quot;&quot;&quot;
+        计算价差（基于回归）
+        &quot;&quot;&quot;
+        from sklearn.linear_model import LinearRegression
+        
+        # 滚动回归
+        spreads = []
+        
+        for i in range(window, len(series_a)):
+            y = series_a.iloc[i-window:i].values
+            X = series_b.iloc[i-window:i].values.reshape(-1, 1)
+            
+            model = LinearRegression()
+            model.fit(X, y)
+            
+            # 计算残差（价差）
+            predicted = model.predict([[series_b.iloc[i]]])[0]
+            spread = series_a.iloc[i] - predicted
+            spreads.append(spread)
+        
+        return pd.Series(spreads, index=series_a.index[window:])
+    
+    def generate_signals(self, spread):
+        &quot;&quot;&quot;生成信号&quot;&quot;&quot;
+        # 标准化
+        mean = spread.rolling(window=20).mean()
+        std = spread.rolling(window=20).std()
+        z_score = (spread - mean) / std
+        
+        signals = []
+        
+        for z in z_score:
+            if pd.isna(z):
+                signals.append(&#039;持有&#039;)
+            elif z &gt; 2:
+                signals.append(&#039;卖A买B&#039;)
+            elif z &lt; -2:
+                signals.append(&#039;买A卖B&#039;)
+            else:
+                signals.append(&#039;持有&#039;)
+        
+        return signals
+</code></pre>
+<h2 id="四-套利风险管理">四、套利风险管理</h2>
+<h3 id="风险点">风险点</h3>
+<pre><code class="language-">套利风险：
+
+1. 基差风险
+   - 价格关系没有回归
+   - 甚至继续扩大
+
+2. 执行风险
+   - 两边下单时间差
+   - 一边成交，一边没成交
+
+3. 流动性风险
+   - 某一边合约流动性差
+   - 无法及时平仓
+
+4. 保证金风险
+   - 两边都需要保证金
+   - 资金占用大
+</code></pre>
+<h3 id="风险控制">风险控制</h3>
+<pre><code class="language-python">class ArbitrageRiskManager:
+    &quot;&quot;&quot;套利风险管理&quot;&quot;&quot;
+    
+    def __init__(self, max_spread_risk=0.1, stop_loss_ratio=0.05):
+        &quot;&quot;&quot;
+        参数：
+        - max_spread_risk: 最大价差风险
+        - stop_loss_ratio: 止损比例
+        &quot;&quot;&quot;
+        self.max_spread_risk = max_spread_risk
+        self.stop_loss_ratio = stop_loss_ratio
+    
+    def check_entry(self, spread, mean_spread, std_spread):
+        &quot;&quot;&quot;
+        检查是否可以入场
+        
+        返回：
+        - 是否可以入场
+        - 原因
+        &quot;&quot;&quot;
+        # 计算Z值
+        z = (spread - mean_spread) / std_spread
+        
+        # 检查偏离程度
+        if abs(z) &lt; 1.5:
+            return False, &quot;偏离程度不够&quot;
+        
+        # 检查历史波动
+        if std_spread / mean_spread &gt; self.max_spread_risk:
+            return False, &quot;价差波动过大&quot;
+        
+        return True, &quot;可以入场&quot;
+    
+    def set_stop_loss(self, entry_spread, direction):
+        &quot;&quot;&quot;
+        设置止损
+        
+        参数：
+        - entry_spread: 入场价差
+        - direction: 方向（1做多价差，-1做空价差）
+        &quot;&quot;&quot;
+        if direction == 1:
+            stop_loss = entry_spread * (1 - self.stop_loss_ratio)
+        else:
+            stop_loss = entry_spread * (1 + self.stop_loss_ratio)
+        
+        return stop_loss
+</code></pre>
+<h2 id="五-套利实战要点">五、套利实战要点</h2>
+<h3 id="品种选择">品种选择</h3>
+<pre><code class="language-">选择套利品种的原则：
+
+1. 相关性高
+   - 同产业链
+   - 同原料
+   - 同用途
+
+2. 流动性好
+   - 两边都是主力合约
+   - 成交量大
+
+3. 价差稳定
+   - 历史上价差有均值回归特征
+   - 不是单边扩大或缩小
+</code></pre>
+<h3 id="时机选择">时机选择</h3>
+<pre><code class="language-">套利时机：
+
+1. 价差偏离均值
+   - Z值 &gt; 2 或 &lt; -2
+
+2. 季节性因素
+   - 某些季节价差规律性变化
+
+3. 事件驱动
+   - 突发事件导致价差异常
+
+4. 交割月临近
+   - 近月和远月价差收敛
+</code></pre>
+<h2 id="try-it-now">🎯 Try It Now</h2>
+<h3 id="练习-1-计算跨期价差">练习 1：计算跨期价差</h3>
+<pre><code class="language-python">from arbitrage import InterperiodArbitrage
+
+# 假设有近月和远月数据
+strategy = InterperiodArbitrage(&#039;RB2505&#039;, &#039;RB2510&#039;)
+spread_df = strategy.calculate_spread(near_df, far_df)
+signals = strategy.generate_signals(spread_df)
+
+print(signals[[&#039;日期&#039;, &#039;价差&#039;, &#039;Z值&#039;, &#039;信号&#039;]].tail())
+</code></pre>
+<h3 id="练习-2-检验协整关系">练习 2：检验协整关系</h3>
+<pre><code class="language-python">from arbitrage import CointegrationArbitrage
+
+arb = CointegrationArbitrage()
+is_coint, pvalue = arb.test_cointegration(rb_df[&#039;收盘价&#039;], hc_df[&#039;收盘价&#039;])
+
+print(f&quot;是否协整: {is_coint}&quot;)
+print(f&quot;P值: {pvalue}&quot;)
+</code></pre>
+<h3 id="练习-3-理解套利风险">练习 3：理解套利风险</h3>
+<pre><code class="language-">请向AI解释：
+
+1. 套利和投机的区别是什么？
+2. 套利有哪些风险？
+3. 如何控制套利风险？
+</code></pre>
+<h2 id="常见问题">常见问题</h2>
+<h3 id="q-套利是无风险吗">Q: 套利是无风险吗？</h3>
+<strong>A: 不是无风险，只是风险相对较低。</strong>
+<ul><li>价差可能继续扩大</li>
+<li>执行可能出问题</li>
+<li>需要严格风控</li>
+
+</ul>
+<h3 id="q-小资金能做套利吗">Q: 小资金能做套利吗？</h3>
+<strong>A: 可以，但要注意：</strong>
+<ul><li>需要同时操作两边</li>
+<li>两边都要保证金</li>
+<li>资金要求相对较高</li>
+
+</ul>
+<h3 id="q-如何找到套利机会">Q: 如何找到套利机会？</h3>
+<strong>A: 持续监控：</strong>
+<ul><li>关注相关品种价差</li>
+<li>计算价差统计特征</li>
+<li>发现偏离时行动</li>
+
+</ul>
+<h2 id="阶段三完成">阶段三完成</h2>
+<p>恭喜你完成了<strong>进阶篇</strong>的全部学习！</p>
+<p>你已经掌握了：</p>
+<ul><li>基本面量化</li>
+<li>风险管理</li>
+<li>机器学习应用</li>
+<li>自动化交易系统</li>
+<li>策略优化进阶</li>
+<li>实盘数据分析</li>
+<li>CTA策略精讲</li>
+<li>套利策略</li>
+
+</ul>
+<p>下一步，进入<strong>专业篇</strong>，学习更专业的内容：</p>
+<ul><li>程序化交易接口</li>
+<li>高频交易基础</li>
+<li>量化研究方法</li>
+<li>AI深度应用</li>
+
+</ul>
+<p>继续 → <a href="30-api-trading.html">程序化交易接口</a></p>
+            </div>
+
+            
+    <div class="nav-buttons">
+      <a href="/content/28-cta-strategies.html">← CTA策略精讲</a>
+      <a href="/content/30-api-trading.html">程序化交易接口 →</a>
+    </div>
+  
+          </article>
+        </div>
+      </div>
+    
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>© 2026 AI + 期货量化交易教程</p>
+    </div>
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-python.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-bash.min.js"></script>
+</body>
+</html>

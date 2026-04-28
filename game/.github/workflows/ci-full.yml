@@ -1,0 +1,48 @@
+name: CI Full Gate
+
+on:
+  workflow_dispatch:
+  pull_request:
+  push:
+    branches:
+      - main
+
+jobs:
+  full-gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Run quick gate
+        run: npm run ci:quick
+
+      - name: Run alpha gate
+        run: npm run ci:run-alpha
+
+      - name: Run beta gate
+        run: npm run ci:run-beta
+
+      - name: Guest upgrade
+        run: npm run test:guest-upgrade
+
+      - name: Guest cleanup
+        run: npm run test:guest-cleanup
+
+      - name: Trading idempotency
+        run: npm run test:trading-idempotency
+

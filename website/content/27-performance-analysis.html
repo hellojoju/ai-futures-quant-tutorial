@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>实盘数据分析 - AI + 期货量化交易教程</title>
+  <meta name="description" content="学习期货量化交易 实盘数据分析 的完整教程">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+  <style>
+    :root {
+      --primary: #D97706;
+      --secondary: #059669;
+      --bg: #ffffff;
+      --bg-dark: #1f2937;
+      --text: #1f2937;
+      --text-dark: #f3f4f6;
+      --border: #e5e7eb;
+      --border-dark: #374151;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: var(--bg-dark);
+        --text: var(--text-dark);
+        --border: var(--border-dark);
+      }
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 1rem; }
+
+    nav {
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    nav .container {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      height: 64px;
+    }
+
+    nav a { text-decoration: none; color: var(--text); }
+    nav a:hover { color: var(--primary); }
+
+    .nav-links { display: flex; gap: 1.5rem; list-style: none; }
+    .nav-links a { font-weight: 500; }
+    .nav-links a.active { color: var(--primary); }
+
+    main { padding: 2rem 0; min-height: calc(100vh - 200px); }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+      font-size: 0.875rem;
+      font-weight: 500;
+    }
+
+    .badge-beginner { background: #dcfce7; color: #166534; }
+    .badge-intermediate { background: #fef3c7; color: #92400e; }
+    .badge-advanced { background: #fee2e2; color: #991b1b; }
+
+    .breadcrumb {
+      margin-bottom: 1rem;
+      font-size: 0.875rem;
+      color: #6b7280;
+    }
+
+    .breadcrumb a { color: var(--primary); text-decoration: none; }
+    .breadcrumb a:hover { text-decoration: underline; }
+
+    .meta {
+      margin-bottom: 1.5rem;
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .content {
+      max-width: 800px;
+    }
+
+    .content h1 { font-size: 2rem; margin-bottom: 1rem; color: var(--text); }
+    .content h2 { font-size: 1.5rem; margin-top: 2rem; margin-bottom: 1rem; color: var(--primary); border-bottom: 2px solid var(--primary); padding-bottom: 0.5rem; }
+    .content h3 { font-size: 1.25rem; margin-top: 1.5rem; margin-bottom: 0.75rem; }
+    .content h4 { font-size: 1.1rem; margin-top: 1.25rem; margin-bottom: 0.5rem; }
+
+    .content p { margin-bottom: 1rem; }
+
+    .content ul, .content ol { margin-bottom: 1rem; padding-left: 1.5rem; }
+    .content li { margin-bottom: 0.5rem; }
+
+    .content pre {
+      background: #1f2937;
+      color: #f3f4f6;
+      padding: 1rem;
+      border-radius: 0.5rem;
+      overflow-x: auto;
+      margin-bottom: 1rem;
+    }
+
+    .content code {
+      font-family: 'Monaco', 'Menlo', monospace;
+      font-size: 0.9rem;
+    }
+
+    .content :not(pre) > code {
+      background: #f3f4f6;
+      padding: 0.2rem 0.4rem;
+      border-radius: 0.25rem;
+      color: var(--primary);
+    }
+
+    .content blockquote {
+      border-left: 4px solid var(--primary);
+      padding-left: 1rem;
+      margin: 1rem 0;
+      color: #6b7280;
+      background: #f9fafb;
+      padding: 1rem;
+      border-radius: 0 0.5rem 0.5rem 0;
+    }
+
+    .content table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 1rem;
+    }
+
+    .content th, .content td {
+      border: 1px solid var(--border);
+      padding: 0.75rem;
+      text-align: left;
+    }
+
+    .content th {
+      background: #f9fafb;
+      font-weight: 600;
+    }
+
+    .content a { color: var(--primary); text-decoration: none; }
+    .content a:hover { text-decoration: underline; }
+
+    .content hr {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 2rem 0;
+    }
+
+    /* 布局 */
+    .layout-wrapper {
+      display: flex;
+      gap: 2rem;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .sidebar-toc {
+      width: 260px;
+      flex-shrink: 0;
+      position: sticky;
+      top: 80px;
+      height: calc(100vh - 100px);
+      overflow-y: auto;
+      padding-right: 1rem;
+    }
+
+    .sidebar-toc-inner {
+      background: #f9fafb;
+      padding: 1rem;
+      border-radius: 0.5rem;
+    }
+
+    .sidebar-toc h3 {
+      font-size: 1rem;
+      margin-bottom: 0.75rem;
+      color: var(--text);
+    }
+
+    .toc-list {
+      list-style: none;
+      padding: 0;
+    }
+
+    .toc-item {
+      margin-bottom: 0.5rem;
+    }
+
+    .toc-item a {
+      color: #6b7280;
+      text-decoration: none;
+      font-size: 0.875rem;
+    }
+
+    .toc-item a:hover {
+      color: var(--primary);
+    }
+
+    .toc-h3 { padding-left: 1rem; }
+    .toc-h4 { padding-left: 2rem; }
+
+    .main-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    /* 导航按钮 */
+    .nav-buttons {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 3rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .nav-buttons a {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.75rem 1.5rem;
+      background: var(--primary);
+      color: white;
+      border-radius: 0.5rem;
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .nav-buttons a:hover { background: #b45309; }
+
+    /* 响应式设计 */
+    @media (max-width: 1024px) {
+      .sidebar-toc {
+        display: none;
+      }
+    }
+
+    @media (max-width: 768px) {
+      nav .container {
+        flex-direction: column;
+        height: auto;
+        padding: 1rem;
+      }
+
+      .nav-links {
+        margin-top: 1rem;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+
+      .content h1 { font-size: 1.5rem; }
+      .content h2 { font-size: 1.25rem; }
+    }
+
+    /* Mermaid 图表 */
+    .mermaid {
+      background: #f9fafb;
+      padding: 1rem;
+      border-radius: 0.5rem;
+      margin-bottom: 1rem;
+      text-align: center;
+    }
+
+    footer {
+      background: #1f2937;
+      color: #f3f4f6;
+      padding: 2rem 0;
+      margin-top: 4rem;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="container">
+      <a href="/index.html" style="font-weight: bold; font-size: 1.25rem;">AI + 期货量化交易教程</a>
+      <ul class="nav-links">
+        <li><a href="/index.html">首页</a></li>
+        <li><a href="/content/modules.html">教程目录</a></li>
+        <li><a href="/content/appendix-varieties.html">品种速查</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main>
+    <div class="container">
+      
+      <div class="layout-wrapper">
+        
+      <aside class="sidebar-toc">
+        <div class="sidebar-toc-inner">
+          <h3>📑 目录</h3>
+          <ul class="toc-list"><li class="toc-item toc-h2"><a href="#一-交易记录分析">一、交易记录分析</a></li><li class="toc-item toc-h3"><a href="#数据收集">数据收集</a></li><li class="toc-item toc-h3"><a href="#盈亏曲线绘制">盈亏曲线绘制</a></li><li class="toc-item toc-h2"><a href="#二-策略表现评估">二、策略表现评估</a></li><li class="toc-item toc-h3"><a href="#关键指标">关键指标</a></li><li class="toc-item toc-h2"><a href="#三-改进方向识别">三、改进方向识别</a></li><li class="toc-item toc-h3"><a href="#问题诊断">问题诊断</a></li><li class="toc-item toc-h3"><a href="#用ai分析">用AI分析</a></li><li class="toc-item toc-h2"><a href="#四-持续改进计划">四、持续改进计划</a></li><li class="toc-item toc-h3"><a href="#改进记录">改进记录</a></li><li class="toc-item toc-h2"><a href="#try-it-now">🎯 Try It Now</a></li><li class="toc-item toc-h3"><a href="#练习-1-分析交易记录">练习 1：分析交易记录</a></li><li class="toc-item toc-h3"><a href="#练习-2-评估策略表现">练习 2：评估策略表现</a></li><li class="toc-item toc-h3"><a href="#练习-3-诊断问题">练习 3：诊断问题</a></li><li class="toc-item toc-h2"><a href="#常见问题">常见问题</a></li><li class="toc-item toc-h3"><a href="#q-多久分析一次交易记录">Q: 多久分析一次交易记录？</a></li><li class="toc-item toc-h3"><a href="#q-交易记录需要记录什么">Q: 交易记录需要记录什么？</a></li><li class="toc-item toc-h3"><a href="#q-分析后如何改进">Q: 分析后如何改进？</a></li><li class="toc-item toc-h2"><a href="#阶段三小结">阶段三小结</a></li></ul>
+        </div>
+      </aside>
+    
+        <div class="main-content">
+          <article>
+            <nav class="breadcrumb">
+              <a href="/index.html">首页</a> / <a href="/content/modules.html">教程</a> / 实盘数据分析
+            </nav>
+
+            <div class="meta">
+              <span class="badge badge-advanced">
+                🔴 高级
+              </span>
+            </div>
+
+            <div class="content">
+              <blockquote>🔴 <strong>高级</strong> | ⏱ 75 分钟</blockquote>
+<strong>你将学会：</strong> 分析实盘交易数据，评估策略表现，识别改进方向。
+<h1>实盘数据分析</h1>
+<h2 id="一-交易记录分析">一、交易记录分析</h2>
+<h3 id="数据收集">数据收集</h3>
+<pre><code class="language-python">&quot;&quot;&quot;
+交易记录分析
+文件：trade_analysis.py
+&quot;&quot;&quot;
+
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+from datetime import datetime
+
+class TradeAnalyzer:
+    &quot;&quot;&quot;交易记录分析&quot;&quot;&quot;
+    
+    def __init__(self, trade_file=&#039;trades.csv&#039;):
+        &quot;&quot;&quot;
+        参数：
+        - trade_file: 交易记录文件
+        &quot;&quot;&quot;
+        self.trades = pd.read_csv(trade_file)
+        self.trades[&#039;日期&#039;] = pd.to_datetime(self.trades[&#039;日期&#039;])
+    
+    def basic_statistics(self):
+        &quot;&quot;&quot;基础统计&quot;&quot;&quot;
+        print(&quot;=&quot; * 60)
+        print(&quot;交易统计&quot;)
+        print(&quot;=&quot; * 60)
+        
+        # 总交易次数
+        total = len(self.trades)
+        print(f&quot;总交易次数: {total}&quot;)
+        
+        # 盈利交易
+        profitable = self.trades[self.trades[&#039;盈亏&#039;] &gt; 0]
+        loss = self.trades[self.trades[&#039;盈亏&#039;] &lt;= 0]
+        
+        print(f&quot;盈利次数: {len(profitable)}&quot;)
+        print(f&quot;亏损次数: {len(loss)}&quot;)
+        
+        # 胜率
+        win_rate = len(profitable) / total * 100 if total &gt; 0 else 0
+        print(f&quot;胜率: {win_rate:.2f}%&quot;)
+        
+        # 平均盈亏
+        avg_profit = profitable[&#039;盈亏&#039;].mean() if len(profitable) &gt; 0 else 0
+        avg_loss = loss[&#039;盈亏&#039;].mean() if len(loss) &gt; 0 else 0
+        print(f&quot;平均盈利: {avg_profit:.2f}&quot;)
+        print(f&quot;平均亏损: {avg_loss:.2f}&quot;)
+        
+        # 盈亏比
+        profit_loss_ratio = abs(avg_profit / avg_loss) if avg_loss != 0 else 0
+        print(f&quot;盈亏比: {profit_loss_ratio:.2f}&quot;)
+        
+        # 总盈亏
+        total_profit = self.trades[&#039;盈亏&#039;].sum()
+        print(f&quot;总盈亏: {total_profit:.2f}&quot;)
+        
+        return {
+            &#039;总交易次数&#039;: total,
+            &#039;盈利次数&#039;: len(profitable),
+            &#039;亏损次数&#039;: len(loss),
+            &#039;胜率&#039;: win_rate,
+            &#039;平均盈利&#039;: avg_profit,
+            &#039;平均亏损&#039;: avg_loss,
+            &#039;盈亏比&#039;: profit_loss_ratio,
+            &#039;总盈亏&#039;: total_profit
+        }
+    
+    def time_analysis(self):
+        &quot;&quot;&quot;时间分析&quot;&quot;&quot;
+        print(&quot;\n&quot; + &quot;=&quot; * 60)
+        print(&quot;时间分析&quot;)
+        print(&quot;=&quot; * 60)
+        
+        # 按月份统计
+        self.trades[&#039;月份&#039;] = self.trades[&#039;日期&#039;].dt.to_period(&#039;M&#039;)
+        monthly = self.trades.groupby(&#039;月份&#039;).agg({
+            &#039;盈亏&#039;: [&#039;sum&#039;, &#039;count&#039;]
+        })
+        
+        print(&quot;\n月度统计:&quot;)
+        print(monthly)
+        
+        # 按星期统计
+        self.trades[&#039;星期&#039;] = self.trades[&#039;日期&#039;].dt.dayofweek
+        weekday_names = [&#039;周一&#039;, &#039;周二&#039;, &#039;周三&#039;, &#039;周四&#039;, &#039;周五&#039;, &#039;周六&#039;, &#039;周日&#039;]
+        
+        weekday_stats = self.trades.groupby(&#039;星期&#039;).agg({
+            &#039;盈亏&#039;: [&#039;sum&#039;, &#039;count&#039;, lambda x: (x &gt; 0).sum() / len(x) * 100]
+        })
+        
+        print(&quot;\n按星期统计:&quot;)
+        for i, row in weekday_stats.iterrows():
+            print(f&quot;{weekday_names[i]}: 交易{row[1]}次, 胜率{row[2]:.1f}%, 盈亏{row[0]:.0f}&quot;)
+    
+    def variety_analysis(self):
+        &quot;&quot;&quot;品种分析&quot;&quot;&quot;
+        print(&quot;\n&quot; + &quot;=&quot; * 60)
+        print(&quot;品种分析&quot;)
+        print(&quot;=&quot; * 60)
+        
+        if &#039;品种&#039; not in self.trades.columns:
+            print(&quot;无品种信息&quot;)
+            return
+        
+        variety_stats = self.trades.groupby(&#039;品种&#039;).agg({
+            &#039;盈亏&#039;: [&#039;sum&#039;, &#039;count&#039;, lambda x: (x &gt; 0).sum() / len(x) * 100]
+        })
+        
+        for variety, row in variety_stats.iterrows():
+            print(f&quot;{variety}: 交易{row[1]}次, 胜率{row[2]:.1f}%, 盈亏{row[0]:.0f}&quot;)
+    
+    def drawdown_analysis(self):
+        &quot;&quot;&quot;回撤分析&quot;&quot;&quot;
+        print(&quot;\n&quot; + &quot;=&quot; * 60)
+        print(&quot;回撤分析&quot;)
+        print(&quot;=&quot; * 60)
+        
+        # 计算累计收益
+        self.trades = self.trades.sort_values(&#039;日期&#039;)
+        self.trades[&#039;累计盈亏&#039;] = self.trades[&#039;盈亏&#039;].cumsum()
+        
+        # 计算回撤
+        peak = self.trades[&#039;累计盈亏&#039;].expanding().max()
+        drawdown = peak - self.trades[&#039;累计盈亏&#039;]
+        
+        max_drawdown = drawdown.max()
+        max_drawdown_date = self.trades.loc[drawdown.idxmax(), &#039;日期&#039;]
+        
+        print(f&quot;最大回撤: {max_drawdown:.2f}&quot;)
+        print(f&quot;最大回撤日期: {max_drawdown_date}&quot;)
+        
+        # 回撤分布
+        print(f&quot;平均回撤: {drawdown.mean():.2f}&quot;)
+        print(f&quot;回撤次数: {(drawdown &gt; 0).sum()}&quot;)
+</code></pre>
+<h3 id="盈亏曲线绘制">盈亏曲线绘制</h3>
+<pre><code class="language-python">class PerformanceVisualizer:
+    &quot;&quot;&quot;表现可视化&quot;&quot;&quot;
+    
+    def __init__(self, trades):
+        self.trades = trades
+    
+    def plot_equity_curve(self):
+        &quot;&quot;&quot;绘制资金曲线&quot;&quot;&quot;
+        plt.figure(figsize=(12, 6))
+        
+        # 累计收益
+        cumulative = self.trades[&#039;盈亏&#039;].cumsum()
+        plt.plot(self.trades[&#039;日期&#039;], cumulative, label=&#039;累计盈亏&#039;, color=&#039;blue&#039;)
+        
+        # 峰值
+        peak = cumulative.expanding().max()
+        plt.plot(self.trades[&#039;日期&#039;], peak, &#039;--&#039;, label=&#039;峰值&#039;, color=&#039;gray&#039;, alpha=0.5)
+        
+        plt.axhline(y=0, color=&#039;black&#039;, linestyle=&#039;-&#039;, alpha=0.3)
+        plt.legend()
+        plt.title(&#039;资金曲线&#039;)
+        plt.xlabel(&#039;日期&#039;)
+        plt.ylabel(&#039;盈亏&#039;)
+        plt.grid(True, alpha=0.3)
+        plt.show()
+    
+    def plot_profit_distribution(self):
+        &quot;&quot;&quot;绘制盈亏分布&quot;&quot;&quot;
+        plt.figure(figsize=(10, 6))
+        
+        profits = self.trades[&#039;盈亏&#039;]
+        
+        plt.hist(profits, bins=30, edgecolor=&#039;black&#039;, alpha=0.7)
+        plt.axvline(x=0, color=&#039;red&#039;, linestyle=&#039;--&#039;, label=&#039;盈亏平衡&#039;)
+        plt.axvline(x=profits.mean(), color=&#039;green&#039;, linestyle=&#039;-&#039;, label=f&#039;平均: {profits.mean():.0f}&#039;)
+        
+        plt.legend()
+        plt.title(&#039;盈亏分布&#039;)
+        plt.xlabel(&#039;盈亏&#039;)
+        plt.ylabel(&#039;次数&#039;)
+        plt.grid(True, alpha=0.3)
+        plt.show()
+    
+    def plot_monthly_returns(self):
+        &quot;&quot;&quot;绘制月度收益&quot;&quot;&quot;
+        self.trades[&#039;月份&#039;] = self.trades[&#039;日期&#039;].dt.to_period(&#039;M&#039;)
+        monthly = self.trades.groupby(&#039;月份&#039;)[&#039;盈亏&#039;].sum()
+        
+        plt.figure(figsize=(12, 6))
+        
+        colors = [&#039;green&#039; if x &gt; 0 else &#039;red&#039; for x in monthly]
+        plt.bar(range(len(monthly)), monthly, color=colors)
+        
+        plt.axhline(y=0, color=&#039;black&#039;, linestyle=&#039;-&#039;)
+        plt.xticks(range(len(monthly)), [str(m) for m in monthly.index], rotation=45)
+        
+        plt.title(&#039;月度收益&#039;)
+        plt.xlabel(&#039;月份&#039;)
+        plt.ylabel(&#039;盈亏&#039;)
+        plt.grid(True, alpha=0.3)
+        plt.tight_layout()
+        plt.show()
+</code></pre>
+<h2 id="二-策略表现评估">二、策略表现评估</h2>
+<h3 id="关键指标">关键指标</h3>
+<pre><code class="language-python">class StrategyEvaluator:
+    &quot;&quot;&quot;策略评估&quot;&quot;&quot;
+    
+    def __init__(self, trades, initial_capital=100000):
+        self.trades = trades
+        self.initial_capital = initial_capital
+    
+    def calculate_metrics(self):
+        &quot;&quot;&quot;计算关键指标&quot;&quot;&quot;
+        metrics = {}
+        
+        # 总收益率
+        total_return = self.trades[&#039;盈亏&#039;].sum() / self.initial_capital
+        metrics[&#039;总收益率&#039;] = total_return * 100
+        
+        # 年化收益率
+        days = (self.trades[&#039;日期&#039;].max() - self.trades[&#039;日期&#039;].min()).days
+        years = days / 365 if days &gt; 0 else 1
+        annual_return = (1 + total_return) ** (1 / years) - 1
+        metrics[&#039;年化收益率&#039;] = annual_return * 100
+        
+        # 最大回撤
+        cumulative = self.trades[&#039;盈亏&#039;].cumsum()
+        peak = cumulative.expanding().max()
+        drawdown = (peak - cumulative) / (self.initial_capital + peak)
+        max_drawdown = drawdown.max()
+        metrics[&#039;最大回撤&#039;] = max_drawdown * 100
+        
+        # 夏普比率
+        returns = self.trades[&#039;盈亏&#039;] / self.initial_capital
+        sharpe = returns.mean() / returns.std() * np.sqrt(252) if returns.std() &gt; 0 else 0
+        metrics[&#039;夏普比率&#039;] = sharpe
+        
+        # 胜率
+        win_rate = (self.trades[&#039;盈亏&#039;] &gt; 0).sum() / len(self.trades) * 100
+        metrics[&#039;胜率&#039;] = win_rate
+        
+        # 盈亏比
+        avg_win = self.trades[self.trades[&#039;盈亏&#039;] &gt; 0][&#039;盈亏&#039;].mean()
+        avg_loss = self.trades[self.trades[&#039;盈亏&#039;] &lt;= 0][&#039;盈亏&#039;].mean()
+        profit_loss_ratio = abs(avg_win / avg_loss) if avg_loss != 0 else 0
+        metrics[&#039;盈亏比&#039;] = profit_loss_ratio
+        
+        # 交易频率
+        trading_days = len(self.trades[&#039;日期&#039;].dt.date.unique())
+        trades_per_day = len(self.trades) / trading_days if trading_days &gt; 0 else 0
+        metrics[&#039;日均交易次数&#039;] = trades_per_day
+        
+        return metrics
+    
+    def print_report(self):
+        &quot;&quot;&quot;打印报告&quot;&quot;&quot;
+        metrics = self.calculate_metrics()
+        
+        print(&quot;=&quot; * 60)
+        print(&quot;策略表现评估报告&quot;)
+        print(&quot;=&quot; * 60)
+        
+        for key, value in metrics.items():
+            if &#039;率&#039; in key or &#039;比&#039; in key:
+                print(f&quot;{key}: {value:.2f}&quot;)
+            else:
+                print(f&quot;{key}: {value:.2f}&quot;)
+        
+        # 评级
+        print(&quot;\n&quot; + &quot;=&quot; * 60)
+        print(&quot;策略评级&quot;)
+        print(&quot;=&quot; * 60)
+        
+        score = 0
+        
+        # 收益率评分
+        if metrics[&#039;年化收益率&#039;] &gt; 20:
+            score += 2
+            print(&quot;收益率: ⭐⭐ 优秀&quot;)
+        elif metrics[&#039;年化收益率&#039;] &gt; 10:
+            score += 1
+            print(&quot;收益率: ⭐ 良好&quot;)
+        else:
+            print(&quot;收益率: 一般&quot;)
+        
+        # 风险评分
+        if metrics[&#039;最大回撤&#039;] &lt; 10:
+            score += 2
+            print(&quot;风险控制: ⭐⭐ 优秀&quot;)
+        elif metrics[&#039;最大回撤&#039;] &lt; 20:
+            score += 1
+            print(&quot;风险控制: ⭐ 良好&quot;)
+        else:
+            print(&quot;风险控制: 需改进&quot;)
+        
+        # 胜率评分
+        if metrics[&#039;胜率&#039;] &gt; 50:
+            score += 1
+            print(&quot;胜率: ⭐ 良好&quot;)
+        else:
+            print(&quot;胜率: 需改进&quot;)
+        
+        # 总评
+        if score &gt;= 4:
+            print(f&quot;\n总评: ⭐⭐⭐ 优秀策略（得分: {score}/5）&quot;)
+        elif score &gt;= 2:
+            print(f&quot;\n总评: ⭐⭐ 良好策略（得分: {score}/5）&quot;)
+        else:
+            print(f&quot;\n总评: ⭐ 需改进（得分: {score}/5）&quot;)
+</code></pre>
+<h2 id="三-改进方向识别">三、改进方向识别</h2>
+<h3 id="问题诊断">问题诊断</h3>
+<pre><code class="language-python">class ProblemDiagnoser:
+    &quot;&quot;&quot;问题诊断&quot;&quot;&quot;
+    
+    def __init__(self, trades):
+        self.trades = trades
+    
+    def diagnose(self):
+        &quot;&quot;&quot;诊断问题&quot;&quot;&quot;
+        problems = []
+        suggestions = []
+        
+        # 1. 胜率过低
+        win_rate = (self.trades[&#039;盈亏&#039;] &gt; 0).sum() / len(self.trades) * 100
+        if win_rate &lt; 40:
+            problems.append(f&quot;胜率过低: {win_rate:.1f}%&quot;)
+            suggestions.append(&quot;建议: 改进入场条件，增加信号过滤&quot;)
+        
+        # 2. 盈亏比过低
+        avg_win = self.trades[self.trades[&#039;盈亏&#039;] &gt; 0][&#039;盈亏&#039;].mean()
+        avg_loss = self.trades[self.trades[&#039;盈亏&#039;] &lt;= 0][&#039;盈亏&#039;].mean()
+        pl_ratio = abs(avg_win / avg_loss) if avg_loss != 0 else 0
+        
+        if pl_ratio &lt; 1.5:
+            problems.append(f&quot;盈亏比过低: {pl_ratio:.2f}&quot;)
+            suggestions.append(&quot;建议: 调整止盈止损比例，让利润奔跑&quot;)
+        
+        # 3. 最大单笔亏损过大
+        max_loss = self.trades[&#039;盈亏&#039;].min()
+        avg_profit = self.trades[&#039;盈亏&#039;].mean()
+        
+        if max_loss &lt; -abs(avg_profit) * 3:
+            problems.append(f&quot;最大单笔亏损过大: {max_loss:.0f}&quot;)
+            suggestions.append(&quot;建议: 加强止损纪律，控制单笔风险&quot;)
+        
+        # 4. 交易频率问题
+        trading_days = len(self.trades[&#039;日期&#039;].dt.date.unique())
+        trades_per_day = len(self.trades) / trading_days if trading_days &gt; 0 else 0
+        
+        if trades_per_day &gt; 5:
+            problems.append(f&quot;交易频率过高: {trades_per_day:.1f}次/天&quot;)
+            suggestions.append(&quot;建议: 增加信号过滤条件，减少无效交易&quot;)
+        
+        # 5. 连续亏损
+        self.trades[&#039;是否盈利&#039;] = self.trades[&#039;盈亏&#039;] &gt; 0
+        consecutive_losses = self._max_consecutive(False)
+        
+        if consecutive_losses &gt; 5:
+            problems.append(f&quot;最大连续亏损: {consecutive_losses}次&quot;)
+            suggestions.append(&quot;建议: 连续亏损后暂停交易，检查策略有效性&quot;)
+        
+        # 输出诊断结果
+        print(&quot;=&quot; * 60)
+        print(&quot;问题诊断&quot;)
+        print(&quot;=&quot; * 60)
+        
+        if problems:
+            for i, problem in enumerate(problems):
+                print(f&quot;\n问题 {i+1}: {problem}&quot;)
+                print(f&quot;→ {suggestions[i]}&quot;)
+        else:
+            print(&quot;\n未发现明显问题，策略表现正常&quot;)
+        
+        return problems, suggestions
+    
+    def _max_consecutive(self, value):
+        &quot;&quot;&quot;计算最大连续次数&quot;&quot;&quot;
+        max_count = 0
+        current_count = 0
+        
+        for v in self.trades[&#039;是否盈利&#039;]:
+            if v == value:
+                current_count += 1
+                max_count = max(max_count, current_count)
+            else:
+                current_count = 0
+        
+        return max_count
+</code></pre>
+<h3 id="用ai分析">用AI分析</h3>
+<pre><code class="language-python">def analyze_with_ai(trades_summary):
+    &quot;&quot;&quot;
+    用AI分析交易记录
+    
+    参数：
+    - trades_summary: 交易统计摘要
+    &quot;&quot;&quot;
+    prompt = f&quot;&quot;&quot;
+    请分析以下交易记录：
+
+    统计数据：
+    - 总交易次数: {trades_summary[&#039;总交易次数&#039;]}
+    - 胜率: {trades_summary[&#039;胜率&#039;]:.1f}%
+    - 盈亏比: {trades_summary[&#039;盈亏比&#039;]:.2f}
+    - 最大回撤: {trades_summary[&#039;最大回撤&#039;]:.1f}%
+    - 年化收益率: {trades_summary[&#039;年化收益率&#039;]:.1f}%
+
+    请帮我：
+    1. 评估这个策略的整体表现
+    2. 指出主要问题
+    3. 提供改进建议
+    &quot;&quot;&quot;
+    
+    # 发送给AI（这里只是示例）
+    print(prompt)
+</code></pre>
+<h2 id="四-持续改进计划">四、持续改进计划</h2>
+<h3 id="改进记录">改进记录</h3>
+<pre><code class="language-python">class ImprovementTracker:
+    &quot;&quot;&quot;改进追踪&quot;&quot;&quot;
+    
+    def __init__(self, file=&#039;improvements.csv&#039;):
+        self.file = file
+        self.records = []
+    
+    def add_improvement(self, problem, solution, expected_effect):
+        &quot;&quot;&quot;添加改进记录&quot;&quot;&quot;
+        record = {
+            &#039;日期&#039;: datetime.now().strftime(&#039;%Y-%m-%d&#039;),
+            &#039;问题&#039;: problem,
+            &#039;解决方案&#039;: solution,
+            &#039;预期效果&#039;: expected_effect,
+            &#039;验证结果&#039;: &#039;待验证&#039;
+        }
+        self.records.append(record)
+        self._save()
+    
+    def verify_improvement(self, index, result):
+        &quot;&quot;&quot;验证改进效果&quot;&quot;&quot;
+        self.records[index][&#039;验证结果&#039;] = result
+        self._save()
+    
+    def _save(self):
+        df = pd.DataFrame(self.records)
+        df.to_csv(self.file, index=False)
+    
+    def show_history(self):
+        &quot;&quot;&quot;显示改进历史&quot;&quot;&quot;
+        df = pd.DataFrame(self.records)
+        print(df)
+</code></pre>
+<h2 id="try-it-now">🎯 Try It Now</h2>
+<h3 id="练习-1-分析交易记录">练习 1：分析交易记录</h3>
+<pre><code class="language-python">from trade_analysis import TradeAnalyzer
+
+analyzer = TradeAnalyzer(&#039;trades.csv&#039;)
+stats = analyzer.basic_statistics()
+analyzer.time_analysis()
+analyzer.variety_analysis()
+</code></pre>
+<h3 id="练习-2-评估策略表现">练习 2：评估策略表现</h3>
+<pre><code class="language-python">from trade_analysis import StrategyEvaluator
+
+evaluator = StrategyEvaluator(trades, initial_capital=100000)
+evaluator.print_report()
+</code></pre>
+<h3 id="练习-3-诊断问题">练习 3：诊断问题</h3>
+<pre><code class="language-python">from trade_analysis import ProblemDiagnoser
+
+diagnoser = ProblemDiagnoser(trades)
+problems, suggestions = diagnoser.diagnose()
+</code></pre>
+<h2 id="常见问题">常见问题</h2>
+<h3 id="q-多久分析一次交易记录">Q: 多久分析一次交易记录？</h3>
+<strong>A: 建议每周简单分析，每月深度分析。</strong>
+<ul><li>每周：检查交易执行情况</li>
+<li>每月：全面评估策略表现</li>
+
+</ul>
+<h3 id="q-交易记录需要记录什么">Q: 交易记录需要记录什么？</h3>
+<strong>A: 至少记录：</strong>
+<ul><li>交易时间、品种、方向</li>
+<li>价格、手数</li>
+<li>交易原因（信号）</li>
+<li>盈亏、手续费</li>
+
+</ul>
+<h3 id="q-分析后如何改进">Q: 分析后如何改进？</h3>
+<strong>A: 先小范围测试，验证效果。</strong>
+<ul><li>制定改进计划</li>
+<li>回测验证</li>
+<li>小资金实盘测试</li>
+<li>确认有效后正式使用</li>
+
+</ul>
+<h2 id="阶段三小结">阶段三小结</h2>
+<p>恭喜你完成了<strong>进阶篇</strong>的学习！</p>
+<p>你已经掌握了：</p>
+<ul><li>基本面量化方法</li>
+<li>风险管理系统</li>
+<li>机器学习应用</li>
+<li>自动化交易系统</li>
+<li>策略优化进阶</li>
+<li>实盘数据分析</li>
+
+</ul>
+<p>下一步，进入<strong>专业篇</strong>，学习更专业的内容。</p>
+<p>继续 → <a href="28-cta-strategies.html">CTA策略精讲</a></p>
+            </div>
+
+            
+    <div class="nav-buttons">
+      <a href="/content/26-strategy-optimization.html">← 策略优化进阶</a>
+      <a href="/content/28-cta-strategies.html">CTA策略精讲 →</a>
+    </div>
+  
+          </article>
+        </div>
+      </div>
+    
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>© 2026 AI + 期货量化交易教程</p>
+    </div>
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-python.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-bash.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>高频交易基础 - AI + 期货量化交易教程</title>
+  <meta name="description" content="学习期货量化交易 高频交易基础 的完整教程">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+  <style>
+    :root {
+      --primary: #D97706;
+      --secondary: #059669;
+      --bg: #ffffff;
+      --bg-dark: #1f2937;
+      --text: #1f2937;
+      --text-dark: #f3f4f6;
+      --border: #e5e7eb;
+      --border-dark: #374151;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: var(--bg-dark);
+        --text: var(--text-dark);
+        --border: var(--border-dark);
+      }
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 1rem; }
+
+    nav {
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    nav .container {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      height: 64px;
+    }
+
+    nav a { text-decoration: none; color: var(--text); }
+    nav a:hover { color: var(--primary); }
+
+    .nav-links { display: flex; gap: 1.5rem; list-style: none; }
+    .nav-links a { font-weight: 500; }
+    .nav-links a.active { color: var(--primary); }
+
+    main { padding: 2rem 0; min-height: calc(100vh - 200px); }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+      font-size: 0.875rem;
+      font-weight: 500;
+    }
+
+    .badge-beginner { background: #dcfce7; color: #166534; }
+    .badge-intermediate { background: #fef3c7; color: #92400e; }
+    .badge-advanced { background: #fee2e2; color: #991b1b; }
+
+    .breadcrumb {
+      margin-bottom: 1rem;
+      font-size: 0.875rem;
+      color: #6b7280;
+    }
+
+    .breadcrumb a { color: var(--primary); text-decoration: none; }
+    .breadcrumb a:hover { text-decoration: underline; }
+
+    .meta {
+      margin-bottom: 1.5rem;
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .content {
+      max-width: 800px;
+    }
+
+    .content h1 { font-size: 2rem; margin-bottom: 1rem; color: var(--text); }
+    .content h2 { font-size: 1.5rem; margin-top: 2rem; margin-bottom: 1rem; color: var(--primary); border-bottom: 2px solid var(--primary); padding-bottom: 0.5rem; }
+    .content h3 { font-size: 1.25rem; margin-top: 1.5rem; margin-bottom: 0.75rem; }
+    .content h4 { font-size: 1.1rem; margin-top: 1.25rem; margin-bottom: 0.5rem; }
+
+    .content p { margin-bottom: 1rem; }
+
+    .content ul, .content ol { margin-bottom: 1rem; padding-left: 1.5rem; }
+    .content li { margin-bottom: 0.5rem; }
+
+    .content pre {
+      background: #1f2937;
+      color: #f3f4f6;
+      padding: 1rem;
+      border-radius: 0.5rem;
+      overflow-x: auto;
+      margin-bottom: 1rem;
+    }
+
+    .content code {
+      font-family: 'Monaco', 'Menlo', monospace;
+      font-size: 0.9rem;
+    }
+
+    .content :not(pre) > code {
+      background: #f3f4f6;
+      padding: 0.2rem 0.4rem;
+      border-radius: 0.25rem;
+      color: var(--primary);
+    }
+
+    .content blockquote {
+      border-left: 4px solid var(--primary);
+      padding-left: 1rem;
+      margin: 1rem 0;
+      color: #6b7280;
+      background: #f9fafb;
+      padding: 1rem;
+      border-radius: 0 0.5rem 0.5rem 0;
+    }
+
+    .content table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 1rem;
+    }
+
+    .content th, .content td {
+      border: 1px solid var(--border);
+      padding: 0.75rem;
+      text-align: left;
+    }
+
+    .content th {
+      background: #f9fafb;
+      font-weight: 600;
+    }
+
+    .content a { color: var(--primary); text-decoration: none; }
+    .content a:hover { text-decoration: underline; }
+
+    .content hr {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 2rem 0;
+    }
+
+    /* 布局 */
+    .layout-wrapper {
+      display: flex;
+      gap: 2rem;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .sidebar-toc {
+      width: 260px;
+      flex-shrink: 0;
+      position: sticky;
+      top: 80px;
+      height: calc(100vh - 100px);
+      overflow-y: auto;
+      padding-right: 1rem;
+    }
+
+    .sidebar-toc-inner {
+      background: #f9fafb;
+      padding: 1rem;
+      border-radius: 0.5rem;
+    }
+
+    .sidebar-toc h3 {
+      font-size: 1rem;
+      margin-bottom: 0.75rem;
+      color: var(--text);
+    }
+
+    .toc-list {
+      list-style: none;
+      padding: 0;
+    }
+
+    .toc-item {
+      margin-bottom: 0.5rem;
+    }
+
+    .toc-item a {
+      color: #6b7280;
+      text-decoration: none;
+      font-size: 0.875rem;
+    }
+
+    .toc-item a:hover {
+      color: var(--primary);
+    }
+
+    .toc-h3 { padding-left: 1rem; }
+    .toc-h4 { padding-left: 2rem; }
+
+    .main-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    /* 导航按钮 */
+    .nav-buttons {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 3rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .nav-buttons a {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.75rem 1.5rem;
+      background: var(--primary);
+      color: white;
+      border-radius: 0.5rem;
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .nav-buttons a:hover { background: #b45309; }
+
+    /* 响应式设计 */
+    @media (max-width: 1024px) {
+      .sidebar-toc {
+        display: none;
+      }
+    }
+
+    @media (max-width: 768px) {
+      nav .container {
+        flex-direction: column;
+        height: auto;
+        padding: 1rem;
+      }
+
+      .nav-links {
+        margin-top: 1rem;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+
+      .content h1 { font-size: 1.5rem; }
+      .content h2 { font-size: 1.25rem; }
+    }
+
+    /* Mermaid 图表 */
+    .mermaid {
+      background: #f9fafb;
+      padding: 1rem;
+      border-radius: 0.5rem;
+      margin-bottom: 1rem;
+      text-align: center;
+    }
+
+    footer {
+      background: #1f2937;
+      color: #f3f4f6;
+      padding: 2rem 0;
+      margin-top: 4rem;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="container">
+      <a href="/index.html" style="font-weight: bold; font-size: 1.25rem;">AI + 期货量化交易教程</a>
+      <ul class="nav-links">
+        <li><a href="/index.html">首页</a></li>
+        <li><a href="/content/modules.html">教程目录</a></li>
+        <li><a href="/content/appendix-varieties.html">品种速查</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main>
+    <div class="container">
+      
+      <div class="layout-wrapper">
+        
+      <aside class="sidebar-toc">
+        <div class="sidebar-toc-inner">
+          <h3>📑 目录</h3>
+          <ul class="toc-list"><li class="toc-item toc-h2"><a href="#什么是高频交易">什么是高频交易？</a></li><li class="toc-item toc-h2"><a href="#一-高频交易类型">一、高频交易类型</a></li><li class="toc-item toc-h3"><a href="#做市策略">做市策略</a></li><li class="toc-item toc-h3"><a href="#套利策略">套利策略</a></li><li class="toc-item toc-h3"><a href="#订单流策略">订单流策略</a></li><li class="toc-item toc-h2"><a href="#二-延迟优化">二、延迟优化</a></li><li class="toc-item toc-h3"><a href="#延迟来源">延迟来源</a></li><li class="toc-item toc-h3"><a href="#优化方法">优化方法</a></li><li class="toc-item toc-h3"><a href="#延迟测试">延迟测试</a></li><li class="toc-item toc-h2"><a href="#三-订单簿分析">三、订单簿分析</a></li><li class="toc-item toc-h3"><a href="#订单簿结构">订单簿结构</a></li><li class="toc-item toc-h3"><a href="#订单簿数据处理">订单簿数据处理</a></li><li class="toc-item toc-h3"><a href="#订单流信号">订单流信号</a></li><li class="toc-item toc-h2"><a href="#四-高频交易门槛">四、高频交易门槛</a></li><li class="toc-item toc-h3"><a href="#技术门槛">技术门槛</a></li><li class="toc-item toc-h3"><a href="#资金门槛">资金门槛</a></li><li class="toc-item toc-h3"><a href="#合规要求">合规要求</a></li><li class="toc-item toc-h2"><a href="#五-小资金的替代方案">五、小资金的替代方案</a></li><li class="toc-item toc-h3"><a href="#降低频率">降低频率</a></li><li class="toc-item toc-h3"><a href="#使用现成平台">使用现成平台</a></li><li class="toc-item toc-h2"><a href="#try-it-now">🎯 Try It Now</a></li><li class="toc-item toc-h3"><a href="#练习-1-理解高频交易">练习 1：理解高频交易</a></li><li class="toc-item toc-h3"><a href="#练习-2-订单簿分析">练习 2：订单簿分析</a></li><li class="toc-item toc-h3"><a href="#练习-3-延迟测试">练习 3：延迟测试</a></li><li class="toc-item toc-h2"><a href="#常见问题">常见问题</a></li><li class="toc-item toc-h3"><a href="#q-高频交易合法吗">Q: 高频交易合法吗？</a></li><li class="toc-item toc-h3"><a href="#q-散户能做高频吗">Q: 散户能做高频吗？</a></li><li class="toc-item toc-h3"><a href="#q-python能做高频吗">Q: Python能做高频吗？</a></li><li class="toc-item toc-h2"><a href="#下一章预告">下一章预告</a></li></ul>
+        </div>
+      </aside>
+    
+        <div class="main-content">
+          <article>
+            <nav class="breadcrumb">
+              <a href="/index.html">首页</a> / <a href="/content/modules.html">教程</a> / 高频交易基础
+            </nav>
+
+            <div class="meta">
+              <span class="badge badge-expert">
+                🔵 专家
+              </span>
+            </div>
+
+            <div class="content">
+              <blockquote>🔵 <strong>专家</strong> | ⏱ 90 分钟</blockquote>
+<strong>你将学会：</strong> 了解高频交易概念，理解延迟优化方法，认识订单簿策略。
+<h1>高频交易基础</h1>
+<h2 id="什么是高频交易">什么是高频交易？</h2>
+<pre><code class="language-">高频交易 (HFT) = High Frequency Trading
+
+特点：
+1. 持仓时间极短（秒级到毫秒级）
+2. 交易频率极高（每天数千到数万次）
+3. 依赖技术优势（低延迟、高速度）
+4. 收益来源微小价差
+
+与普通量化交易的区别：
+
+普通量化：
+- 持仓：小时到天
+- 频率：每天几次到几十次
+- 收益：捕捉较大价格波动
+
+高频交易：
+- 持仓：毫秒到秒
+- 频率：每天数千次
+- 收益：捕捉微小价差
+</code></pre>
+<h2 id="一-高频交易类型">一、高频交易类型</h2>
+<h3 id="做市策略">做市策略</h3>
+<pre><code class="language-">做市 = 同时挂买单和卖单，赚取买卖价差
+
+示例：
+当前市场：买一 3800，卖一 3801
+
+做市商操作：
+- 挂买单 @ 3799.5
+- 挂卖单 @ 3801.5
+
+如果都成交：
+- 买价 3799.5
+- 卖价 3801.5
+- 赚取价差 2元
+
+风险：
+- 价格单边运动
+- 持仓累积
+</code></pre>
+<h3 id="套利策略">套利策略</h3>
+<pre><code class="language-">高频套利：
+
+1. 跨交易所套利
+   - 同一品种不同交易所价差
+   - 需要极速执行
+
+2. 跨期套利
+   - 近月远月价差
+   - 价差瞬间偏离时套利
+
+3. ETF套利
+   - ETF与成分股之间套利
+</code></pre>
+<h3 id="订单流策略">订单流策略</h3>
+<pre><code class="language-">订单流分析：
+
+原理：
+- 大单来了，价格可能往那个方向走
+- 通过分析订单流预测短期价格
+
+方法：
+- 监控大单
+- 分析买卖力量
+- 预测短期价格方向
+</code></pre>
+<h2 id="二-延迟优化">二、延迟优化</h2>
+<h3 id="延迟来源">延迟来源</h3>
+<pre><code class="language-">交易延迟链路：
+
+1. 行情延迟
+   - 交易所 → 券商 → 你
+   - 几十毫秒到几百毫秒
+
+2. 处理延迟
+   - 解析行情
+   - 计算信号
+   - 构造订单
+
+3. 网络延迟
+   - 你的服务器 → 券商服务器
+   - 取决于距离和网络
+
+4. 撮合延迟
+   - 券商收到订单 → 交易所撮合
+   - 取决于券商速度
+</code></pre>
+<h3 id="优化方法">优化方法</h3>
+<table>
+<thead>
+<tr>
+<th>环节</th>
+<th>优化方法</th>
+<th>效果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>行情</strong></td>
+<td>托管机房、专线</td>
+<td>降低到毫秒级</td>
+</tr>
+<tr>
+<td><strong>处理</strong></td>
+<td>C++代替Python、优化算法</td>
+<td>提高计算速度</td>
+</tr>
+<tr>
+<td><strong>网络</strong></td>
+<td>光纤专线、服务器靠近交易所</td>
+<td>降低网络延迟</td>
+</tr>
+<tr>
+<td><strong>下单</strong></td>
+<td>高速接口、智能路由</td>
+<td>快速执行</td>
+</tr>
+</tbody>
+</table>
+<h3 id="延迟测试">延迟测试</h3>
+<pre><code class="language-python">&quot;&quot;&quot;
+延迟测试
+文件：latency_test.py
+&quot;&quot;&quot;
+
+import time
+import statistics
+
+class LatencyTester:
+    &quot;&quot;&quot;延迟测试器&quot;&quot;&quot;
+    
+    def __init__(self):
+        self.latencies = []
+    
+    def measure(self, func, *args):
+        &quot;&quot;&quot;
+        测量函数执行延迟
+        
+        参数：
+        - func: 要测试的函数
+        - args: 函数参数
+        &quot;&quot;&quot;
+        start = time.perf_counter()
+        result = func(*args)
+        end = time.perf_counter()
+        
+        latency_ms = (end - start) * 1000
+        self.latencies.append(latency_ms)
+        
+        return result, latency_ms
+    
+    def stats(self):
+        &quot;&quot;&quot;统计延迟&quot;&quot;&quot;
+        if not self.latencies:
+            return None
+        
+        return {
+            &#039;平均延迟&#039;: statistics.mean(self.latencies),
+            &#039;最小延迟&#039;: min(self.latencies),
+            &#039;最大延迟&#039;: max(self.latencies),
+            &#039;中位数&#039;: statistics.median(self.latencies),
+            &#039;标准差&#039;: statistics.stdev(self.latencies) if len(self.latencies) &gt; 1 else 0
+        }
+
+
+# 测试示例
+if __name__ == &quot;__main__&quot;:
+    def sample_operation():
+        # 模拟操作
+        time.sleep(0.001)
+        return &quot;done&quot;
+    
+    tester = LatencyTester()
+    
+    for i in range(100):
+        result, latency = tester.measure(sample_operation)
+    
+    stats = tester.stats()
+    print(&quot;延迟统计:&quot;)
+    for key, value in stats.items():
+        print(f&quot;  {key}: {value:.3f}ms&quot;)
+</code></pre>
+<h2 id="三-订单簿分析">三、订单簿分析</h2>
+<h3 id="订单簿结构">订单簿结构</h3>
+<pre><code class="language-">订单簿 = 买卖挂单列表
+
+示例：
+
+卖五: 3805  100手
+卖四: 3804  150手
+卖三: 3803  200手
+卖二: 3802  180手
+卖一: 3801  120手  ← 最优卖价
+-------------------
+买一: 3800  100手  ← 最优买价
+买二: 3799  150手
+买三: 3798  180手
+买四: 3797  200手
+买五: 3796  120手
+
+价差 = 卖一 - 买一 = 3801 - 3800 = 1元
+</code></pre>
+<h3 id="订单簿数据处理">订单簿数据处理</h3>
+<pre><code class="language-python">&quot;&quot;&quot;
+订单簿分析
+文件：order_book.py
+&quot;&quot;&quot;
+
+import pandas as pd
+
+class OrderBook:
+    &quot;&quot;&quot;订单簿&quot;&quot;&quot;
+    
+    def __init__(self, depth=5):
+        self.depth = depth
+        self.bids = []  # 买单 [(价格, 量), ...]
+        self.asks = []  # 卖单
+    
+    def update(self, bids, asks):
+        &quot;&quot;&quot;
+        更新订单簿
+        
+        参数：
+        - bids: 买单列表 [(价格, 量), ...]
+        - asks: 卖单列表
+        &quot;&quot;&quot;
+        self.bids = sorted(bids, key=lambda x: -x[0])[:self.depth]  # 价格降序
+        self.asks = sorted(asks, key=lambda x: x[0])[:self.depth]   # 价格升序
+    
+    def get_mid_price(self):
+        &quot;&quot;&quot;获取中间价&quot;&quot;&quot;
+        if self.bids and self.asks:
+            return (self.bids[0][0] + self.asks[0][0]) / 2
+        return None
+    
+    def get_spread(self):
+        &quot;&quot;&quot;获取价差&quot;&quot;&quot;
+        if self.bids and self.asks:
+            return self.asks[0][0] - self.bids[0][0]
+        return None
+    
+    def get_imbalance(self):
+        &quot;&quot;&quot;
+        获取买卖不平衡度
+        
+        正值：买盘强
+        负值：卖盘强
+        &quot;&quot;&quot;
+        if not self.bids or not self.asks:
+            return 0
+        
+        bid_volume = sum(v for _, v in self.bids)
+        ask_volume = sum(v for _, v in self.asks)
+        
+        total = bid_volume + ask_volume
+        if total == 0:
+            return 0
+        
+        return (bid_volume - ask_volume) / total
+    
+    def get_weighted_price(self):
+        &quot;&quot;&quot;获取加权价格&quot;&quot;&quot;
+        if not self.bids or not self.asks:
+            return None
+        
+        # 买单加权价
+        bid_total_value = sum(p * v for p, v in self.bids)
+        bid_total_volume = sum(v for _, v in self.bids)
+        bid_weighted = bid_total_value / bid_total_volume if bid_total_volume &gt; 0 else 0
+        
+        # 卖单加权价
+        ask_total_value = sum(p * v for p, v in self.asks)
+        ask_total_volume = sum(v for _, v in self.asks)
+        ask_weighted = ask_total_value / ask_total_volume if ask_total_volume &gt; 0 else 0
+        
+        return (bid_weighted + ask_weighted) / 2
+</code></pre>
+<h3 id="订单流信号">订单流信号</h3>
+<pre><code class="language-python">class OrderFlowSignal:
+    &quot;&quot;&quot;订单流信号&quot;&quot;&quot;
+    
+    def __init__(self, window=100):
+        self.window = window
+        self.flow_history = []
+    
+    def update(self, order_book):
+        &quot;&quot;&quot;
+        更新订单流
+        
+        参数：
+        - order_book: 当前订单簿
+        &quot;&quot;&quot;
+        imbalance = order_book.get_imbalance()
+        self.flow_history.append(imbalance)
+        
+        # 保持窗口大小
+        if len(self.flow_history) &gt; self.window:
+            self.flow_history.pop(0)
+    
+    def get_signal(self):
+        &quot;&quot;&quot;
+        获取交易信号
+        
+        返回：
+        - 1: 买入信号
+        - -1: 卖出信号
+        - 0: 无信号
+        &quot;&quot;&quot;
+        if len(self.flow_history) &lt; self.window:
+            return 0
+        
+        # 计算平均不平衡度
+        avg_imbalance = sum(self.flow_history) / len(self.flow_history)
+        
+        # 阈值判断
+        threshold = 0.3
+        
+        if avg_imbalance &gt; threshold:
+            return 1  # 买盘持续强
+        elif avg_imbalance &lt; -threshold:
+            return -1  # 卖盘持续强
+        else:
+            return 0
+</code></pre>
+<h2 id="四-高频交易门槛">四、高频交易门槛</h2>
+<h3 id="技术门槛">技术门槛</h3>
+<pre><code class="language-">技术要求：
+
+1. 低延迟系统
+   - C++编程能力
+   - 网络编程
+   - 系统优化
+
+2. 硬件要求
+   - 高性能服务器
+   - 低延迟网卡
+   - 内存数据库
+
+3. 网络要求
+   - 专线连接
+   - 托管机房
+   - 极低延迟
+</code></pre>
+<h3 id="资金门槛">资金门槛</h3>
+<pre><code class="language-">资金要求：
+
+1. 硬件投入
+   - 高性能服务器：几十万
+   - 网络设备：几万到几十万
+
+2. 网络费用
+   - 专线：每年几万到几十万
+   - 托管：每年几万
+
+3. 交易资金
+   - 一般需要百万级别
+
+总计：百万级起步
+</code></pre>
+<h3 id="合规要求">合规要求</h3>
+<pre><code class="language-">合规要求：
+
+1. 报备
+   - 向交易所报备
+   - 说明策略类型
+
+2. 监控
+   - 异常交易监控
+   - 大额交易报备
+
+3. 限制
+   - 禁止幌骗（频繁撤单）
+   - 禁止扰动市场
+</code></pre>
+<h2 id="五-小资金的替代方案">五、小资金的替代方案</h2>
+<h3 id="降低频率">降低频率</h3>
+<pre><code class="language-">对于小资金，可以做&quot;低频高频&quot;：
+
+- 频率：分钟级而不是毫秒级
+- 技术：Python可以满足
+- 资金：几万到几十万
+
+策略方向：
+- 日内波段
+- 高频信号 + 手动执行
+- 半自动化交易
+</code></pre>
+<h3 id="使用现成平台">使用现成平台</h3>
+<pre><code class="language-">一些量化平台提供高频功能：
+
+- 聚宽、米筐等
+- 提供API接口
+- 服务器托管
+- 降低技术门槛
+
+但需要注意：
+- 平台费用
+- 延迟限制
+- 功能限制
+</code></pre>
+<h2 id="try-it-now">🎯 Try It Now</h2>
+<h3 id="练习-1-理解高频交易">练习 1：理解高频交易</h3>
+<pre><code class="language-">请向AI询问：
+
+1. 高频交易和普通量化交易的区别？
+2. 高频交易需要什么条件？
+3. 小资金能做高频交易吗？
+</code></pre>
+<h3 id="练习-2-订单簿分析">练习 2：订单簿分析</h3>
+<pre><code class="language-python">from order_book import OrderBook
+
+# 创建订单簿
+ob = OrderBook(depth=5)
+
+# 更新数据
+bids = [(3800, 100), (3799, 150), (3798, 200)]
+asks = [(3801, 120), (3802, 180), (3803, 200)]
+ob.update(bids, asks)
+
+# 分析
+print(f&quot;中间价: {ob.get_mid_price()}&quot;)
+print(f&quot;价差: {ob.get_spread()}&quot;)
+print(f&quot;买卖不平衡: {ob.get_imbalance():.2f}&quot;)
+</code></pre>
+<h3 id="练习-3-延迟测试">练习 3：延迟测试</h3>
+<pre><code class="language-python">from latency_test import LatencyTester
+
+def your_function():
+    # 测试你的代码延迟
+    pass
+
+tester = LatencyTester()
+for i in range(100):
+    tester.measure(your_function)
+
+print(tester.stats())
+</code></pre>
+<h2 id="常见问题">常见问题</h2>
+<h3 id="q-高频交易合法吗">Q: 高频交易合法吗？</h3>
+<strong>A: 合法，但有严格监管。</strong>
+<ul><li>需要报备</li>
+<li>禁止幌骗</li>
+<li>遵守规则</li>
+
+</ul>
+<h3 id="q-散户能做高频吗">Q: 散户能做高频吗？</h3>
+<strong>A: 技术和资金门槛很高。</strong>
+<ul><li>需要百万级资金</li>
+<li>需要专业技术</li>
+<li>建议从低频开始</li>
+
+</ul>
+<h3 id="q-python能做高频吗">Q: Python能做高频吗？</h3>
+<strong>A: 可以做中低频，真正高频需要C++。</strong>
+<ul><li>Python延迟较高</li>
+<li>高频需要微秒级</li>
+<li>中低频Python够用</li>
+
+</ul>
+<h2 id="下一章预告">下一章预告</h2>
+<p>你已经了解高频交易基础了。下一章学习量化研究方法。</p>
+<p>下一章，我们学习 <strong>量化研究方法</strong>：</p>
+<ul><li>因子研究</li>
+<li>回归分析</li>
+<li>统计检验</li>
+
+</ul>
+<p>继续 → <a href="32-quant-research.html">量化研究方法</a></p>
+            </div>
+
+            
+    <div class="nav-buttons">
+      <a href="/content/30-api-trading.html">← 程序化交易接口</a>
+      <a href="/content/32-quant-research.html">量化研究方法 →</a>
+    </div>
+  
+          </article>
+        </div>
+      </div>
+    
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>© 2026 AI + 期货量化交易教程</p>
+    </div>
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-python.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-bash.min.js"></script>
+</body>
+</html>

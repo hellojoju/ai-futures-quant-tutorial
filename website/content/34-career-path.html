@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>职业发展路径 - AI + 期货量化交易教程</title>
+  <meta name="description" content="学习期货量化交易 职业发展路径 的完整教程">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+  <style>
+    :root {
+      --primary: #D97706;
+      --secondary: #059669;
+      --bg: #ffffff;
+      --bg-dark: #1f2937;
+      --text: #1f2937;
+      --text-dark: #f3f4f6;
+      --border: #e5e7eb;
+      --border-dark: #374151;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: var(--bg-dark);
+        --text: var(--text-dark);
+        --border: var(--border-dark);
+      }
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 1rem; }
+
+    nav {
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    nav .container {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      height: 64px;
+    }
+
+    nav a { text-decoration: none; color: var(--text); }
+    nav a:hover { color: var(--primary); }
+
+    .nav-links { display: flex; gap: 1.5rem; list-style: none; }
+    .nav-links a { font-weight: 500; }
+    .nav-links a.active { color: var(--primary); }
+
+    main { padding: 2rem 0; min-height: calc(100vh - 200px); }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+      font-size: 0.875rem;
+      font-weight: 500;
+    }
+
+    .badge-beginner { background: #dcfce7; color: #166534; }
+    .badge-intermediate { background: #fef3c7; color: #92400e; }
+    .badge-advanced { background: #fee2e2; color: #991b1b; }
+
+    .breadcrumb {
+      margin-bottom: 1rem;
+      font-size: 0.875rem;
+      color: #6b7280;
+    }
+
+    .breadcrumb a { color: var(--primary); text-decoration: none; }
+    .breadcrumb a:hover { text-decoration: underline; }
+
+    .meta {
+      margin-bottom: 1.5rem;
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .content {
+      max-width: 800px;
+    }
+
+    .content h1 { font-size: 2rem; margin-bottom: 1rem; color: var(--text); }
+    .content h2 { font-size: 1.5rem; margin-top: 2rem; margin-bottom: 1rem; color: var(--primary); border-bottom: 2px solid var(--primary); padding-bottom: 0.5rem; }
+    .content h3 { font-size: 1.25rem; margin-top: 1.5rem; margin-bottom: 0.75rem; }
+    .content h4 { font-size: 1.1rem; margin-top: 1.25rem; margin-bottom: 0.5rem; }
+
+    .content p { margin-bottom: 1rem; }
+
+    .content ul, .content ol { margin-bottom: 1rem; padding-left: 1.5rem; }
+    .content li { margin-bottom: 0.5rem; }
+
+    .content pre {
+      background: #1f2937;
+      color: #f3f4f6;
+      padding: 1rem;
+      border-radius: 0.5rem;
+      overflow-x: auto;
+      margin-bottom: 1rem;
+    }
+
+    .content code {
+      font-family: 'Monaco', 'Menlo', monospace;
+      font-size: 0.9rem;
+    }
+
+    .content :not(pre) > code {
+      background: #f3f4f6;
+      padding: 0.2rem 0.4rem;
+      border-radius: 0.25rem;
+      color: var(--primary);
+    }
+
+    .content blockquote {
+      border-left: 4px solid var(--primary);
+      padding-left: 1rem;
+      margin: 1rem 0;
+      color: #6b7280;
+      background: #f9fafb;
+      padding: 1rem;
+      border-radius: 0 0.5rem 0.5rem 0;
+    }
+
+    .content table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 1rem;
+    }
+
+    .content th, .content td {
+      border: 1px solid var(--border);
+      padding: 0.75rem;
+      text-align: left;
+    }
+
+    .content th {
+      background: #f9fafb;
+      font-weight: 600;
+    }
+
+    .content a { color: var(--primary); text-decoration: none; }
+    .content a:hover { text-decoration: underline; }
+
+    .content hr {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 2rem 0;
+    }
+
+    /* 布局 */
+    .layout-wrapper {
+      display: flex;
+      gap: 2rem;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .sidebar-toc {
+      width: 260px;
+      flex-shrink: 0;
+      position: sticky;
+      top: 80px;
+      height: calc(100vh - 100px);
+      overflow-y: auto;
+      padding-right: 1rem;
+    }
+
+    .sidebar-toc-inner {
+      background: #f9fafb;
+      padding: 1rem;
+      border-radius: 0.5rem;
+    }
+
+    .sidebar-toc h3 {
+      font-size: 1rem;
+      margin-bottom: 0.75rem;
+      color: var(--text);
+    }
+
+    .toc-list {
+      list-style: none;
+      padding: 0;
+    }
+
+    .toc-item {
+      margin-bottom: 0.5rem;
+    }
+
+    .toc-item a {
+      color: #6b7280;
+      text-decoration: none;
+      font-size: 0.875rem;
+    }
+
+    .toc-item a:hover {
+      color: var(--primary);
+    }
+
+    .toc-h3 { padding-left: 1rem; }
+    .toc-h4 { padding-left: 2rem; }
+
+    .main-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    /* 导航按钮 */
+    .nav-buttons {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 3rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .nav-buttons a {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.75rem 1.5rem;
+      background: var(--primary);
+      color: white;
+      border-radius: 0.5rem;
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .nav-buttons a:hover { background: #b45309; }
+
+    /* 响应式设计 */
+    @media (max-width: 1024px) {
+      .sidebar-toc {
+        display: none;
+      }
+    }
+
+    @media (max-width: 768px) {
+      nav .container {
+        flex-direction: column;
+        height: auto;
+        padding: 1rem;
+      }
+
+      .nav-links {
+        margin-top: 1rem;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+
+      .content h1 { font-size: 1.5rem; }
+      .content h2 { font-size: 1.25rem; }
+    }
+
+    /* Mermaid 图表 */
+    .mermaid {
+      background: #f9fafb;
+      padding: 1rem;
+      border-radius: 0.5rem;
+      margin-bottom: 1rem;
+      text-align: center;
+    }
+
+    footer {
+      background: #1f2937;
+      color: #f3f4f6;
+      padding: 2rem 0;
+      margin-top: 4rem;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="container">
+      <a href="/index.html" style="font-weight: bold; font-size: 1.25rem;">AI + 期货量化交易教程</a>
+      <ul class="nav-links">
+        <li><a href="/index.html">首页</a></li>
+        <li><a href="/content/modules.html">教程目录</a></li>
+        <li><a href="/content/appendix-varieties.html">品种速查</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main>
+    <div class="container">
+      
+      <div class="layout-wrapper">
+        
+      <aside class="sidebar-toc">
+        <div class="sidebar-toc-inner">
+          <h3>📑 目录</h3>
+          <ul class="toc-list"><li class="toc-item toc-h2"><a href="#量化交易职业概览">量化交易职业概览</a></li><li class="toc-item toc-h2"><a href="#一-职业方向详解">一、职业方向详解</a></li><li class="toc-item toc-h3"><a href="#量化研究员">量化研究员</a></li><li class="toc-item toc-h3"><a href="#量化开发工程师">量化开发工程师</a></li><li class="toc-item toc-h3"><a href="#量化交易员">量化交易员</a></li><li class="toc-item toc-h2"><a href="#二-技能树构建">二、技能树构建</a></li><li class="toc-item toc-h3"><a href="#基础技能">基础技能</a></li><li class="toc-item toc-h3"><a href="#进阶技能">进阶技能</a></li><li class="toc-item toc-h3"><a href="#学习路径建议">学习路径建议</a></li><li class="toc-item toc-h2"><a href="#三-求职准备">三、求职准备</a></li><li class="toc-item toc-h3"><a href="#简历准备">简历准备</a></li><li class="toc-item toc-h3"><a href="#面试准备">面试准备</a></li><li class="toc-item toc-h3"><a href="#作品集">作品集</a></li><li class="toc-item toc-h2"><a href="#四-行业资源">四、行业资源</a></li><li class="toc-item toc-h3"><a href="#学习资源">学习资源</a></li><li class="toc-item toc-h3"><a href="#在线资源">在线资源</a></li><li class="toc-item toc-h3"><a href="#职业平台">职业平台</a></li><li class="toc-item toc-h2"><a href="#五-职业发展建议">五、职业发展建议</a></li><li class="toc-item toc-h3"><a href="#新手建议">新手建议</a></li><li class="toc-item toc-h3"><a href="#长期发展">长期发展</a></li><li class="toc-item toc-h2"><a href="#try-it-now">🎯 Try It Now</a></li><li class="toc-item toc-h3"><a href="#练习-1-自我评估">练习 1：自我评估</a></li><li class="toc-item toc-h3"><a href="#练习-2-简历准备">练习 2：简历准备</a></li><li class="toc-item toc-h3"><a href="#练习-3-面试模拟">练习 3：面试模拟</a></li><li class="toc-item toc-h2"><a href="#常见问题">常见问题</a></li><li class="toc-item toc-h3"><a href="#q-转行做量化需要什么条件">Q: 转行做量化需要什么条件？</a></li><li class="toc-item toc-h3"><a href="#q-本科-硕士-博士哪个更有优势">Q: 本科/硕士/博士哪个更有优势？</a></li><li class="toc-item toc-h3"><a href="#q-需要金融专业背景吗">Q: 需要金融专业背景吗？</a></li><li class="toc-item toc-h2"><a href="#下一章预告">下一章预告</a></li></ul>
+        </div>
+      </aside>
+    
+        <div class="main-content">
+          <article>
+            <nav class="breadcrumb">
+              <a href="/index.html">首页</a> / <a href="/content/modules.html">教程</a> / 职业发展路径
+            </nav>
+
+            <div class="meta">
+              <span class="badge badge-expert">
+                🔵 专家
+              </span>
+            </div>
+
+            <div class="content">
+              <blockquote>🔵 <strong>专家</strong> | ⏱ 60 分钟</blockquote>
+<strong>你将学会：</strong> 了解量化交易职业方向，构建个人技能树，做好求职准备。
+<h1>职业发展路径</h1>
+<h2 id="量化交易职业概览">量化交易职业概览</h2>
+<pre><code class="language-">量化交易职业方向：
+
+1. 量化研究员
+   - 开发策略
+   - 因子研究
+   - 模型构建
+
+2. 量化开发工程师
+   - 交易系统开发
+   - 数据平台建设
+   - 基础设施维护
+
+3. 量化交易员
+   - 执行交易
+   - 监控策略
+   - 风险控制
+
+4. 算法交易工程师
+   - 高频交易系统
+   - 执行算法
+   - 低延迟优化
+
+5. 量化PM（投资经理）
+   - 策略管理
+   - 产品设计
+   - 团队管理
+</code></pre>
+<h2 id="一-职业方向详解">一、职业方向详解</h2>
+<h3 id="量化研究员">量化研究员</h3>
+<pre><code class="language-">工作内容：
+- 研究新的交易策略
+- 发掘有效因子
+- 构建预测模型
+- 撰写研究报告
+
+核心技能：
+- 统计学、数学
+- 编程能力
+- 金融知识
+- 研究方法
+
+发展路径：
+初级研究员 → 高级研究员 → 研究总监
+
+薪资范围：
+初级：20-40万/年
+高级：50-100万/年
+顶尖：100万+/年
+</code></pre>
+<h3 id="量化开发工程师">量化开发工程师</h3>
+<pre><code class="language-">工作内容：
+- 开发交易系统
+- 构建数据平台
+- 优化系统性能
+- 维护基础设施
+
+核心技能：
+- 编程能力强
+- 系统设计
+- 数据库
+- 分布式系统
+
+发展路径：
+初级开发 → 高级开发 → 技术总监
+
+薪资范围：
+初级：25-45万/年
+高级：50-100万/年
+顶尖：100万+/年
+</code></pre>
+<h3 id="量化交易员">量化交易员</h3>
+<pre><code class="language-">工作内容：
+- 执行交易指令
+- 监控策略运行
+- 处理异常情况
+- 风险管理
+
+核心技能：
+- 交易经验
+- 市场敏感度
+- 快速反应
+- 风控意识
+
+发展路径：
+交易员 → 高级交易员 → 交易主管
+
+薪资范围：
+初级：15-30万/年
+高级：40-80万/年
+顶尖：业绩提成制
+</code></pre>
+<h2 id="二-技能树构建">二、技能树构建</h2>
+<h3 id="基础技能">基础技能</h3>
+<pre><code class="language-">必须掌握：
+
+1. 数学基础
+   - 线性代数
+   - 概率统计
+   - 微积分
+
+2. 编程能力
+   - Python（必需）
+   - C++（高频）
+   - SQL
+
+3. 金融知识
+   - 衍生品
+   - 市场微观结构
+   - 投资理论
+
+4. 统计方法
+   - 回归分析
+   - 时间序列
+   - 假设检验
+</code></pre>
+<h3 id="进阶技能">进阶技能</h3>
+<pre><code class="language-">加分技能：
+
+1. 机器学习
+   - 监督学习
+   - 特征工程
+   - 模型评估
+
+2. 深度学习
+   - 神经网络
+   - 强化学习
+   - NLP应用
+
+3. 高性能计算
+   - 并行计算
+   - GPU加速
+   - 分布式系统
+
+4. 云计算
+   - AWS/GCP/阿里云
+   - 容器化
+   - 微服务
+</code></pre>
+<h3 id="学习路径建议">学习路径建议</h3>
+<pre><code class="language-">建议学习顺序：
+
+第1阶段（1-3个月）：
+- Python基础
+- 统计学基础
+- 金融市场基础
+
+第2阶段（3-6个月）：
+- 数据分析（pandas、numpy）
+- 策略回测
+- 量化入门
+
+第3阶段（6-12个月）：
+- 高级统计
+- 机器学习
+- 策略开发实战
+
+第4阶段（1-2年）：
+- 深度学习
+- 高级策略
+- 系统开发
+
+持续学习：
+- 跟进最新研究
+- 实践项目
+- 总结经验
+</code></pre>
+<h2 id="三-求职准备">三、求职准备</h2>
+<h3 id="简历准备">简历准备</h3>
+<pre><code class="language-">量化岗位简历要点：
+
+1. 教育背景
+   - 学校、专业、学位
+   - 相关课程
+   - GPA（如果高）
+
+2. 技术技能
+   - 编程语言
+   - 工具框架
+   - 技术栈
+
+3. 项目经验
+   - 量化项目
+   - 研究课题
+   - 开源贡献
+
+4. 实习经历
+   - 相关实习
+   - 工作内容
+   - 成果产出
+
+5. 竞赛奖项
+   - 数学建模
+   - 编程竞赛
+   - 金融竞赛
+</code></pre>
+<h3 id="面试准备">面试准备</h3>
+<pre><code class="language-">常见面试内容：
+
+1. 编程题
+   - 算法题（LeetCode风格）
+   - 数据处理题
+   - 系统设计题
+
+2. 数学统计题
+   - 概率题
+   - 统计推断
+   - 随机过程
+
+3. 金融知识
+   - 期权定价
+   - 市场结构
+   - 交易机制
+
+4. 项目经历
+   - 讲解自己做过的项目
+   - 技术细节问答
+   - 遇到的问题和解决
+
+5. 研究题目
+   - 给定一个研究问题
+   - 分析思路
+   - 解决方案
+</code></pre>
+<h3 id="作品集">作品集</h3>
+<pre><code class="language-">建议准备的作品：
+
+1. 策略代码
+   - 完整的策略实现
+   - 回测框架
+   - 研究报告
+
+2. 研究报告
+   - 因子研究报告
+   - 策略研究报告
+   - 市场分析报告
+
+3. 开源项目
+   - GitHub仓库
+   - 文档完整
+   - 代码质量高
+
+4. 博客文章
+   - 技术分享
+   - 研究心得
+   - 学习笔记
+</code></pre>
+<h2 id="四-行业资源">四、行业资源</h2>
+<h3 id="学习资源">学习资源</h3>
+<pre><code class="language-">书籍推荐：
+
+入门：
+- 《打开量化投资的黑箱》
+- 《量化投资策略》
+- 《Python金融大数据分析》
+
+进阶：
+- 《主动投资组合管理》
+- 《量化交易如何建立自己的算法交易》
+- 《统计套利》
+
+深入：
+- 《高频交易》
+- 《市场微观结构》
+- 《机器学习与资产定价》
+</code></pre>
+<h3 id="在线资源">在线资源</h3>
+<pre><code class="language-">网站和社区：
+
+学习：
+- Coursera量化课程
+- Quantopian教程（已关闭，可找替代）
+- UQER量化社区
+
+社区：
+- 知乎量化话题
+- 雪球量化话题
+- GitHub量化项目
+
+资讯：
+- 聚宽社区
+- 掘金量化
+- MyQuant社区
+</code></pre>
+<h3 id="职业平台">职业平台</h3>
+<pre><code class="language-">招聘渠道：
+
+1. 招聘网站
+   - 猎聘
+   - 拉勾
+   - BOSS直聘
+
+2. 专业平台
+   - 量化招聘网站
+   - 金融人才网
+
+3. 社交媒体
+   - LinkedIn
+   - 微信群
+   - 知乎
+
+4. 校招
+   - 高校宣讲
+   - 校园招聘会
+
+5. 内推
+   - 认识业内人士
+   - 参加行业活动
+</code></pre>
+<h2 id="五-职业发展建议">五、职业发展建议</h2>
+<h3 id="新手建议">新手建议</h3>
+<pre><code class="language-">给新手量化交易者的建议：
+
+1. 打好基础
+   - 先学好基础技能
+   - 不要急于赚钱
+   - 建立知识体系
+
+2. 多做实践
+   - 自己做项目
+   - 参加比赛
+   - 写研究报告
+
+3. 持续学习
+   - 关注最新研究
+   - 阅读论文
+   - 参加社区
+
+4. 建立人脉
+   - 加入量化社区
+   - 参加线下活动
+   - 主动交流
+
+5. 保持耐心
+   - 学习需要时间
+   - 经验需要积累
+   - 不要急功近利
+</code></pre>
+<h3 id="长期发展">长期发展</h3>
+<pre><code class="language-">长期职业规划：
+
+1-3年：学习和积累
+- 掌握核心技能
+- 完成多个项目
+- 建立作品集
+
+3-5年：专业深化
+- 成为某个领域专家
+- 发表研究成果
+- 带领小项目
+
+5-10年：独当一面
+- 独立负责产品
+- 管理团队
+- 战略规划
+
+10年+：行业影响力
+- 行业专家
+- 培养新人
+- 推动行业发展
+</code></pre>
+<h2 id="try-it-now">🎯 Try It Now</h2>
+<h3 id="练习-1-自我评估">练习 1：自我评估</h3>
+<pre><code class="language-">请回答以下问题：
+
+1. 你目前掌握了哪些技能？
+2. 还需要学习什么？
+3. 你的职业目标是什么？
+4. 制定一个学习计划
+</code></pre>
+<h3 id="练习-2-简历准备">练习 2：简历准备</h3>
+<pre><code class="language-">请向AI请求帮助：
+
+&quot;请帮我审查我的简历，提出改进建议&quot;
+（附上你的简历）
+</code></pre>
+<h3 id="练习-3-面试模拟">练习 3：面试模拟</h3>
+<pre><code class="language-">请向AI提问：
+
+&quot;请给我出几道量化面试题，并给出答案解析&quot;
+</code></pre>
+<h2 id="常见问题">常见问题</h2>
+<h3 id="q-转行做量化需要什么条件">Q: 转行做量化需要什么条件？</h3>
+<strong>A: 主要看三点：</strong>
+<ul><li>编程能力</li>
+<li>数学/统计基础</li>
+<li>学习能力</li>
+
+</ul>
+<p>有这些基础，其他可以学。</p>
+<h3 id="q-本科-硕士-博士哪个更有优势">Q: 本科/硕士/博士哪个更有优势？</h3>
+<strong>A: 看岗位和公司。</strong>
+<ul><li>研究岗：博士有优势</li>
+<li>开发岗：本科/硕士够用</li>
+<li>综合能力更重要</li>
+
+</ul>
+<h3 id="q-需要金融专业背景吗">Q: 需要金融专业背景吗？</h3>
+<strong>A: 有帮助但不是必需。</strong>
+<ul><li>很多量化人来自理工科</li>
+<li>金融知识可以自学</li>
+<li>编程和数学是核心</li>
+
+</ul>
+<h2 id="下一章预告">下一章预告</h2>
+<p>你已经了解职业发展了。下一章学习如何建立交易纪律。</p>
+<p>下一章，我们学习 <strong>交易纪律与心态</strong>：</p>
+<ul><li>建立交易纪律</li>
+<li>心态管理</li>
+<li>持续学习</li>
+
+</ul>
+<p>继续 → <a href="35-trading-discipline.html">交易纪律与心态</a></p>
+            </div>
+
+            
+    <div class="nav-buttons">
+      <a href="/content/33-ai-deep-application.html">← AI深度应用</a>
+      <a href="/content/35-trading-discipline.html">交易纪律与心态 →</a>
+    </div>
+  
+          </article>
+        </div>
+      </div>
+    
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>© 2026 AI + 期货量化交易教程</p>
+    </div>
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-python.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-bash.min.js"></script>
+</body>
+</html>

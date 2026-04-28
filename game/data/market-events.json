@@ -1,0 +1,50 @@
+[
+  {
+    "id": "flash_crash",
+    "name": "闪崩",
+    "probability": 0.02,
+    "effect": "price drops 8% in 1 minute",
+    "description": "市场突然暴跌，1分钟内价格下跌8%",
+    "minDifficulty": 3
+  },
+  {
+    "id": "limit_up",
+    "name": "涨停板",
+    "probability": 0.03,
+    "effect": "cannot close position",
+    "description": "价格封死涨停板，无法平仓",
+    "minDifficulty": 3
+  },
+  {
+    "id": "holiday_gap",
+    "name": "假期跳空",
+    "probability": 0.05,
+    "effect": "price gaps 3% at open",
+    "description": "假期后开盘价格跳空3%",
+    "minDifficulty": 2
+  },
+  {
+    "id": "rule_change",
+    "name": "交易所调保",
+    "probability": 0.04,
+    "effect": "margin requirement doubles",
+    "description": "交易所临时提高保证金比例",
+    "minDifficulty": 3
+  },
+  {
+    "id": "system_crash",
+    "name": "系统崩溃",
+    "probability": 0.01,
+    "effect": "trading unavailable for 10 min",
+    "description": "交易系统崩溃，10分钟无法操作",
+    "minDifficulty": 3
+  },
+  {
+    "id": "contract_expiry",
+    "name": "合约到期",
+    "probability": 0.03,
+    "effect": "forced rollover with slippage",
+    "description": "合约即将到期，需要移仓换月",
+    "minDifficulty": 2
+  }
+]

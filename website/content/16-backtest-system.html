@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>回测系统 - AI + 期货量化交易教程</title>
+  <meta name="description" content="学习期货量化交易 回测系统 的完整教程">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+  <style>
+    :root {
+      --primary: #D97706;
+      --secondary: #059669;
+      --bg: #ffffff;
+      --bg-dark: #1f2937;
+      --text: #1f2937;
+      --text-dark: #f3f4f6;
+      --border: #e5e7eb;
+      --border-dark: #374151;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: var(--bg-dark);
+        --text: var(--text-dark);
+        --border: var(--border-dark);
+      }
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 1rem; }
+
+    nav {
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    nav .container {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      height: 64px;
+    }
+
+    nav a { text-decoration: none; color: var(--text); }
+    nav a:hover { color: var(--primary); }
+
+    .nav-links { display: flex; gap: 1.5rem; list-style: none; }
+    .nav-links a { font-weight: 500; }
+    .nav-links a.active { color: var(--primary); }
+
+    main { padding: 2rem 0; min-height: calc(100vh - 200px); }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+      font-size: 0.875rem;
+      font-weight: 500;
+    }
+
+    .badge-beginner { background: #dcfce7; color: #166534; }
+    .badge-intermediate { background: #fef3c7; color: #92400e; }
+    .badge-advanced { background: #fee2e2; color: #991b1b; }
+
+    .breadcrumb {
+      margin-bottom: 1rem;
+      font-size: 0.875rem;
+      color: #6b7280;
+    }
+
+    .breadcrumb a { color: var(--primary); text-decoration: none; }
+    .breadcrumb a:hover { text-decoration: underline; }
+
+    .meta {
+      margin-bottom: 1.5rem;
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .content {
+      max-width: 800px;
+    }
+
+    .content h1 { font-size: 2rem; margin-bottom: 1rem; color: var(--text); }
+    .content h2 { font-size: 1.5rem; margin-top: 2rem; margin-bottom: 1rem; color: var(--primary); border-bottom: 2px solid var(--primary); padding-bottom: 0.5rem; }
+    .content h3 { font-size: 1.25rem; margin-top: 1.5rem; margin-bottom: 0.75rem; }
+    .content h4 { font-size: 1.1rem; margin-top: 1.25rem; margin-bottom: 0.5rem; }
+
+    .content p { margin-bottom: 1rem; }
+
+    .content ul, .content ol { margin-bottom: 1rem; padding-left: 1.5rem; }
+    .content li { margin-bottom: 0.5rem; }
+
+    .content pre {
+      background: #1f2937;
+      color: #f3f4f6;
+      padding: 1rem;
+      border-radius: 0.5rem;
+      overflow-x: auto;
+      margin-bottom: 1rem;
+    }
+
+    .content code {
+      font-family: 'Monaco', 'Menlo', monospace;
+      font-size: 0.9rem;
+    }
+
+    .content :not(pre) > code {
+      background: #f3f4f6;
+      padding: 0.2rem 0.4rem;
+      border-radius: 0.25rem;
+      color: var(--primary);
+    }
+
+    .content blockquote {
+      border-left: 4px solid var(--primary);
+      padding-left: 1rem;
+      margin: 1rem 0;
+      color: #6b7280;
+      background: #f9fafb;
+      padding: 1rem;
+      border-radius: 0 0.5rem 0.5rem 0;
+    }
+
+    .content table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 1rem;
+    }
+
+    .content th, .content td {
+      border: 1px solid var(--border);
+      padding: 0.75rem;
+      text-align: left;
+    }
+
+    .content th {
+      background: #f9fafb;
+      font-weight: 600;
+    }
+
+    .content a { color: var(--primary); text-decoration: none; }
+    .content a:hover { text-decoration: underline; }
+
+    .content hr {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 2rem 0;
+    }
+
+    /* 布局 */
+    .layout-wrapper {
+      display: flex;
+      gap: 2rem;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .sidebar-toc {
+      width: 260px;
+      flex-shrink: 0;
+      position: sticky;
+      top: 80px;
+      height: calc(100vh - 100px);
+      overflow-y: auto;
+      padding-right: 1rem;
+    }
+
+    .sidebar-toc-inner {
+      background: #f9fafb;
+      padding: 1rem;
+      border-radius: 0.5rem;
+    }
+
+    .sidebar-toc h3 {
+      font-size: 1rem;
+      margin-bottom: 0.75rem;
+      color: var(--text);
+    }
+
+    .toc-list {
+      list-style: none;
+      padding: 0;
+    }
+
+    .toc-item {
+      margin-bottom: 0.5rem;
+    }
+
+    .toc-item a {
+      color: #6b7280;
+      text-decoration: none;
+      font-size: 0.875rem;
+    }
+
+    .toc-item a:hover {
+      color: var(--primary);
+    }
+
+    .toc-h3 { padding-left: 1rem; }
+    .toc-h4 { padding-left: 2rem; }
+
+    .main-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    /* 导航按钮 */
+    .nav-buttons {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 3rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .nav-buttons a {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.75rem 1.5rem;
+      background: var(--primary);
+      color: white;
+      border-radius: 0.5rem;
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .nav-buttons a:hover { background: #b45309; }
+
+    /* 响应式设计 */
+    @media (max-width: 1024px) {
+      .sidebar-toc {
+        display: none;
+      }
+    }
+
+    @media (max-width: 768px) {
+      nav .container {
+        flex-direction: column;
+        height: auto;
+        padding: 1rem;
+      }
+
+      .nav-links {
+        margin-top: 1rem;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+
+      .content h1 { font-size: 1.5rem; }
+      .content h2 { font-size: 1.25rem; }
+    }
+
+    /* Mermaid 图表 */
+    .mermaid {
+      background: #f9fafb;
+      padding: 1rem;
+      border-radius: 0.5rem;
+      margin-bottom: 1rem;
+      text-align: center;
+    }
+
+    footer {
+      background: #1f2937;
+      color: #f3f4f6;
+      padding: 2rem 0;
+      margin-top: 4rem;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="container">
+      <a href="/index.html" style="font-weight: bold; font-size: 1.25rem;">AI + 期货量化交易教程</a>
+      <ul class="nav-links">
+        <li><a href="/index.html">首页</a></li>
+        <li><a href="/content/modules.html">教程目录</a></li>
+        <li><a href="/content/appendix-varieties.html">品种速查</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main>
+    <div class="container">
+      
+      <div class="layout-wrapper">
+        
+      <aside class="sidebar-toc">
+        <div class="sidebar-toc-inner">
+          <h3>📑 目录</h3>
+          <ul class="toc-list"><li class="toc-item toc-h2"><a href="#为什么需要回测">为什么需要回测？</a></li><li class="toc-item toc-h2"><a href="#一-回测流程">一、回测流程</a></li><li class="toc-item toc-h3"><a href="#完整流程">完整流程</a></li><li class="toc-item toc-h3"><a href="#各步骤详解">各步骤详解</a></li><li class="toc-item toc-h2"><a href="#二-回测系统实现">二、回测系统实现</a></li><li class="toc-item toc-h3"><a href="#简单回测框架">简单回测框架</a></li><li class="toc-item toc-h3"><a href="#使用示例">使用示例</a></li><li class="toc-item toc-h2"><a href="#三-关键指标详解">三、关键指标详解</a></li><li class="toc-item toc-h3"><a href="#收益指标">收益指标</a></li><li class="toc-item toc-h3"><a href="#风险指标">风险指标</a></li><li class="toc-item toc-h3"><a href="#交易统计">交易统计</a></li><li class="toc-item toc-h3"><a href="#指标解读">指标解读</a></li><li class="toc-item toc-h2"><a href="#四-结果可视化">四、结果可视化</a></li><li class="toc-item toc-h3"><a href="#资金曲线图">资金曲线图</a></li><li class="toc-item toc-h2"><a href="#五-判断策略是否可用">五、判断策略是否可用</a></li><li class="toc-item toc-h3"><a href="#判断标准">判断标准</a></li><li class="toc-item toc-h3"><a href="#用ai判断">用AI判断</a></li><li class="toc-item toc-h3"><a href="#注意回测陷阱">注意回测陷阱</a></li><li class="toc-item toc-h2"><a href="#try-it-now">🎯 Try It Now</a></li><li class="toc-item toc-h3"><a href="#练习-1-运行完整回测">练习 1：运行完整回测</a></li><li class="toc-item toc-h3"><a href="#练习-2-分析回测结果">练习 2：分析回测结果</a></li><li class="toc-item toc-h3"><a href="#练习-3-不同品种对比">练习 3：不同品种对比</a></li><li class="toc-item toc-h2"><a href="#常见问题">常见问题</a></li><li class="toc-item toc-h3"><a href="#q-回测收益很好-实盘一定好吗">Q: 回测收益很好，实盘一定好吗？</a></li><li class="toc-item toc-h3"><a href="#q-回测结果很差怎么办">Q: 回测结果很差怎么办？</a></li><li class="toc-item toc-h3"><a href="#q-回测时间多长合适">Q: 回测时间多长合适？</a></li><li class="toc-item toc-h2"><a href="#下一章预告">下一章预告</a></li></ul>
+        </div>
+      </aside>
+    
+        <div class="main-content">
+          <article>
+            <nav class="breadcrumb">
+              <a href="/index.html">首页</a> / <a href="/content/modules.html">教程</a> / 回测系统
+            </nav>
+
+            <div class="meta">
+              <span class="badge badge-intermediate">
+                🟡 中级
+              </span>
+            </div>
+
+            <div class="content">
+              <blockquote>🟡 <strong>中级</strong> | ⏱ 100 分钟</blockquote>
+<strong>你将学会：</strong> 构建完整的回测系统，计算关键收益指标，判断策略是否值得实盘。
+<h1>回测系统</h1>
+<h2 id="为什么需要回测">为什么需要回测？</h2>
+<strong>回测 = 用历史数据验证策略效果</strong>
+<pre><code class="language-">不回测的风险：
+1. 直接实盘 → 可能亏损
+2. 不知道策略效果 → 没有信心
+3. 没有数据支撑 → 无法改进
+
+回测的价值：
+1. 验证策略逻辑 → 是否正确
+2. 了解收益风险 → 是否可接受
+3. 发现问题 → 改进方向
+</code></pre>
+<h2 id="一-回测流程">一、回测流程</h2>
+<h3 id="完整流程">完整流程</h3>
+<pre><code class="language-">流程图：
+
+┌─────────────────┐
+│  1. 数据准备    │ 获取历史价格数据
+└────────┬────────┘
+         │
+┌────────▼────────┐
+│  2. 策略运行    │ 在历史数据上运行策略
+└────────┬────────┘
+         │
+┌────────▼────────┐
+│  3. 交易记录    │ 记录每次买入卖出
+└────────┬────────┘
+         │
+┌────────▼────────┐
+│  4. 收益计算    │ 计算盈亏和各项指标
+└────────┬────────┘
+         │
+┌────────▼────────┐
+│  5. 结果分析    │ 分析优缺点
+└────────┬────────┘
+         │
+┌────────▼────────┐
+│  6. 决策判断    │ 是否实盘？如何改进？
+└─────────────────┘
+</code></pre>
+<h3 id="各步骤详解">各步骤详解</h3>
+<pre><code class="language-">步骤 1：数据准备
+
+需要：
+- 品种历史价格（日线）
+- 时间跨度足够长（至少1年）
+- 数据完整无缺失
+
+步骤 2：策略运行
+
+需要：
+- 策略代码
+- 参数设置
+- 信号生成逻辑
+
+步骤 3：交易记录
+
+需要：
+- 每次买入时间、价格
+- 每次卖出时间、价格、原因
+- 持仓时长
+
+步骤 4：收益计算
+
+需要计算：
+- 总收益、收益率
+- 最大回撤、最大盈利
+- 胜率、盈亏比
+- 夏普比率等
+
+步骤 5：结果分析
+
+需要：
+- 分析盈亏原因
+- 分析参数敏感性
+- 分析不同行情表现
+
+步骤 6：决策判断
+
+需要：
+- 结果是否可接受
+- 是否需要改进
+- 是否实盘尝试
+</code></pre>
+<h2 id="二-回测系统实现">二、回测系统实现</h2>
+<h3 id="简单回测框架">简单回测框架</h3>
+<pre><code class="language-python">&quot;&quot;&quot;
+回测系统核心模块
+文件：backtest.py
+&quot;&quot;&quot;
+
+import pandas as pd
+import numpy as np
+
+class Backtest:
+    &quot;&quot;&quot;回测系统&quot;&quot;&quot;
+    
+    def __init__(self, initial_capital=100000, lot_size=10, margin_rate=0.1,
+                 commission_per_lot=2, slippage_per_ton=1):
+        &quot;&quot;&quot;
+        参数：
+        - initial_capital: 初始资金
+        - lot_size: 每手吨数
+        - margin_rate: 保证金比例
+        - commission_per_lot: 每手手续费
+        - slippage_per_ton: 每吨滑点
+        &quot;&quot;&quot;
+        self.initial_capital = initial_capital
+        self.lot_size = lot_size
+        self.margin_rate = margin_rate
+        self.commission = commission_per_lot
+        self.slippage = slippage_per_ton
+        
+        self.trades = []
+        self.capital_curve = []
+    
+    def run(self, df, signal_column=&#039;信号&#039;, price_column=&#039;收盘价&#039;):
+        &quot;&quot;&quot;
+        运行回测
+        
+        参数：
+        - df: 包含信号和价格的数据
+        - signal_column: 信号列名
+        - price_column: 价格列名
+        
+        返回：
+        - 回测结果字典
+        &quot;&quot;&quot;
+        capital = self.initial_capital
+        position = 0  # 持仓手数
+        entry_price = 0
+        entry_date = None
+        
+        self.trades = []
+        self.capital_curve = [capital]
+        
+        for i in range(len(df)):
+            signal = df[signal_column].iloc[i]
+            price = df[price_column].iloc[i]
+            date = df[&#039;日期&#039;].iloc[i] if &#039;日期&#039; in df.columns else i
+            
+            # 买入信号
+            if signal == &#039;买入&#039; and position == 0:
+                # 计算成本
+                margin_needed = price * self.lot_size * self.margin_rate
+                commission = self.commission
+                slippage_cost = self.slippage * self.lot_size
+                
+                if capital &gt;= margin_needed:
+                    position = 1
+                    entry_price = price
+                    entry_date = date
+                    capital -= (commission + slippage_cost)  # 扣除成本
+                    
+                    self.trades.append({
+                        &#039;买入日期&#039;: date,
+                        &#039;买入价格&#039;: price + self.slippage,  # 实际买入价
+                        &#039;手续费&#039;: commission,
+                        &#039;滑点成本&#039;: slippage_cost
+                    })
+            
+            # 卖出信号
+            elif signal in [&#039;卖出&#039;, &#039;止损卖出&#039;, &#039;止盈卖出&#039;] and position &gt; 0:
+                # 计算收益
+                actual_sell_price = price - self.slippage  # 实际卖出价
+                profit = (actual_sell_price - entry_price) * self.lot_size * position
+                commission = self.commission
+                slippage_cost = self.slippage * self.lot_size
+                
+                capital += profit - commission - slippage_cost
+                
+                # 更新交易记录
+                if len(self.trades) &gt; 0:
+                    last_trade = self.trades[-1]
+                    last_trade[&#039;卖出日期&#039;] = date
+                    last_trade[&#039;卖出价格&#039;] = actual_sell_price
+                    last_trade[&#039;卖出原因&#039;] = signal
+                    last_trade[&#039;持仓天数&#039;] = (date - entry_date).days if hasattr(date, &#039;days&#039;) else 0
+                    last_trade[&#039;盈亏&#039;] = profit - commission * 2 - slippage_cost * 2
+                    last_trade[&#039;收益率&#039;] = (actual_sell_price - entry_price) / entry_price * 100
+                
+                position = 0
+                entry_price = 0
+                entry_date = None
+            
+            # 记录资金曲线
+            self.capital_curve.append(capital)
+        
+        # 计算结果
+        return self._calculate_results()
+    
+    def _calculate_results(self):
+        &quot;&quot;&quot;计算回测结果&quot;&quot;&quot;
+        # 完成的交易
+        completed_trades = [t for t in self.trades if &#039;卖出日期&#039; in t]
+        
+        if len(completed_trades) == 0:
+            return {
+                &#039;总盈亏&#039;: 0,
+                &#039;收益率&#039;: 0,
+                &#039;交易次数&#039;: 0,
+                &#039;胜率&#039;: 0,
+                &#039;最大回撤&#039;: 0,
+                &#039;夏普比率&#039;: 0
+            }
+        
+        # 总盈亏
+        total_profit = sum(t[&#039;盈亏&#039;] for t in completed_trades)
+        
+        # 收益率
+        return_rate = total_profit / self.initial_capital * 100
+        
+        # 胜率
+        win_trades = [t for t in completed_trades if t[&#039;盈亏&#039;] &gt; 0]
+        win_rate = len(win_trades) / len(completed_trades) * 100
+        
+        # 平均盈亏
+        avg_win = np.mean([t[&#039;盈亏&#039;] for t in win_trades]) if win_trades else 0
+        avg_loss = np.mean([t[&#039;盈亏&#039;] for t in completed_trades if t[&#039;盈亏&#039;] &lt;= 0]) if len(win_trades) &lt; len(completed_trades) else 0
+        
+        # 盈亏比
+        profit_loss_ratio = abs(avg_win / avg_loss) if avg_loss != 0 else 0
+        
+        # 最大回撤
+        capital_array = np.array(self.capital_curve)
+        peak = np.maximum.accumulate(capital_array)
+        drawdown = (peak - capital_array) / peak * 100
+        max_drawdown = np.max(drawdown)
+        
+        # 夏普比率（简化版）
+        if len(completed_trades) &gt; 1:
+            returns = [t[&#039;收益率&#039;] for t in completed_trades]
+            sharpe = np.mean(returns) / np.std(returns) if np.std(returns) != 0 else 0
+        else:
+            sharpe = 0
+        
+        return {
+            &#039;总盈亏&#039;: total_profit,
+            &#039;收益率&#039;: return_rate,
+            &#039;交易次数&#039;: len(completed_trades),
+            &#039;盈利次数&#039;: len(win_trades),
+            &#039;亏损次数&#039;: len(completed_trades) - len(win_trades),
+            &#039;胜率&#039;: win_rate,
+            &#039;平均盈利&#039;: avg_win,
+            &#039;平均亏损&#039;: avg_loss,
+            &#039;盈亏比&#039;: profit_loss_ratio,
+            &#039;最大回撤&#039;: max_drawdown,
+            &#039;夏普比率&#039;: sharpe,
+            &#039;交易记录&#039;: completed_trades,
+            &#039;资金曲线&#039;: self.capital_curve
+        }
+</code></pre>
+<h3 id="使用示例">使用示例</h3>
+<pre><code class="language-python">&quot;&quot;&quot;
+回测使用示例
+&quot;&quot;&quot;
+
+from backtest import Backtest
+from ma_strategy import MAStrategy
+
+# 创建策略
+strategy = MAStrategy(&quot;RB0&quot;, ma_window=20)
+result = strategy.run(&quot;2023-01-01&quot;, &quot;2024-12-31&quot;)
+
+# 创建回测系统
+backtest = Backtest(
+    initial_capital=100000,  # 10万初始资金
+    lot_size=10,             # 螺纹钢每手10吨
+    margin_rate=0.1,         # 10%保证金
+    commission_per_lot=2,    # 每手2元手续费
+    slippage_per_ton=1       # 每吨1元滑点
+)
+
+# 运行回测
+backtest_result = backtest.run(result)
+
+# 输出结果
+print(&quot;=&quot; * 50)
+print(&quot;回测结果&quot;)
+print(&quot;=&quot; * 50)
+print(f&quot;总盈亏: {backtest_result[&#039;总盈亏&#039;]:.2f} 元&quot;)
+print(f&quot;收益率: {backtest_result[&#039;收益率&#039;]:.2f}%&quot;)
+print(f&quot;交易次数: {backtest_result[&#039;交易次数&#039;]}&quot;)
+print(f&quot;胜率: {backtest_result[&#039;胜率&#039;]:.2f}%&quot;)
+print(f&quot;盈亏比: {backtest_result[&#039;盈亏比&#039;]:.2f}&quot;)
+print(f&quot;最大回撤: {backtest_result[&#039;最大回撤&#039;]:.2f}%&quot;)
+print(f&quot;夏普比率: {backtest_result[&#039;夏普比率&#039;]:.2f}&quot;)
+print(&quot;=&quot; * 50)
+</code></pre>
+<h2 id="三-关键指标详解">三、关键指标详解</h2>
+<h3 id="收益指标">收益指标</h3>
+<table>
+<thead>
+<tr>
+<th>指标</th>
+<th>说明</th>
+<th>计算方式</th>
+<th>好的范围</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>总盈亏</strong></td>
+<td>总收益金额</td>
+<td>所有交易盈亏之和</td>
+<td>正数</td>
+</tr>
+<tr>
+<td><strong>收益率</strong></td>
+<td>收益百分比</td>
+<td>总盈亏/初始资金</td>
+<td>> 0%</td>
+</tr>
+<tr>
+<td><strong>年化收益</strong></td>
+<td>年收益率</td>
+<td>收益率/年数</td>
+<td>> 10%</td>
+</tr>
+</tbody>
+</table>
+<h3 id="风险指标">风险指标</h3>
+<table>
+<thead>
+<tr>
+<th>指标</th>
+<th>说明</th>
+<th>计算方式</th>
+<th>好的范围</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>最大回撤</strong></td>
+<td>最大亏损幅度</td>
+<td>最高点到最低点的跌幅</td>
+<td>< 20%</td>
+</tr>
+<tr>
+<td><strong>夏普比率</strong></td>
+<td>风险调整收益</td>
+<td>收益/波动率</td>
+<td>> 1</td>
+</tr>
+<tr>
+<td><strong>波动率</strong></td>
+<td>收益波动程度</td>
+<td>收益的标准差</td>
+<td>适中</td>
+</tr>
+</tbody>
+</table>
+<h3 id="交易统计">交易统计</h3>
+<table>
+<thead>
+<tr>
+<th>指标</th>
+<th>说明</th>
+<th>好的范围</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>胜率</strong></td>
+<td>盈利交易比例</td>
+<td>> 40%</td>
+</tr>
+<tr>
+<td><strong>盈亏比</strong></td>
+<td>平均盈利/平均亏损</td>
+<td>> 1.5</td>
+</tr>
+<tr>
+<td><strong>平均持仓天数</strong></td>
+<td>每笔交易持仓时长</td>
+<td>视策略类型</td>
+</tr>
+<tr>
+<td><strong>交易频率</strong></td>
+<td>每年交易次数</td>
+<td>适中（太多太少都不好）</td>
+</tr>
+</tbody>
+</table>
+<h3 id="指标解读">指标解读</h3>
+<pre><code class="language-">如何解读指标：
+
+1. 收益率
+   - 正收益：策略方向正确
+   - 收益率越高越好
+   - 但要结合风险看
+
+2. 胜率
+   - 高胜率不一定好（可能每次赚小钱）
+   - 低胜率不一定差（可能每次赚大钱）
+   - 要结合盈亏比看
+
+3. 盈亏比
+   - 盈亏比 &gt; 1：平均盈利大于平均亏损
+   - 盈亏比越高越好
+   - 低盈亏比需要高胜率配合
+
+4. 最大回撤
+   - 回撤太大：风险高
+   - 回撤适中：可接受
+   - 回撤大小要和收益率匹配
+
+5. 夏普比率
+   - 夏普 &gt; 1：收益风险比好
+   - 夏普 &gt; 2：非常优秀
+   - 夏普 &lt; 0：策略亏损
+</code></pre>
+<h2 id="四-结果可视化">四、结果可视化</h2>
+<h3 id="资金曲线图">资金曲线图</h3>
+<pre><code class="language-python">&quot;&quot;&quot;
+可视化模块
+文件：visualize.py
+&quot;&quot;&quot;
+
+import matplotlib.pyplot as plt
+import pandas as pd
+
+def plot_capital_curve(backtest_result):
+    &quot;&quot;&quot;绘制资金曲线&quot;&quot;&quot;
+    plt.figure(figsize=(12, 6))
+    
+    capital = backtest_result[&#039;资金曲线&#039;]
+    plt.plot(capital, label=&#039;账户资金&#039;, color=&#039;blue&#039;)
+    
+    # 标记初始资金
+    plt.axhline(y=capital[0], color=&#039;gray&#039;, linestyle=&#039;--&#039;, label=&#039;初始资金&#039;)
+    
+    # 标记最高和最低
+    max_capital = max(capital)
+    min_capital = min(capital)
+    plt.axhline(y=max_capital, color=&#039;green&#039;, linestyle=&#039;:&#039;, label=f&#039;最高: {max_capital:.0f}&#039;)
+    plt.axhline(y=min_capital, color=&#039;red&#039;, linestyle=&#039;:&#039;, label=f&#039;最低: {min_capital:.0f}&#039;)
+    
+    plt.legend()
+    plt.title(&#039;资金曲线&#039;)
+    plt.xlabel(&#039;交易日&#039;)
+    plt.ylabel(&#039;资金&#039;)
+    plt.grid(True, alpha=0.3)
+    
+    plt.show()
+
+def plot_trade_distribution(backtest_result):
+    &quot;&quot;&quot;绘制盈亏分布&quot;&quot;&quot;
+    trades = backtest_result[&#039;交易记录&#039;]
+    
+    profits = [t[&#039;盈亏&#039;] for t in trades]
+    
+    plt.figure(figsize=(10, 6))
+    
+    # 盈亏柱状图
+    colors = [&#039;green&#039; if p &gt; 0 else &#039;red&#039; for p in profits]
+    plt.bar(range(len(profits)), profits, color=colors)
+    
+    plt.axhline(y=0, color=&#039;black&#039;, linestyle=&#039;-&#039;)
+    
+    plt.title(&#039;每笔交易盈亏&#039;)
+    plt.xlabel(&#039;交易序号&#039;)
+    plt.ylabel(&#039;盈亏金额&#039;)
+    plt.grid(True, alpha=0.3)
+    
+    plt.show()
+
+def plot_summary(backtest_result):
+    &quot;&quot;&quot;绘制结果摘要&quot;&quot;&quot;
+    fig, axes = plt.subplots(2, 2, figsize=(12, 10))
+    
+    # 资金曲线
+    ax1 = axes[0, 0]
+    ax1.plot(backtest_result[&#039;资金曲线&#039;])
+    ax1.set_title(&#039;资金曲线&#039;)
+    ax1.set_xlabel(&#039;交易日&#039;)
+    ax1.set_ylabel(&#039;资金&#039;)
+    
+    # 盈亏分布
+    ax2 = axes[0, 1]
+    profits = [t[&#039;盈亏&#039;] for t in backtest_result[&#039;交易记录&#039;]]
+    colors = [&#039;green&#039; if p &gt; 0 else &#039;red&#039; for p in profits]
+    ax2.bar(range(len(profits)), profits, color=colors)
+    ax2.set_title(&#039;交易盈亏分布&#039;)
+    ax2.set_xlabel(&#039;交易序号&#039;)
+    ax2.set_ylabel(&#039;盈亏&#039;)
+    
+    # 持仓天数分布
+    ax3 = axes[1, 0]
+    days = [t[&#039;持仓天数&#039;] for t in backtest_result[&#039;交易记录&#039;]]
+    ax3.hist(days, bins=20, color=&#039;blue&#039;, alpha=0.7)
+    ax3.set_title(&#039;持仓天数分布&#039;)
+    ax3.set_xlabel(&#039;天数&#039;)
+    ax3.set_ylabel(&#039;次数&#039;)
+    
+    # 关键指标
+    ax4 = axes[1, 1]
+    metrics = [&#039;收益率&#039;, &#039;胜率&#039;, &#039;盈亏比&#039;, &#039;最大回撤&#039;]
+    values = [
+        backtest_result[&#039;收益率&#039;],
+        backtest_result[&#039;胜率&#039;],
+        backtest_result[&#039;盈亏比&#039;],
+        backtest_result[&#039;最大回撤&#039;]
+    ]
+    ax4.bar(metrics, values, color=[&#039;blue&#039;, &#039;green&#039;, &#039;orange&#039;, &#039;red&#039;])
+    ax4.set_title(&#039;关键指标&#039;)
+    ax4.set_ylabel(&#039;数值&#039;)
+    
+    plt.tight_layout()
+    plt.show()
+</code></pre>
+<h2 id="五-判断策略是否可用">五、判断策略是否可用</h2>
+<h3 id="判断标准">判断标准</h3>
+<table>
+<thead>
+<tr>
+<th>情况</th>
+<th>判断</th>
+<th>建议</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>收益率 > 20%, 回撤 < 15%</td>
+<td>好</td>
+<td>可以实盘尝试</td>
+</tr>
+<tr>
+<td>收益率 > 10%, 回撤 < 20%</td>
+<td>一般</td>
+<td>可以尝试，但注意风险</td>
+</tr>
+<tr>
+<td>收益率 > 0%, 回撤 < 30%</td>
+<td>可接受</td>
+<td>小资金尝试</td>
+</tr>
+<tr>
+<td>收益率 < 0%</td>
+<td>差</td>
+<td>不建议实盘</td>
+</tr>
+<tr>
+<td>回撤 > 40%</td>
+<td>风险大</td>
+<td>不建议实盘</td>
+</tr>
+</tbody>
+</table>
+<h3 id="用ai判断">用AI判断</h3>
+<p>把回测结果发给AI：</p>
+<pre><code class="language-">请帮我判断这个策略是否值得实盘：
+
+回测结果：
+- 收益率：XX%
+- 胜率：XX%
+- 盈亏比：XX
+- 最大回撤：XX%
+- 夏普比率：XX
+- 交易次数：XX
+
+请告诉我：
+1. 这个策略整体表现如何？
+2. 有什么风险需要注意？
+3. 是否值得实盘尝试？
+4. 如果实盘，建议用多少资金？
+</code></pre>
+<h3 id="注意回测陷阱">注意回测陷阱</h3>
+<pre><code class="language-">回测陷阱：
+
+1. 过拟合
+   - 参数调到历史最优，但未来失效
+   - 解决：不要过度优化，用简单参数
+
+2. 幸存者偏差
+   - 只测试成功的品种
+   - 解决：测试多个品种
+
+3. 未来数据
+   - 用了当时不可能知道的信息
+   - 解决：确保只用当时可得数据
+
+4. 忽略成本
+   - 不算手续费、滑点
+   - 解决：回测必须包含成本
+
+5. 时间太短
+   - 只测试几个月
+   - 解决：至少测试1年以上
+</code></pre>
+<h2 id="try-it-now">🎯 Try It Now</h2>
+<h3 id="练习-1-运行完整回测">练习 1：运行完整回测</h3>
+<p>把前面的策略代码和回测代码组合运行：</p>
+<pre><code class="language-python">from ma_strategy import MAStrategy
+from backtest import Backtest
+
+strategy = MAStrategy(&quot;RB0&quot;)
+result = strategy.run(&quot;2023-01-01&quot;, &quot;2024-12-31&quot;)
+
+backtest = Backtest()
+backtest_result = backtest.run(result)
+
+# 打印结果
+for key, value in backtest_result.items():
+    if key not in [&#039;交易记录&#039;, &#039;资金曲线&#039;]:
+        print(f&quot;{key}: {value}&quot;)
+</code></pre>
+<h3 id="练习-2-分析回测结果">练习 2：分析回测结果</h3>
+<p>把结果发给AI分析：</p>
+<pre><code class="language-">我的回测结果是：
+（粘贴所有指标）
+
+请帮我：
+1. 解释每个指标的含义
+2. 判断策略是否值得实盘
+3. 指出可能的问题
+</code></pre>
+<h3 id="练习-3-不同品种对比">练习 3：不同品种对比</h3>
+<p>测试不同品种，看哪个更适合：</p>
+<pre><code class="language-python">symbols = [&quot;RB0&quot;, &quot;M0&quot;, &quot;I0&quot;]  # 螺纹钢、豆粕、铁矿石
+
+for symbol in symbols:
+    strategy = MAStrategy(symbol)
+    result = strategy.run(&quot;2023-01-01&quot;, &quot;2024-12-31&quot;)
+    backtest = Backtest()
+    backtest_result = backtest.run(result)
+    
+    print(f&quot;\n{symbol} 回测结果：&quot;)
+    print(f&quot;收益率: {backtest_result[&#039;收益率&#039;]:.2f}%&quot;)
+    print(f&quot;胜率: {backtest_result[&#039;胜率&#039;]:.2f}%&quot;)
+</code></pre>
+<h2 id="常见问题">常见问题</h2>
+<h3 id="q-回测收益很好-实盘一定好吗">Q: 回测收益很好，实盘一定好吗？</h3>
+<strong>A: 不一定，回测有局限性。</strong>
+<p>回测只是历史表现，不代表未来：</p>
+<ul><li>市场可能变化</li>
+<li>参数可能失效</li>
+<li>实盘有更多不确定性</li>
+
+</ul>
+<h3 id="q-回测结果很差怎么办">Q: 回测结果很差怎么办？</h3>
+<strong>A: 分析原因，改进策略。</strong>
+<p>可能原因：</p>
+<ul><li>策略逻辑有问题</li>
+<li>参数不适合</li>
+<li>行情不适合这个策略</li>
+<li>成本太高</li>
+
+</ul>
+<h3 id="q-回测时间多长合适">Q: 回测时间多长合适？</h3>
+<strong>A: 至少1年，最好2-3年。</strong>
+<p>太短：数据不足，结果不可靠
+太长：太久前的数据可能不相关</p>
+<h2 id="下一章预告">下一章预告</h2>
+<p>你已经掌握回测系统了。下一步，学习如何优化策略参数。</p>
+<p>下一章，我们学习 <strong>参数优化</strong>：</p>
+<ul><li>什么是参数优化</li>
+<li>如何正确优化</li>
+<li>避免过拟合陷阱</li>
+
+</ul>
+<p>继续 → <a href="17-parameter-optimization.html">参数优化</a></p>
+            </div>
+
+            
+    <div class="nav-buttons">
+      <a href="/content/15-bollinger-band.html">← 布林带策略</a>
+      <a href="/content/17-parameter-optimization.html">参数优化 →</a>
+    </div>
+  
+          </article>
+        </div>
+      </div>
+    
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>© 2026 AI + 期货量化交易教程</p>
+    </div>
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-python.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-bash.min.js"></script>
+</body>
+</html>

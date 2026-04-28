@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>自动化交易系统 - AI + 期货量化交易教程</title>
+  <meta name="description" content="学习期货量化交易 自动化交易系统 的完整教程">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+  <style>
+    :root {
+      --primary: #D97706;
+      --secondary: #059669;
+      --bg: #ffffff;
+      --bg-dark: #1f2937;
+      --text: #1f2937;
+      --text-dark: #f3f4f6;
+      --border: #e5e7eb;
+      --border-dark: #374151;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: var(--bg-dark);
+        --text: var(--text-dark);
+        --border: var(--border-dark);
+      }
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 1rem; }
+
+    nav {
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    nav .container {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      height: 64px;
+    }
+
+    nav a { text-decoration: none; color: var(--text); }
+    nav a:hover { color: var(--primary); }
+
+    .nav-links { display: flex; gap: 1.5rem; list-style: none; }
+    .nav-links a { font-weight: 500; }
+    .nav-links a.active { color: var(--primary); }
+
+    main { padding: 2rem 0; min-height: calc(100vh - 200px); }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+      font-size: 0.875rem;
+      font-weight: 500;
+    }
+
+    .badge-beginner { background: #dcfce7; color: #166534; }
+    .badge-intermediate { background: #fef3c7; color: #92400e; }
+    .badge-advanced { background: #fee2e2; color: #991b1b; }
+
+    .breadcrumb {
+      margin-bottom: 1rem;
+      font-size: 0.875rem;
+      color: #6b7280;
+    }
+
+    .breadcrumb a { color: var(--primary); text-decoration: none; }
+    .breadcrumb a:hover { text-decoration: underline; }
+
+    .meta {
+      margin-bottom: 1.5rem;
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .content {
+      max-width: 800px;
+    }
+
+    .content h1 { font-size: 2rem; margin-bottom: 1rem; color: var(--text); }
+    .content h2 { font-size: 1.5rem; margin-top: 2rem; margin-bottom: 1rem; color: var(--primary); border-bottom: 2px solid var(--primary); padding-bottom: 0.5rem; }
+    .content h3 { font-size: 1.25rem; margin-top: 1.5rem; margin-bottom: 0.75rem; }
+    .content h4 { font-size: 1.1rem; margin-top: 1.25rem; margin-bottom: 0.5rem; }
+
+    .content p { margin-bottom: 1rem; }
+
+    .content ul, .content ol { margin-bottom: 1rem; padding-left: 1.5rem; }
+    .content li { margin-bottom: 0.5rem; }
+
+    .content pre {
+      background: #1f2937;
+      color: #f3f4f6;
+      padding: 1rem;
+      border-radius: 0.5rem;
+      overflow-x: auto;
+      margin-bottom: 1rem;
+    }
+
+    .content code {
+      font-family: 'Monaco', 'Menlo', monospace;
+      font-size: 0.9rem;
+    }
+
+    .content :not(pre) > code {
+      background: #f3f4f6;
+      padding: 0.2rem 0.4rem;
+      border-radius: 0.25rem;
+      color: var(--primary);
+    }
+
+    .content blockquote {
+      border-left: 4px solid var(--primary);
+      padding-left: 1rem;
+      margin: 1rem 0;
+      color: #6b7280;
+      background: #f9fafb;
+      padding: 1rem;
+      border-radius: 0 0.5rem 0.5rem 0;
+    }
+
+    .content table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 1rem;
+    }
+
+    .content th, .content td {
+      border: 1px solid var(--border);
+      padding: 0.75rem;
+      text-align: left;
+    }
+
+    .content th {
+      background: #f9fafb;
+      font-weight: 600;
+    }
+
+    .content a { color: var(--primary); text-decoration: none; }
+    .content a:hover { text-decoration: underline; }
+
+    .content hr {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 2rem 0;
+    }
+
+    /* 布局 */
+    .layout-wrapper {
+      display: flex;
+      gap: 2rem;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .sidebar-toc {
+      width: 260px;
+      flex-shrink: 0;
+      position: sticky;
+      top: 80px;
+      height: calc(100vh - 100px);
+      overflow-y: auto;
+      padding-right: 1rem;
+    }
+
+    .sidebar-toc-inner {
+      background: #f9fafb;
+      padding: 1rem;
+      border-radius: 0.5rem;
+    }
+
+    .sidebar-toc h3 {
+      font-size: 1rem;
+      margin-bottom: 0.75rem;
+      color: var(--text);
+    }
+
+    .toc-list {
+      list-style: none;
+      padding: 0;
+    }
+
+    .toc-item {
+      margin-bottom: 0.5rem;
+    }
+
+    .toc-item a {
+      color: #6b7280;
+      text-decoration: none;
+      font-size: 0.875rem;
+    }
+
+    .toc-item a:hover {
+      color: var(--primary);
+    }
+
+    .toc-h3 { padding-left: 1rem; }
+    .toc-h4 { padding-left: 2rem; }
+
+    .main-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    /* 导航按钮 */
+    .nav-buttons {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 3rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .nav-buttons a {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.75rem 1.5rem;
+      background: var(--primary);
+      color: white;
+      border-radius: 0.5rem;
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .nav-buttons a:hover { background: #b45309; }
+
+    /* 响应式设计 */
+    @media (max-width: 1024px) {
+      .sidebar-toc {
+        display: none;
+      }
+    }
+
+    @media (max-width: 768px) {
+      nav .container {
+        flex-direction: column;
+        height: auto;
+        padding: 1rem;
+      }
+
+      .nav-links {
+        margin-top: 1rem;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+
+      .content h1 { font-size: 1.5rem; }
+      .content h2 { font-size: 1.25rem; }
+    }
+
+    /* Mermaid 图表 */
+    .mermaid {
+      background: #f9fafb;
+      padding: 1rem;
+      border-radius: 0.5rem;
+      margin-bottom: 1rem;
+      text-align: center;
+    }
+
+    footer {
+      background: #1f2937;
+      color: #f3f4f6;
+      padding: 2rem 0;
+      margin-top: 4rem;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="container">
+      <a href="/index.html" style="font-weight: bold; font-size: 1.25rem;">AI + 期货量化交易教程</a>
+      <ul class="nav-links">
+        <li><a href="/index.html">首页</a></li>
+        <li><a href="/content/modules.html">教程目录</a></li>
+        <li><a href="/content/appendix-varieties.html">品种速查</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main>
+    <div class="container">
+      
+      <div class="layout-wrapper">
+        
+      <aside class="sidebar-toc">
+        <div class="sidebar-toc-inner">
+          <h3>📑 目录</h3>
+          <ul class="toc-list"><li class="toc-item toc-h2"><a href="#系统架构概述">系统架构概述</a></li><li class="toc-item toc-h2"><a href="#一-数据模块">一、数据模块</a></li><li class="toc-item toc-h3"><a href="#数据管理器">数据管理器</a></li><li class="toc-item toc-h2"><a href="#二-策略模块">二、策略模块</a></li><li class="toc-item toc-h3"><a href="#策略基类">策略基类</a></li><li class="toc-item toc-h3"><a href="#策略管理器">策略管理器</a></li><li class="toc-item toc-h2"><a href="#三-风控模块">三、风控模块</a></li><li class="toc-item toc-h3"><a href="#风险控制器">风险控制器</a></li><li class="toc-item toc-h2"><a href="#四-执行模块">四、执行模块</a></li><li class="toc-item toc-h3"><a href="#订单管理">订单管理</a></li><li class="toc-item toc-h3"><a href="#交易执行器">交易执行器</a></li><li class="toc-item toc-h2"><a href="#五-系统整合">五、系统整合</a></li><li class="toc-item toc-h3"><a href="#交易系统主类">交易系统主类</a></li><li class="toc-item toc-h2"><a href="#try-it-now">🎯 Try It Now</a></li><li class="toc-item toc-h3"><a href="#练习-1-运行完整系统">练习 1：运行完整系统</a></li><li class="toc-item toc-h3"><a href="#练习-2-理解系统架构">练习 2：理解系统架构</a></li><li class="toc-item toc-h3"><a href="#练习-3-扩展系统">练习 3：扩展系统</a></li><li class="toc-item toc-h2"><a href="#常见问题">常见问题</a></li><li class="toc-item toc-h3"><a href="#q-这个系统能直接实盘用吗">Q: 这个系统能直接实盘用吗？</a></li><li class="toc-item toc-h3"><a href="#q-系统运行出错怎么办">Q: 系统运行出错怎么办？</a></li><li class="toc-item toc-h3"><a href="#q-如何接入期货公司接口">Q: 如何接入期货公司接口？</a></li><li class="toc-item toc-h2"><a href="#下一章预告">下一章预告</a></li></ul>
+        </div>
+      </aside>
+    
+        <div class="main-content">
+          <article>
+            <nav class="breadcrumb">
+              <a href="/index.html">首页</a> / <a href="/content/modules.html">教程</a> / 自动化交易系统
+            </nav>
+
+            <div class="meta">
+              <span class="badge badge-advanced">
+                🔴 高级
+              </span>
+            </div>
+
+            <div class="content">
+              <blockquote>🔴 <strong>高级</strong> | ⏱ 100 分钟</blockquote>
+<strong>你将学会：</strong> 了解自动化交易系统的架构，学会搭建完整的交易系统框架。
+<h1>自动化交易系统</h1>
+<h2 id="系统架构概述">系统架构概述</h2>
+<pre><code class="language-">完整交易系统架构：
+
+┌────────────────────────────────────────────────────┐
+│                    交易系统                         │
+├────────────┬────────────┬────────────┬─────────────┤
+│  数据模块  │  策略模块  │  风控模块  │  执行模块   │
+│            │            │            │             │
+│ 数据获取   │ 信号生成   │ 仓位管理   │ 订单管理    │
+│ 数据存储   │ 回测引擎   │ 止损管理   │ 执行接口    │
+│ 数据处理   │ 策略管理   │ 风险监控   │ 成交确认    │
+└────────────┴────────────┴────────────┴─────────────┘
+</code></pre>
+<h2 id="一-数据模块">一、数据模块</h2>
+<h3 id="数据管理器">数据管理器</h3>
+<pre><code class="language-python">&quot;&quot;&quot;
+数据管理器
+文件：system/data_manager.py
+&quot;&quot;&quot;
+
+import pandas as pd
+import akshare as ak
+from datetime import datetime, timedelta
+import os
+
+class DataManager:
+    &quot;&quot;&quot;数据管理器&quot;&quot;&quot;
+    
+    def __init__(self, data_dir=&#039;data&#039;):
+        self.data_dir = data_dir
+        os.makedirs(data_dir, exist_ok=True)
+        self.cache = {}  # 内存缓存
+    
+    def get_price_data(self, symbol, start_date=None, end_date=None, use_cache=True):
+        &quot;&quot;&quot;
+        获取价格数据
+        
+        参数：
+        - symbol: 品种代码
+        - start_date: 开始日期
+        - end_date: 结束日期
+        - use_cache: 是否使用缓存
+        &quot;&quot;&quot;
+        # 检查缓存
+        cache_key = f&quot;{symbol}_{start_date}_{end_date}&quot;
+        if use_cache and cache_key in self.cache:
+            return self.cache[cache_key]
+        
+        # 尝试从本地文件读取
+        file_path = os.path.join(self.data_dir, f&#039;{symbol}.csv&#039;)
+        
+        if os.path.exists(file_path):
+            df = pd.read_csv(file_path)
+            df[&#039;日期&#039;] = pd.to_datetime(df[&#039;日期&#039;])
+            
+            if start_date:
+                df = df[df[&#039;日期&#039;] &gt;= pd.to_datetime(start_date)]
+            if end_date:
+                df = df[df[&#039;日期&#039;] &lt;= pd.to_datetime(end_date)]
+        else:
+            # 从网络获取
+            df = self._fetch_from_api(symbol)
+            df.to_csv(file_path, index=False)
+        
+        # 缓存
+        self.cache[cache_key] = df
+        
+        return df
+    
+    def _fetch_from_api(self, symbol):
+        &quot;&quot;&quot;从API获取数据&quot;&quot;&quot;
+        df = ak.futures_main_sina(symbol=symbol)
+        df.columns = [&#039;日期&#039;, &#039;开盘价&#039;, &#039;最高价&#039;, &#039;最低价&#039;, &#039;收盘价&#039;, &#039;成交量&#039;, &#039;持仓量&#039;]
+        df[&#039;日期&#039;] = pd.to_datetime(df[&#039;日期&#039;])
+        df = df.sort_values(&#039;日期&#039;)
+        return df
+    
+    def update_data(self, symbol):
+        &quot;&quot;&quot;更新数据&quot;&quot;&quot;
+        file_path = os.path.join(self.data_dir, f&#039;{symbol}.csv&#039;)
+        
+        if os.path.exists(file_path):
+            df_local = pd.read_csv(file_path)
+            df_local[&#039;日期&#039;] = pd.to_datetime(df_local[&#039;日期&#039;])
+            last_date = df_local[&#039;日期&#039;].max()
+            
+            # 获取新数据
+            df_new = self._fetch_from_api(symbol)
+            df_new = df_new[df_new[&#039;日期&#039;] &gt; last_date]
+            
+            if len(df_new) &gt; 0:
+                df = pd.concat([df_local, df_new], ignore_index=True)
+                df.to_csv(file_path, index=False)
+                print(f&quot;更新 {len(df_new)} 条数据&quot;)
+        else:
+            df = self._fetch_from_api(symbol)
+            df.to_csv(file_path, index=False)
+            print(f&quot;下载 {len(df)} 条数据&quot;)
+    
+    def update_all(self, symbols):
+        &quot;&quot;&quot;更新所有品种数据&quot;&quot;&quot;
+        for symbol in symbols:
+            try:
+                self.update_data(symbol)
+            except Exception as e:
+                print(f&quot;{symbol} 更新失败: {e}&quot;)
+</code></pre>
+<h2 id="二-策略模块">二、策略模块</h2>
+<h3 id="策略基类">策略基类</h3>
+<pre><code class="language-python">&quot;&quot;&quot;
+策略基类
+文件：system/strategy_base.py
+&quot;&quot;&quot;
+
+from abc import ABC, abstractmethod
+import pandas as pd
+
+class StrategyBase(ABC):
+    &quot;&quot;&quot;策略基类&quot;&quot;&quot;
+    
+    def __init__(self, params=None):
+        self.params = params or {}
+    
+    @abstractmethod
+    def generate_signals(self, df):
+        &quot;&quot;&quot;
+        生成信号
+        
+        参数：
+        - df: 价格数据
+        
+        返回：
+        - DataFrame 包含信号列
+        &quot;&quot;&quot;
+        pass
+    
+    def get_name(self):
+        &quot;&quot;&quot;获取策略名称&quot;&quot;&quot;
+        return self.__class__.__name__
+    
+    def get_params(self):
+        &quot;&quot;&quot;获取策略参数&quot;&quot;&quot;
+        return self.params
+
+
+class MAStrategy(StrategyBase):
+    &quot;&quot;&quot;均线策略&quot;&quot;&quot;
+    
+    def __init__(self, ma_window=20, stop_loss_pct=0.03, stop_profit_pct=0.05):
+        super().__init__({
+            &#039;ma_window&#039;: ma_window,
+            &#039;stop_loss_pct&#039;: stop_loss_pct,
+            &#039;stop_profit_pct&#039;: stop_profit_pct
+        })
+        self.ma_window = ma_window
+        self.stop_loss_pct = stop_loss_pct
+        self.stop_profit_pct = stop_profit_pct
+    
+    def generate_signals(self, df):
+        &quot;&quot;&quot;生成信号&quot;&quot;&quot;
+        df = df.copy()
+        
+        # 计算均线
+        df[&#039;MA&#039;] = df[&#039;收盘价&#039;].rolling(window=self.ma_window).mean()
+        
+        # 生成信号
+        signals = []
+        positions = []
+        entry_prices = []
+        
+        current_position = 0
+        entry_price = 0
+        
+        for i in range(len(df)):
+            close = df[&#039;收盘价&#039;].iloc[i]
+            ma = df[&#039;MA&#039;].iloc[i]
+            
+            if pd.isna(ma):
+                signals.append(&#039;等待&#039;)
+                positions.append(0)
+                entry_prices.append(0)
+                continue
+            
+            if current_position == 0:
+                if close &gt; ma:
+                    signals.append(&#039;买入&#039;)
+                    current_position = 1
+                    entry_price = close
+                else:
+                    signals.append(&#039;持有&#039;)
+            
+            elif current_position == 1:
+                if close &lt; entry_price * (1 - self.stop_loss_pct):
+                    signals.append(&#039;止损卖出&#039;)
+                    current_position = 0
+                    entry_price = 0
+                elif close &gt; entry_price * (1 + self.stop_profit_pct):
+                    signals.append(&#039;止盈卖出&#039;)
+                    current_position = 0
+                    entry_price = 0
+                elif close &lt; ma:
+                    signals.append(&#039;卖出&#039;)
+                    current_position = 0
+                    entry_price = 0
+                else:
+                    signals.append(&#039;持仓&#039;)
+            
+            positions.append(current_position)
+            entry_prices.append(entry_price)
+        
+        df[&#039;信号&#039;] = signals
+        df[&#039;持仓状态&#039;] = positions
+        df[&#039;入场价格&#039;] = entry_prices
+        
+        return df
+</code></pre>
+<h3 id="策略管理器">策略管理器</h3>
+<pre><code class="language-python">&quot;&quot;&quot;
+策略管理器
+文件：system/strategy_manager.py
+&quot;&quot;&quot;
+
+class StrategyManager:
+    &quot;&quot;&quot;策略管理器&quot;&quot;&quot;
+    
+    def __init__(self):
+        self.strategies = {}
+    
+    def add_strategy(self, name, strategy):
+        &quot;&quot;&quot;添加策略&quot;&quot;&quot;
+        self.strategies[name] = strategy
+    
+    def remove_strategy(self, name):
+        &quot;&quot;&quot;移除策略&quot;&quot;&quot;
+        if name in self.strategies:
+            del self.strategies[name]
+    
+    def get_strategy(self, name):
+        &quot;&quot;&quot;获取策略&quot;&quot;&quot;
+        return self.strategies.get(name)
+    
+    def run_strategy(self, name, df):
+        &quot;&quot;&quot;运行策略&quot;&quot;&quot;
+        strategy = self.get_strategy(name)
+        if strategy:
+            return strategy.generate_signals(df)
+        return None
+    
+    def run_all(self, df):
+        &quot;&quot;&quot;运行所有策略&quot;&quot;&quot;
+        results = {}
+        for name, strategy in self.strategies.items():
+            results[name] = strategy.generate_signals(df)
+        return results
+</code></pre>
+<h2 id="三-风控模块">三、风控模块</h2>
+<h3 id="风险控制器">风险控制器</h3>
+<pre><code class="language-python">&quot;&quot;&quot;
+风险控制器
+文件：system/risk_controller.py
+&quot;&quot;&quot;
+
+class RiskController:
+    &quot;&quot;&quot;风险控制器&quot;&quot;&quot;
+    
+    def __init__(self, total_capital, 
+                 max_single_risk=0.02,
+                 max_total_risk=0.10,
+                 max_position_ratio=0.30):
+        &quot;&quot;&quot;
+        参数：
+        - total_capital: 总资金
+        - max_single_risk: 单笔最大风险
+        - max_total_risk: 总风险上限
+        - max_position_ratio: 最大仓位比例
+        &quot;&quot;&quot;
+        self.total_capital = total_capital
+        self.max_single_risk = max_single_risk
+        self.max_total_risk = max_total_risk
+        self.max_position_ratio = max_position_ratio
+        
+        self.positions = {}
+        self.current_risk = 0
+    
+    def can_open_position(self, symbol, risk_amount):
+        &quot;&quot;&quot;检查是否可以开仓&quot;&quot;&quot;
+        # 检查单笔风险
+        if risk_amount &gt; self.total_capital * self.max_single_risk:
+            return False, &quot;单笔风险超限&quot;
+        
+        # 检查总风险
+        if self.current_risk + risk_amount &gt; self.total_capital * self.max_total_risk:
+            return False, &quot;总风险超限&quot;
+        
+        return True, &quot;允许开仓&quot;
+    
+    def calculate_position_size(self, entry_price, stop_loss_price, lot_size=10):
+        &quot;&quot;&quot;计算仓位大小&quot;&quot;&quot;
+        max_loss = self.total_capital * self.max_single_risk
+        loss_per_lot = abs(entry_price - stop_loss_price) * lot_size
+        
+        if loss_per_lot == 0:
+            return 0
+        
+        lots = int(max_loss / loss_per_lot)
+        return lots
+    
+    def open_position(self, symbol, lots, entry_price, stop_loss_price):
+        &quot;&quot;&quot;开仓记录&quot;&quot;&quot;
+        risk = abs(entry_price - stop_loss_price) * 10 * lots
+        
+        can_open, reason = self.can_open_position(symbol, risk)
+        
+        if can_open:
+            self.positions[symbol] = {
+                &#039;lots&#039;: lots,
+                &#039;entry_price&#039;: entry_price,
+                &#039;stop_loss&#039;: stop_loss_price,
+                &#039;risk&#039;: risk
+            }
+            self.current_risk += risk
+        
+        return can_open, reason
+    
+    def close_position(self, symbol):
+        &quot;&quot;&quot;平仓记录&quot;&quot;&quot;
+        if symbol in self.positions:
+            self.current_risk -= self.positions[symbol][&#039;risk&#039;]
+            del self.positions[symbol]
+    
+    def get_status(self):
+        &quot;&quot;&quot;获取状态&quot;&quot;&quot;
+        return {
+            &#039;总资金&#039;: self.total_capital,
+            &#039;持仓数量&#039;: len(self.positions),
+            &#039;当前风险&#039;: self.current_risk,
+            &#039;风险比例&#039;: self.current_risk / self.total_capital * 100
+        }
+</code></pre>
+<h2 id="四-执行模块">四、执行模块</h2>
+<h3 id="订单管理">订单管理</h3>
+<pre><code class="language-python">&quot;&quot;&quot;
+订单管理
+文件：system/order_manager.py
+&quot;&quot;&quot;
+
+from datetime import datetime
+from enum import Enum
+
+class OrderStatus(Enum):
+    PENDING = &#039;pending&#039;
+    FILLED = &#039;filled&#039;
+    CANCELLED = &#039;cancelled&#039;
+
+class Order:
+    &quot;&quot;&quot;订单&quot;&quot;&quot;
+    
+    def __init__(self, symbol, direction, lots, price, order_type=&#039;limit&#039;):
+        self.order_id = datetime.now().strftime(&#039;%Y%m%d%H%M%S%f&#039;)
+        self.symbol = symbol
+        self.direction = direction  # &#039;buy&#039; or &#039;sell&#039;
+        self.lots = lots
+        self.price = price
+        self.order_type = order_type  # &#039;limit&#039; or &#039;market&#039;
+        self.status = OrderStatus.PENDING
+        self.create_time = datetime.now()
+        self.fill_time = None
+        self.fill_price = None
+    
+    def fill(self, fill_price):
+        &quot;&quot;&quot;成交&quot;&quot;&quot;
+        self.status = OrderStatus.FILLED
+        self.fill_time = datetime.now()
+        self.fill_price = fill_price
+    
+    def cancel(self):
+        &quot;&quot;&quot;取消&quot;&quot;&quot;
+        self.status = OrderStatus.CANCELLED
+
+
+class OrderManager:
+    &quot;&quot;&quot;订单管理器&quot;&quot;&quot;
+    
+    def __init__(self):
+        self.orders = {}
+    
+    def create_order(self, symbol, direction, lots, price=None):
+        &quot;&quot;&quot;创建订单&quot;&quot;&quot;
+        order = Order(symbol, direction, lots, price)
+        self.orders[order.order_id] = order
+        return order
+    
+    def get_order(self, order_id):
+        &quot;&quot;&quot;获取订单&quot;&quot;&quot;
+        return self.orders.get(order_id)
+    
+    def get_pending_orders(self):
+        &quot;&quot;&quot;获取待成交订单&quot;&quot;&quot;
+        return [o for o in self.orders.values() if o.status == OrderStatus.PENDING]
+    
+    def get_filled_orders(self):
+        &quot;&quot;&quot;获取已成交订单&quot;&quot;&quot;
+        return [o for o in self.orders.values() if o.status == OrderStatus.FILLED]
+</code></pre>
+<h3 id="交易执行器">交易执行器</h3>
+<pre><code class="language-python">&quot;&quot;&quot;
+交易执行器
+文件：system/executor.py
+&quot;&quot;&quot;
+
+from order_manager import OrderManager
+
+class TradingExecutor:
+    &quot;&quot;&quot;交易执行器&quot;&quot;&quot;
+    
+    def __init__(self, risk_controller, dry_run=True):
+        &quot;&quot;&quot;
+        参数：
+        - risk_controller: 风险控制器
+        - dry_run: 是否模拟运行（不实际下单）
+        &quot;&quot;&quot;
+        self.risk_controller = risk_controller
+        self.dry_run = dry_run
+        self.order_manager = OrderManager()
+        self.position_manager = {}  # 持仓管理
+    
+    def execute_signal(self, symbol, signal, current_price):
+        &quot;&quot;&quot;
+        执行信号
+        
+        参数：
+        - symbol: 品种
+        - signal: 信号（买入/卖出）
+        - current_price: 当前价格
+        &quot;&quot;&quot;
+        if signal == &#039;买入&#039;:
+            return self._execute_buy(symbol, current_price)
+        elif signal in [&#039;卖出&#039;, &#039;止损卖出&#039;, &#039;止盈卖出&#039;]:
+            return self._execute_sell(symbol, current_price)
+        else:
+            return None
+    
+    def _execute_buy(self, symbol, price):
+        &quot;&quot;&quot;执行买入&quot;&quot;&quot;
+        # 计算止损价
+        stop_loss_price = price * 0.97  # 默认3%止损
+        
+        # 计算仓位
+        lots = self.risk_controller.calculate_position_size(price, stop_loss_price)
+        
+        if lots &lt;= 0:
+            print(&quot;仓位为0，不开仓&quot;)
+            return None
+        
+        # 风险检查
+        risk = abs(price - stop_loss_price) * 10 * lots
+        can_open, reason = self.risk_controller.can_open_position(symbol, risk)
+        
+        if not can_open:
+            print(f&quot;风控拒绝: {reason}&quot;)
+            return None
+        
+        # 创建订单
+        order = self.order_manager.create_order(symbol, &#039;buy&#039;, lots, price)
+        
+        if self.dry_run:
+            # 模拟成交
+            order.fill(price)
+            print(f&quot;[模拟] 买入 {symbol} {lots}手 @ {price}&quot;)
+        else:
+            # 实际下单（需要期货公司接口）
+            print(f&quot;[实盘] 买入订单已创建，等待成交&quot;)
+        
+        # 记录持仓
+        self.risk_controller.open_position(symbol, lots, price, stop_loss_price)
+        self.position_manager[symbol] = {
+            &#039;lots&#039;: lots,
+            &#039;entry_price&#039;: price,
+            &#039;stop_loss&#039;: stop_loss_price
+        }
+        
+        return order
+    
+    def _execute_sell(self, symbol, price):
+        &quot;&quot;&quot;执行卖出&quot;&quot;&quot;
+        if symbol not in self.position_manager:
+            print(f&quot;没有 {symbol} 持仓&quot;)
+            return None
+        
+        position = self.position_manager[symbol]
+        lots = position[&#039;lots&#039;]
+        
+        # 创建订单
+        order = self.order_manager.create_order(symbol, &#039;sell&#039;, lots, price)
+        
+        if self.dry_run:
+            # 模拟成交
+            order.fill(price)
+            profit = (price - position[&#039;entry_price&#039;]) * 10 * lots
+            print(f&quot;[模拟] 卖出 {symbol} {lots}手 @ {price}, 盈亏: {profit:.0f}&quot;)
+        else:
+            print(f&quot;[实盘] 卖出订单已创建，等待成交&quot;)
+        
+        # 清除持仓
+        self.risk_controller.close_position(symbol)
+        del self.position_manager[symbol]
+        
+        return order
+</code></pre>
+<h2 id="五-系统整合">五、系统整合</h2>
+<h3 id="交易系统主类">交易系统主类</h3>
+<pre><code class="language-python">&quot;&quot;&quot;
+交易系统主类
+文件：system/trading_system.py
+&quot;&quot;&quot;
+
+from data_manager import DataManager
+from strategy_manager import StrategyManager
+from risk_controller import RiskController
+from executor import TradingExecutor
+
+class TradingSystem:
+    &quot;&quot;&quot;交易系统&quot;&quot;&quot;
+    
+    def __init__(self, config):
+        &quot;&quot;&quot;
+        参数：
+        - config: 配置字典
+        &quot;&quot;&quot;
+        self.config = config
+        
+        # 初始化各模块
+        self.data_manager = DataManager(config.get(&#039;data_dir&#039;, &#039;data&#039;))
+        self.strategy_manager = StrategyManager()
+        self.risk_controller = RiskController(
+            total_capital=config.get(&#039;initial_capital&#039;, 100000),
+            max_single_risk=config.get(&#039;max_single_risk&#039;, 0.02),
+            max_total_risk=config.get(&#039;max_total_risk&#039;, 0.10)
+        )
+        self.executor = TradingExecutor(
+            self.risk_controller,
+            dry_run=config.get(&#039;dry_run&#039;, True)
+        )
+        
+        self.running = False
+    
+    def add_strategy(self, name, strategy):
+        &quot;&quot;&quot;添加策略&quot;&quot;&quot;
+        self.strategy_manager.add_strategy(name, strategy)
+    
+    def run_daily(self, symbols):
+        &quot;&quot;&quot;
+        运行每日任务
+        
+        参数：
+        - symbols: 品种列表
+        &quot;&quot;&quot;
+        print(f&quot;\n{&#039;=&#039;*60}&quot;)
+        print(f&quot;运行时间: {datetime.now().strftime(&#039;%Y-%m-%d %H:%M&#039;)}&quot;)
+        print(f&quot;{&#039;=&#039;*60}&quot;)
+        
+        # 1. 更新数据
+        print(&quot;\n1. 更新数据&quot;)
+        self.data_manager.update_all(symbols)
+        
+        # 2. 生成信号
+        print(&quot;\n2. 生成信号&quot;)
+        for symbol in symbols:
+            df = self.data_manager.get_price_data(symbol)
+            
+            # 运行所有策略
+            results = self.strategy_manager.run_all(df)
+            
+            # 输出最新信号
+            latest_price = df[&#039;收盘价&#039;].iloc[-1]
+            print(f&quot;\n{symbol} (价格: {latest_price}):&quot;)
+            
+            for strategy_name, result in results.items():
+                latest_signal = result[&#039;信号&#039;].iloc[-1]
+                print(f&quot;  {strategy_name}: {latest_signal}&quot;)
+                
+                # 执行信号（如果是重要信号）
+                if latest_signal in [&#039;买入&#039;, &#039;卖出&#039;, &#039;止损卖出&#039;, &#039;止盈卖出&#039;]:
+                    self.executor.execute_signal(symbol, latest_signal, latest_price)
+        
+        # 3. 输出状态
+        print(&quot;\n3. 当前状态&quot;)
+        status = self.risk_controller.get_status()
+        for key, value in status.items():
+            print(f&quot;  {key}: {value}&quot;)
+    
+    def start(self, symbols, schedule_time=&#039;09:00&#039;):
+        &quot;&quot;&quot;启动定时运行&quot;&quot;&quot;
+        import schedule
+        import time
+        
+        schedule.every().day.at(schedule_time).do(
+            lambda: self.run_daily(symbols)
+        )
+        
+        print(f&quot;系统已启动，每天 {schedule_time} 运行&quot;)
+        self.running = True
+        
+        while self.running:
+            schedule.run_pending()
+            time.sleep(60)
+    
+    def stop(self):
+        &quot;&quot;&quot;停止运行&quot;&quot;&quot;
+        self.running = False
+        print(&quot;系统已停止&quot;)
+
+
+# 使用示例
+if __name__ == &quot;__main__&quot;:
+    # 配置
+    config = {
+        &#039;initial_capital&#039;: 100000,
+        &#039;data_dir&#039;: &#039;data&#039;,
+        &#039;dry_run&#039;: True,  # 模拟运行
+        &#039;max_single_risk&#039;: 0.02,
+        &#039;max_total_risk&#039;: 0.10
+    }
+    
+    # 创建系统
+    system = TradingSystem(config)
+    
+    # 添加策略
+    from strategy_base import MAStrategy
+    system.add_strategy(&#039;均线策略&#039;, MAStrategy(ma_window=20))
+    
+    # 运行一次
+    symbols = [&#039;RB0&#039;, &#039;M0&#039;]
+    system.run_daily(symbols)
+    
+    # 或启动定时运行
+    # system.start(symbols, &#039;08:30&#039;)
+</code></pre>
+<h2 id="try-it-now">🎯 Try It Now</h2>
+<h3 id="练习-1-运行完整系统">练习 1：运行完整系统</h3>
+<pre><code class="language-python">from system.trading_system import TradingSystem
+from system.strategy_base import MAStrategy
+
+config = {
+    &#039;initial_capital&#039;: 100000,
+    &#039;dry_run&#039;: True
+}
+
+system = TradingSystem(config)
+system.add_strategy(&#039;均线策略&#039;, MAStrategy(20))
+
+# 运行一次
+system.run_daily([&#039;RB0&#039;])
+</code></pre>
+<h3 id="练习-2-理解系统架构">练习 2：理解系统架构</h3>
+<pre><code class="language-">请向AI解释：
+
+1. 交易系统包含哪些模块？
+2. 各模块的职责是什么？
+3. 数据是如何在各模块间流动的？
+</code></pre>
+<h3 id="练习-3-扩展系统">练习 3：扩展系统</h3>
+<pre><code class="language-">请帮我设计一个新功能：
+
+需求：每天收盘后自动发送邮件报告
+包含：
+- 今日信号
+- 当前持仓
+- 账户状态
+
+请给出：
+1. 实现思路
+2. 代码框架
+</code></pre>
+<h2 id="常见问题">常见问题</h2>
+<h3 id="q-这个系统能直接实盘用吗">Q: 这个系统能直接实盘用吗？</h3>
+<strong>A: 这是框架，实际使用需要：</strong>
+<ul><li>接入真实交易接口</li>
+<li>完善风控逻辑</li>
+<li>添加异常处理</li>
+<li>小资金测试</li>
+
+</ul>
+<h3 id="q-系统运行出错怎么办">Q: 系统运行出错怎么办？</h3>
+<strong>A: 做好日志和监控</strong>
+<ul><li>记录详细日志</li>
+<li>设置错误告警</li>
+<li>定期检查系统状态</li>
+
+</ul>
+<h3 id="q-如何接入期货公司接口">Q: 如何接入期货公司接口？</h3>
+<strong>A: 需要：</strong>
+<ul><li>开通程序化交易权限</li>
+<li>获取API文档</li>
+<li>实现接口对接代码</li>
+
+</ul>
+<p>不同期货公司接口不同，需要具体对接。</p>
+<h2 id="下一章预告">下一章预告</h2>
+<p>你已经了解交易系统架构了。下一章学习如何优化和提升策略性能。</p>
+<p>下一章，我们学习 <strong>策略优化进阶</strong>：</p>
+<ul><li>多策略组合</li>
+<li>动态参数调整</li>
+<li>适应市场变化</li>
+
+</ul>
+<p>继续 → <a href="26-strategy-optimization.html">策略优化进阶</a></p>
+            </div>
+
+            
+    <div class="nav-buttons">
+      <a href="/content/24-machine-learning.html">← 机器学习应用</a>
+      <a href="/content/26-strategy-optimization.html">策略优化进阶 →</a>
+    </div>
+  
+          </article>
+        </div>
+      </div>
+    
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>© 2026 AI + 期货量化交易教程</p>
+    </div>
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-python.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-bash.min.js"></script>
+</body>
+</html>

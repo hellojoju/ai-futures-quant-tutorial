@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>合约与换月 - AI + 期货量化交易教程</title>
+  <meta name="description" content="学习期货量化交易 合约与换月 的完整教程">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+  <style>
+    :root {
+      --primary: #D97706;
+      --secondary: #059669;
+      --bg: #ffffff;
+      --bg-dark: #1f2937;
+      --text: #1f2937;
+      --text-dark: #f3f4f6;
+      --border: #e5e7eb;
+      --border-dark: #374151;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: var(--bg-dark);
+        --text: var(--text-dark);
+        --border: var(--border-dark);
+      }
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 1rem; }
+
+    nav {
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    nav .container {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      height: 64px;
+    }
+
+    nav a { text-decoration: none; color: var(--text); }
+    nav a:hover { color: var(--primary); }
+
+    .nav-links { display: flex; gap: 1.5rem; list-style: none; }
+    .nav-links a { font-weight: 500; }
+    .nav-links a.active { color: var(--primary); }
+
+    main { padding: 2rem 0; min-height: calc(100vh - 200px); }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+      font-size: 0.875rem;
+      font-weight: 500;
+    }
+
+    .badge-beginner { background: #dcfce7; color: #166534; }
+    .badge-intermediate { background: #fef3c7; color: #92400e; }
+    .badge-advanced { background: #fee2e2; color: #991b1b; }
+
+    .breadcrumb {
+      margin-bottom: 1rem;
+      font-size: 0.875rem;
+      color: #6b7280;
+    }
+
+    .breadcrumb a { color: var(--primary); text-decoration: none; }
+    .breadcrumb a:hover { text-decoration: underline; }
+
+    .meta {
+      margin-bottom: 1.5rem;
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .content {
+      max-width: 800px;
+    }
+
+    .content h1 { font-size: 2rem; margin-bottom: 1rem; color: var(--text); }
+    .content h2 { font-size: 1.5rem; margin-top: 2rem; margin-bottom: 1rem; color: var(--primary); border-bottom: 2px solid var(--primary); padding-bottom: 0.5rem; }
+    .content h3 { font-size: 1.25rem; margin-top: 1.5rem; margin-bottom: 0.75rem; }
+    .content h4 { font-size: 1.1rem; margin-top: 1.25rem; margin-bottom: 0.5rem; }
+
+    .content p { margin-bottom: 1rem; }
+
+    .content ul, .content ol { margin-bottom: 1rem; padding-left: 1.5rem; }
+    .content li { margin-bottom: 0.5rem; }
+
+    .content pre {
+      background: #1f2937;
+      color: #f3f4f6;
+      padding: 1rem;
+      border-radius: 0.5rem;
+      overflow-x: auto;
+      margin-bottom: 1rem;
+    }
+
+    .content code {
+      font-family: 'Monaco', 'Menlo', monospace;
+      font-size: 0.9rem;
+    }
+
+    .content :not(pre) > code {
+      background: #f3f4f6;
+      padding: 0.2rem 0.4rem;
+      border-radius: 0.25rem;
+      color: var(--primary);
+    }
+
+    .content blockquote {
+      border-left: 4px solid var(--primary);
+      padding-left: 1rem;
+      margin: 1rem 0;
+      color: #6b7280;
+      background: #f9fafb;
+      padding: 1rem;
+      border-radius: 0 0.5rem 0.5rem 0;
+    }
+
+    .content table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 1rem;
+    }
+
+    .content th, .content td {
+      border: 1px solid var(--border);
+      padding: 0.75rem;
+      text-align: left;
+    }
+
+    .content th {
+      background: #f9fafb;
+      font-weight: 600;
+    }
+
+    .content a { color: var(--primary); text-decoration: none; }
+    .content a:hover { text-decoration: underline; }
+
+    .content hr {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 2rem 0;
+    }
+
+    /* 布局 */
+    .layout-wrapper {
+      display: flex;
+      gap: 2rem;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .sidebar-toc {
+      width: 260px;
+      flex-shrink: 0;
+      position: sticky;
+      top: 80px;
+      height: calc(100vh - 100px);
+      overflow-y: auto;
+      padding-right: 1rem;
+    }
+
+    .sidebar-toc-inner {
+      background: #f9fafb;
+      padding: 1rem;
+      border-radius: 0.5rem;
+    }
+
+    .sidebar-toc h3 {
+      font-size: 1rem;
+      margin-bottom: 0.75rem;
+      color: var(--text);
+    }
+
+    .toc-list {
+      list-style: none;
+      padding: 0;
+    }
+
+    .toc-item {
+      margin-bottom: 0.5rem;
+    }
+
+    .toc-item a {
+      color: #6b7280;
+      text-decoration: none;
+      font-size: 0.875rem;
+    }
+
+    .toc-item a:hover {
+      color: var(--primary);
+    }
+
+    .toc-h3 { padding-left: 1rem; }
+    .toc-h4 { padding-left: 2rem; }
+
+    .main-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    /* 导航按钮 */
+    .nav-buttons {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 3rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .nav-buttons a {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.75rem 1.5rem;
+      background: var(--primary);
+      color: white;
+      border-radius: 0.5rem;
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .nav-buttons a:hover { background: #b45309; }
+
+    /* 响应式设计 */
+    @media (max-width: 1024px) {
+      .sidebar-toc {
+        display: none;
+      }
+    }
+
+    @media (max-width: 768px) {
+      nav .container {
+        flex-direction: column;
+        height: auto;
+        padding: 1rem;
+      }
+
+      .nav-links {
+        margin-top: 1rem;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+
+      .content h1 { font-size: 1.5rem; }
+      .content h2 { font-size: 1.25rem; }
+    }
+
+    /* Mermaid 图表 */
+    .mermaid {
+      background: #f9fafb;
+      padding: 1rem;
+      border-radius: 0.5rem;
+      margin-bottom: 1rem;
+      text-align: center;
+    }
+
+    footer {
+      background: #1f2937;
+      color: #f3f4f6;
+      padding: 2rem 0;
+      margin-top: 4rem;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="container">
+      <a href="/index.html" style="font-weight: bold; font-size: 1.25rem;">AI + 期货量化交易教程</a>
+      <ul class="nav-links">
+        <li><a href="/index.html">首页</a></li>
+        <li><a href="/content/modules.html">教程目录</a></li>
+        <li><a href="/content/appendix-varieties.html">品种速查</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main>
+    <div class="container">
+      
+      <div class="layout-wrapper">
+        
+      <aside class="sidebar-toc">
+        <div class="sidebar-toc-inner">
+          <h3>📑 目录</h3>
+          <ul class="toc-list"><li class="toc-item toc-h2"><a href="#为什么需要这个">为什么需要这个？</a></li><li class="toc-item toc-h2"><a href="#一-期货合约是什么">一、期货合约是什么？</a></li><li class="toc-item toc-h3"><a href="#定义">定义</a></li><li class="toc-item toc-h3"><a href="#合约命名规则">合约命名规则</a></li><li class="toc-item toc-h3"><a href="#常见品种代码">常见品种代码</a></li><li class="toc-item toc-h2"><a href="#二-为什么有多个合约">二、为什么有多个合约？</a></li><li class="toc-item toc-h3"><a href="#同一品种有多个合约">同一品种有多个合约</a></li><li class="toc-item toc-h3"><a href="#为什么要这样">为什么要这样？</a></li><li class="toc-item toc-h3"><a href="#合约月份规则">合约月份规则</a></li><li class="toc-item toc-h2"><a href="#三-什么是主力合约">三、什么是主力合约？</a></li><li class="toc-item toc-h3"><a href="#定义">定义</a></li><li class="toc-item toc-h3"><a href="#为什么重要">为什么重要？</a></li><li class="toc-item toc-h3"><a href="#主力合约会变">主力合约会变</a></li><li class="toc-item toc-h3"><a href="#怎么看主力合约">怎么看主力合约？</a></li><li class="toc-item toc-h2"><a href="#四-为什么要换月">四、为什么要换月？</a></li><li class="toc-item toc-h3"><a href="#问题-合约快到期了">问题：合约快到期了</a></li><li class="toc-item toc-h3"><a href="#两个选择">两个选择</a></li><li class="toc-item toc-h3"><a href="#为什么不能一直持有">为什么不能一直持有？</a></li><li class="toc-item toc-h2"><a href="#五-怎么换月">五、怎么换月？</a></li><li class="toc-item toc-h3"><a href="#换月操作">换月操作</a></li><li class="toc-item toc-h3"><a href="#换月时机">换月时机</a></li><li class="toc-item toc-h3"><a href="#换月成本">换月成本</a></li><li class="toc-item toc-h2"><a href="#六-最后交易日">六、最后交易日</a></li><li class="toc-item toc-h3"><a href="#什么是最后交易日">什么是最后交易日？</a></li><li class="toc-item toc-h3"><a href="#各品种最后交易日">各品种最后交易日</a></li><li class="toc-item toc-h3"><a href="#注意事项">注意事项</a></li><li class="toc-item toc-h2"><a href="#try-it-now">🎯 Try It Now</a></li><li class="toc-item toc-h3"><a href="#练习-1-看合约">练习 1：看合约</a></li><li class="toc-item toc-h3"><a href="#练习-2-计算换月成本">练习 2：计算换月成本</a></li><li class="toc-item toc-h3"><a href="#练习-3-换月提醒">练习 3：换月提醒</a></li><li class="toc-item toc-h2"><a href="#常见问题">常见问题</a></li><li class="toc-item toc-h3"><a href="#q-我可以只交易非主力合约吗">Q: 我可以只交易非主力合约吗？</a></li><li class="toc-item toc-h3"><a href="#q-主力合约什么时候切换">Q: 主力合约什么时候切换？</a></li><li class="toc-item toc-h3"><a href="#q-忘了换月会怎样">Q: 忘了换月会怎样？</a></li><li class="toc-item toc-h2"><a href="#下一章预告">下一章预告</a></li></ul>
+        </div>
+      </aside>
+    
+        <div class="main-content">
+          <article>
+            <nav class="breadcrumb">
+              <a href="/index.html">首页</a> / <a href="/content/modules.html">教程</a> / 合约与换月
+            </nav>
+
+            <div class="meta">
+              <span class="badge badge-beginner">
+                🟢 初级
+              </span>
+            </div>
+
+            <div class="content">
+              <blockquote>🟢 <strong>初级</strong> | ⏱ 40 分钟</blockquote>
+<strong>你将学会：</strong> 理解期货合约的命名规则，知道什么是主力合约，学会换月操作。
+<h1>合约与换月</h1>
+<h2 id="为什么需要这个">为什么需要这个？</h2>
+<p>期货交易的是"合约"，合约有到期日。如果你不知道这些：</p>
+<ul><li>可能买到快到期的合约</li>
+<li>可能忘记换月，被迫交割</li>
+<li>可能错过主力合约，流动性不足</li>
+
+</ul>
+<p>这一章，我们把合约相关的问题讲清楚。</p>
+<h2 id="一-期货合约是什么">一、期货合约是什么？</h2>
+<h3 id="定义">定义</h3>
+<strong>期货合约 = 标准化的远期买卖合同</strong>
+<p>它规定了：</p>
+<ul><li>交易什么品种</li>
+<li>多少量</li>
+<li>什么时候交割</li>
+<li>什么质量标准</li>
+<li>在哪里交割</li>
+
+</ul>
+<h3 id="合约命名规则">合约命名规则</h3>
+<pre><code class="language-">格式：品种代码 + 年份 + 月份
+
+例子：
+- rb2505 = 螺纹钢 2025年5月到期
+- cu2506 = 铜 2025年6月到期
+- m2509 = 豆粕 2025年9月到期
+- IF2506 = 沪深300股指期货 2025年6月到期
+</code></pre>
+<h3 id="常见品种代码">常见品种代码</h3>
+<table>
+<thead>
+<tr>
+<th>品种</th>
+<th>代码</th>
+<th>交易所</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>螺纹钢</td>
+<td>rb</td>
+<td>上期所</td>
+</tr>
+<tr>
+<td>热卷</td>
+<td>hc</td>
+<td>上期所</td>
+</tr>
+<tr>
+<td>铜</td>
+<td>cu</td>
+<td>上期所</td>
+</tr>
+<tr>
+<td>铝</td>
+<td>al</td>
+<td>上期所</td>
+</tr>
+<tr>
+<td>黄金</td>
+<td>au</td>
+<td>上期所</td>
+</tr>
+<tr>
+<td>原油</td>
+<td>sc</td>
+<td>上期所</td>
+</tr>
+<tr>
+<td>铁矿石</td>
+<td>i</td>
+<td>大商所</td>
+</tr>
+<tr>
+<td>豆粕</td>
+<td>m</td>
+<td>大商所</td>
+</tr>
+<tr>
+<td>豆油</td>
+<td>y</td>
+<td>大商所</td>
+</tr>
+<tr>
+<td>玉米</td>
+<td>c</td>
+<td>大商所</td>
+</tr>
+<tr>
+<td>棉花</td>
+<td>CF</td>
+<td>郑商所</td>
+</tr>
+<tr>
+<td>PTA</td>
+<td>TA</td>
+<td>郑商所</td>
+</tr>
+<tr>
+<td>沪深300</td>
+<td>IF</td>
+<td>中金所</td>
+</tr>
+<tr>
+<td>上证50</td>
+<td>IH</td>
+<td>中金所</td>
+</tr>
+<tr>
+<td>中证500</td>
+<td>IC</td>
+<td>中金所</td>
+</tr>
+</tbody>
+</table>
+<h2 id="二-为什么有多个合约">二、为什么有多个合约？</h2>
+<h3 id="同一品种有多个合约">同一品种有多个合约</h3>
+<p>螺纹钢 2025 年的合约：</p>
+<ul><li>rb2501 — 2025年1月到期</li>
+<li>rb2505 — 2025年5月到期</li>
+<li>rb2510 — 2025年10月到期</li>
+
+</ul>
+<h3 id="为什么要这样">为什么要这样？</h3>
+<p>不同月份的合约，反映市场对未来不同时点的价格预期：</p>
+<pre><code class="language-">假设现在是 2025年3月：
+
+rb2505（近月）：
+- 距离到期只有 2 个月
+- 价格更接近当前现货
+
+rb2510（远月）：
+- 距离到期 7 个月
+- 价格包含更多未来预期
+</code></pre>
+<h3 id="合约月份规则">合约月份规则</h3>
+<table>
+<thead>
+<tr>
+<th>交易所</th>
+<th>合约月份规则</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>上期所</td>
+<td>多数品种：1、3、5、7、9、11月 或 1、5、9月</td>
+</tr>
+<tr>
+<td>大商所</td>
+<td>多数品种：1、3、5、7、9、11月</td>
+</tr>
+<tr>
+<td>郑商所</td>
+<td>各品种不同，需查阅</td>
+</tr>
+<tr>
+<td>中金所</td>
+<td>股指期货：当月、下月、随后两个季月</td>
+</tr>
+</tbody>
+</table>
+<h2 id="三-什么是主力合约">三、什么是主力合约？</h2>
+<h3 id="定义">定义</h3>
+<strong>主力合约 = 成交量最大的合约</strong>
+<p>主力合约是大部分人都在交易的合约，流动性最好。</p>
+<h3 id="为什么重要">为什么重要？</h3>
+<table>
+<thead>
+<tr>
+<th>好处</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>流动性好</strong></td>
+<td>随时能买卖，滑点小</td>
+</tr>
+<tr>
+<td><strong>价格真实</strong></td>
+<td>不容易被操纵</td>
+</tr>
+<tr>
+<td><strong>信息多</strong></td>
+<td>更多人关注，研究资料多</td>
+</tr>
+</tbody>
+</table>
+<h3 id="主力合约会变">主力合约会变</h3>
+<p>主力合约不是固定的，会随着时间推移切换：</p>
+<pre><code class="language-">时间线（螺纹钢为例）：
+
+2024年10月：
+- rb2501 是主力（成交量最大）
+- rb2505 成交量较小
+
+2024年12月：
+- rb2501 快到期，成交量下降
+- rb2505 成交量上升，成为新主力
+
+2025年3月：
+- rb2505 是主力
+- rb2510 成交量开始上升
+
+2025年4月：
+- rb2505 快到期
+- rb2510 成为新主力
+</code></pre>
+<h3 id="怎么看主力合约">怎么看主力合约？</h3>
+<strong>方法 1：行情软件</strong>
+<p>打开文华财经、博易大师等软件，主力合约通常有特殊标记（如加粗、颜色不同）。</p>
+<strong>方法 2：看成交量</strong>
+<pre><code class="language-">假设螺纹钢各合约成交量：
+- rb2505：50万手 ← 最大，是主力
+- rb2510：10万手
+- rb2601：1万手
+</code></pre>
+<h2 id="四-为什么要换月">四、为什么要换月？</h2>
+<h3 id="问题-合约快到期了">问题：合约快到期了</h3>
+<pre><code class="language-">时间：2025年4月20日
+你的持仓：rb2505 多单 10 手
+rb2505 到期日：2025年5月15日
+
+还有不到一个月就要到期了，怎么办？
+</code></pre>
+<h3 id="两个选择">两个选择</h3>
+<table>
+<thead>
+<tr>
+<th>选择</th>
+<th>操作</th>
+<th>后果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>平仓</td>
+<td>卖出 10 手 rb2505</td>
+<td>结束这笔交易</td>
+</tr>
+<tr>
+<td>换月</td>
+<td>卖出 rb2505，买入 rb2510</td>
+<td>继续持有，但换到新合约</td>
+</tr>
+</tbody>
+</table>
+<h3 id="为什么不能一直持有">为什么不能一直持有？</h3>
+<ul><li><strong>临近交割月，保证金上调</strong></li>
+
+</ul>
+<pre><code class="language-">普通月份：保证金 10%
+交割月前一个月：保证金 15%
+交割月：保证金 20%
+</code></pre>
+<ul><li><strong>流动性下降</strong></li>
+
+</ul>
+<pre><code class="language-">近月合约成交量：
+- 到期前 2 个月：正常
+- 到期前 1 个月：下降
+- 到期前 1 周：急剧下降
+- 最后交易日：几乎没人交易
+</code></pre>
+<ul><li><strong>散户不能进入交割月</strong></li>
+
+</ul>
+<pre><code class="language-">上期所规则：
+- 个人投资者不能持有交割月合约
+- 必须在最后交易日前平仓
+</code></pre>
+<h2 id="五-怎么换月">五、怎么换月？</h2>
+<h3 id="换月操作">换月操作</h3>
+<pre><code class="language-">假设：
+- 持有 rb2505 多单 10 手
+- 要换到 rb2510
+
+操作步骤：
+1. 卖出 rb2505 10 手（平掉旧仓位）
+2. 买入 rb2510 10 手（开新仓位）
+
+注意：
+- 两个合约价格可能不同
+- 需要考虑价差成本
+</code></pre>
+<h3 id="换月时机">换月时机</h3>
+<pre><code class="language-">最佳换月时间：
+- 旧主力合约成交量开始下降
+- 新主力合约成交量开始上升
+- 通常在到期前 1-2 个月
+
+不建议：
+- 太早换月：新合约流动性不够
+- 太晚换月：旧合约流动性下降，滑点大
+</code></pre>
+<h3 id="换月成本">换月成本</h3>
+<pre><code class="language-">换月可能有成本：
+
+假设：
+- rb2505 价格：3800 元
+- rb2510 价格：3850 元
+- 价差：50 元
+
+换月时：
+- 3800 卖出 rb2505
+- 3850 买入 rb2510
+- 成本：50 元/吨 × 10 吨 = 500 元
+
+这 500 元就是换月成本
+</code></pre>
+<h2 id="六-最后交易日">六、最后交易日</h2>
+<h3 id="什么是最后交易日">什么是最后交易日？</h3>
+<strong>最后交易日 = 合约能交易的最后一天</strong>
+<p>过了这一天，就不能买卖了，只能等着交割。</p>
+<h3 id="各品种最后交易日">各品种最后交易日</h3>
+<table>
+<thead>
+<tr>
+<th>品种</th>
+<th>最后交易日</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>螺纹钢</td>
+<td>合约月份的 15 日</td>
+</tr>
+<tr>
+<td>铜</td>
+<td>合约月份的 15 日</td>
+</tr>
+<tr>
+<td>铁矿石</td>
+<td>合约月份第 10 个交易日</td>
+</tr>
+<tr>
+<td>豆粕</td>
+<td>合约月份第 10 个交易日</td>
+</tr>
+<tr>
+<td>沪深300</td>
+<td>合约月份第 3 个周五</td>
+</tr>
+</tbody>
+</table>
+<h3 id="注意事项">注意事项</h3>
+<ul><li><strong>提前查好最后交易日</strong></li>
+<li><strong>散户必须提前平仓</strong></li>
+<li><strong>节假日可能顺延</strong></li>
+
+</ul>
+<h2 id="try-it-now">🎯 Try It Now</h2>
+<h3 id="练习-1-看合约">练习 1：看合约</h3>
+<ul><li>打开期货行情软件或网站</li>
+<li>找到螺纹钢的所有合约</li>
+<li>记录：</li>
+   </ul>
+<p>- 各合约的价格
+   - 各合约的成交量
+   - 哪个是主力合约？</p>
+<h3 id="练习-2-计算换月成本">练习 2：计算换月成本</h3>
+<p>假设：</p>
+<ul><li>你持有 rb2505 多单 5 手</li>
+<li>rb2505 价格 3900 元</li>
+<li>rb2510 价格 3950 元</li>
+
+</ul>
+<p>用 AI 计算：</p>
+<pre><code class="language-">请帮我计算换月成本：
+- 持有 rb2505 多单 5 手（每手 10 吨）
+- rb2505 价格 3900 元
+- rb2510 价格 3950 元
+- 换月需要多少成本？
+</code></pre>
+<h3 id="练习-3-换月提醒">练习 3：换月提醒</h3>
+<p>设置一个日历提醒：</p>
+<ul><li>如果你在做期货</li>
+<li>每个月初检查：手里的合约还有多久到期？</li>
+<li>到期前 1 个月开始考虑换月</li>
+
+</ul>
+<h2 id="常见问题">常见问题</h2>
+<h3 id="q-我可以只交易非主力合约吗">Q: 我可以只交易非主力合约吗？</h3>
+<strong>A: 不建议。</strong>
+<p>非主力合约流动性差：</p>
+<ul><li>买卖价差大</li>
+<li>滑点大</li>
+<li>可能卖不出去</li>
+
+</ul>
+<p>除非你有特殊策略（如跨期套利），否则尽量交易主力合约。</p>
+<h3 id="q-主力合约什么时候切换">Q: 主力合约什么时候切换？</h3>
+<strong>A: 没有固定时间。</strong>
+<p>一般当新合约成交量超过旧合约时，主力就切换了。你可以在行情软件上观察。</p>
+<h3 id="q-忘了换月会怎样">Q: 忘了换月会怎样？</h3>
+<strong>A: 可能被强平。</strong>
+<p>如果散户持有进入交割月：</p>
+<ul><li>保证金大幅上调</li>
+<li>可能因保证金不足被强平</li>
+<li>甚至可能被强制交割</li>
+
+</ul>
+<strong>所以一定要提前关注合约到期时间。</strong>
+<h2 id="下一章预告">下一章预告</h2>
+<p>你已经知道合约是怎么回事了。但合约到期后会发生什么？交割是什么？</p>
+<p>下一章，我们学习 <strong>交割机制</strong>：</p>
+<ul><li>交割是什么？</li>
+<li>谁参与交割？</li>
+<li>散户怎么避免交割？</li>
+
+</ul>
+<p>继续 → <a href="06-delivery.html">交割机制</a></p>
+            </div>
+
+            
+    <div class="nav-buttons">
+      <a href="/content/04-trading-mechanism.html">← 交易核心机制</a>
+      <a href="/content/06-delivery.html">交割机制 →</a>
+    </div>
+  
+          </article>
+        </div>
+      </div>
+    
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>© 2026 AI + 期货量化交易教程</p>
+    </div>
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-python.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-bash.min.js"></script>
+</body>
+</html>

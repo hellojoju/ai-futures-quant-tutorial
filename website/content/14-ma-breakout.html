@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>均线突破策略 - AI + 期货量化交易教程</title>
+  <meta name="description" content="学习期货量化交易 均线突破策略 的完整教程">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+  <style>
+    :root {
+      --primary: #D97706;
+      --secondary: #059669;
+      --bg: #ffffff;
+      --bg-dark: #1f2937;
+      --text: #1f2937;
+      --text-dark: #f3f4f6;
+      --border: #e5e7eb;
+      --border-dark: #374151;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: var(--bg-dark);
+        --text: var(--text-dark);
+        --border: var(--border-dark);
+      }
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 1rem; }
+
+    nav {
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    nav .container {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      height: 64px;
+    }
+
+    nav a { text-decoration: none; color: var(--text); }
+    nav a:hover { color: var(--primary); }
+
+    .nav-links { display: flex; gap: 1.5rem; list-style: none; }
+    .nav-links a { font-weight: 500; }
+    .nav-links a.active { color: var(--primary); }
+
+    main { padding: 2rem 0; min-height: calc(100vh - 200px); }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+      font-size: 0.875rem;
+      font-weight: 500;
+    }
+
+    .badge-beginner { background: #dcfce7; color: #166534; }
+    .badge-intermediate { background: #fef3c7; color: #92400e; }
+    .badge-advanced { background: #fee2e2; color: #991b1b; }
+
+    .breadcrumb {
+      margin-bottom: 1rem;
+      font-size: 0.875rem;
+      color: #6b7280;
+    }
+
+    .breadcrumb a { color: var(--primary); text-decoration: none; }
+    .breadcrumb a:hover { text-decoration: underline; }
+
+    .meta {
+      margin-bottom: 1.5rem;
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .content {
+      max-width: 800px;
+    }
+
+    .content h1 { font-size: 2rem; margin-bottom: 1rem; color: var(--text); }
+    .content h2 { font-size: 1.5rem; margin-top: 2rem; margin-bottom: 1rem; color: var(--primary); border-bottom: 2px solid var(--primary); padding-bottom: 0.5rem; }
+    .content h3 { font-size: 1.25rem; margin-top: 1.5rem; margin-bottom: 0.75rem; }
+    .content h4 { font-size: 1.1rem; margin-top: 1.25rem; margin-bottom: 0.5rem; }
+
+    .content p { margin-bottom: 1rem; }
+
+    .content ul, .content ol { margin-bottom: 1rem; padding-left: 1.5rem; }
+    .content li { margin-bottom: 0.5rem; }
+
+    .content pre {
+      background: #1f2937;
+      color: #f3f4f6;
+      padding: 1rem;
+      border-radius: 0.5rem;
+      overflow-x: auto;
+      margin-bottom: 1rem;
+    }
+
+    .content code {
+      font-family: 'Monaco', 'Menlo', monospace;
+      font-size: 0.9rem;
+    }
+
+    .content :not(pre) > code {
+      background: #f3f4f6;
+      padding: 0.2rem 0.4rem;
+      border-radius: 0.25rem;
+      color: var(--primary);
+    }
+
+    .content blockquote {
+      border-left: 4px solid var(--primary);
+      padding-left: 1rem;
+      margin: 1rem 0;
+      color: #6b7280;
+      background: #f9fafb;
+      padding: 1rem;
+      border-radius: 0 0.5rem 0.5rem 0;
+    }
+
+    .content table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 1rem;
+    }
+
+    .content th, .content td {
+      border: 1px solid var(--border);
+      padding: 0.75rem;
+      text-align: left;
+    }
+
+    .content th {
+      background: #f9fafb;
+      font-weight: 600;
+    }
+
+    .content a { color: var(--primary); text-decoration: none; }
+    .content a:hover { text-decoration: underline; }
+
+    .content hr {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 2rem 0;
+    }
+
+    /* 布局 */
+    .layout-wrapper {
+      display: flex;
+      gap: 2rem;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .sidebar-toc {
+      width: 260px;
+      flex-shrink: 0;
+      position: sticky;
+      top: 80px;
+      height: calc(100vh - 100px);
+      overflow-y: auto;
+      padding-right: 1rem;
+    }
+
+    .sidebar-toc-inner {
+      background: #f9fafb;
+      padding: 1rem;
+      border-radius: 0.5rem;
+    }
+
+    .sidebar-toc h3 {
+      font-size: 1rem;
+      margin-bottom: 0.75rem;
+      color: var(--text);
+    }
+
+    .toc-list {
+      list-style: none;
+      padding: 0;
+    }
+
+    .toc-item {
+      margin-bottom: 0.5rem;
+    }
+
+    .toc-item a {
+      color: #6b7280;
+      text-decoration: none;
+      font-size: 0.875rem;
+    }
+
+    .toc-item a:hover {
+      color: var(--primary);
+    }
+
+    .toc-h3 { padding-left: 1rem; }
+    .toc-h4 { padding-left: 2rem; }
+
+    .main-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    /* 导航按钮 */
+    .nav-buttons {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 3rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .nav-buttons a {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.75rem 1.5rem;
+      background: var(--primary);
+      color: white;
+      border-radius: 0.5rem;
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .nav-buttons a:hover { background: #b45309; }
+
+    /* 响应式设计 */
+    @media (max-width: 1024px) {
+      .sidebar-toc {
+        display: none;
+      }
+    }
+
+    @media (max-width: 768px) {
+      nav .container {
+        flex-direction: column;
+        height: auto;
+        padding: 1rem;
+      }
+
+      .nav-links {
+        margin-top: 1rem;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+
+      .content h1 { font-size: 1.5rem; }
+      .content h2 { font-size: 1.25rem; }
+    }
+
+    /* Mermaid 图表 */
+    .mermaid {
+      background: #f9fafb;
+      padding: 1rem;
+      border-radius: 0.5rem;
+      margin-bottom: 1rem;
+      text-align: center;
+    }
+
+    footer {
+      background: #1f2937;
+      color: #f3f4f6;
+      padding: 2rem 0;
+      margin-top: 4rem;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="container">
+      <a href="/index.html" style="font-weight: bold; font-size: 1.25rem;">AI + 期货量化交易教程</a>
+      <ul class="nav-links">
+        <li><a href="/index.html">首页</a></li>
+        <li><a href="/content/modules.html">教程目录</a></li>
+        <li><a href="/content/appendix-varieties.html">品种速查</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main>
+    <div class="container">
+      
+      <div class="layout-wrapper">
+        
+      <aside class="sidebar-toc">
+        <div class="sidebar-toc-inner">
+          <h3>📑 目录</h3>
+          <ul class="toc-list"><li class="toc-item toc-h2"><a href="#本章目标">本章目标</a></li><li class="toc-item toc-h2"><a href="#一-策略逻辑详解">一、策略逻辑详解</a></li><li class="toc-item toc-h3"><a href="#什么是均线突破">什么是均线突破？</a></li><li class="toc-item toc-h3"><a href="#参数选择">参数选择</a></li><li class="toc-item toc-h3"><a href="#策略优缺点">策略优缺点</a></li><li class="toc-item toc-h2"><a href="#二-数据获取">二、数据获取</a></li><li class="toc-item toc-h3"><a href="#数据来源选择">数据来源选择</a></li><li class="toc-item toc-h3"><a href="#akshare安装和使用">AkShare安装和使用</a></li><li class="toc-item toc-h3"><a href="#完整数据获取代码">完整数据获取代码</a></li><li class="toc-item toc-h3"><a href="#常见品种代码">常见品种代码</a></li><li class="toc-item toc-h2"><a href="#三-策略实现">三、策略实现</a></li><li class="toc-item toc-h3"><a href="#计算均线">计算均线</a></li><li class="toc-item toc-h3"><a href="#完整策略代码">完整策略代码</a></li><li class="toc-item toc-h2"><a href="#四-回测验证">四、回测验证</a></li><li class="toc-item toc-h3"><a href="#简单回测计算">简单回测计算</a></li><li class="toc-item toc-h3"><a href="#可视化回测结果">可视化回测结果</a></li><li class="toc-item toc-h2"><a href="#五-结果分析">五、结果分析</a></li><li class="toc-item toc-h3"><a href="#用ai分析结果">用AI分析结果</a></li><li class="toc-item toc-h3"><a href="#ai分析示例回答">AI分析示例回答</a></li><li class="toc-item toc-h2"><a href="#try-it-now">🎯 Try It Now</a></li><li class="toc-item toc-h3"><a href="#练习-1-运行策略代码">练习 1：运行策略代码</a></li><li class="toc-item toc-h3"><a href="#练习-2-修改参数测试">练习 2：修改参数测试</a></li><li class="toc-item toc-h3"><a href="#练习-3-分析结果">练习 3：分析结果</a></li><li class="toc-item toc-h2"><a href="#常见问题">常见问题</a></li><li class="toc-item toc-h3"><a href="#q-代码运行报错怎么办">Q: 代码运行报错怎么办？</a></li><li class="toc-item toc-h3"><a href="#q-数据获取失败怎么办">Q: 数据获取失败怎么办？</a></li><li class="toc-item toc-h3"><a href="#q-结果看起来很差怎么办">Q: 结果看起来很差怎么办？</a></li><li class="toc-item toc-h2"><a href="#下一章预告">下一章预告</a></li></ul>
+        </div>
+      </aside>
+    
+        <div class="main-content">
+          <article>
+            <nav class="breadcrumb">
+              <a href="/index.html">首页</a> / <a href="/content/modules.html">教程</a> / 均线突破策略
+            </nav>
+
+            <div class="meta">
+              <span class="badge badge-intermediate">
+                🟡 中级
+              </span>
+            </div>
+
+            <div class="content">
+              <blockquote>🟡 <strong>中级</strong> | ⏱ 90 分钟</blockquote>
+<strong>你将学会：</strong> 实现一个完整的均线突破策略，包括数据获取、信号生成、回测验证。
+<h1>均线突破策略</h1>
+<h2 id="本章目标">本章目标</h2>
+<p>我们将用AI帮助，从零开始实现一个完整的量化策略：</p>
+<pre><code class="language-">流程：
+1. 理解策略逻辑
+2. 获取历史数据
+3. 生成交易信号
+4. 回测验证效果
+5. 分析改进方向
+</code></pre>
+<h2 id="一-策略逻辑详解">一、策略逻辑详解</h2>
+<h3 id="什么是均线突破">什么是均线突破？</h3>
+<strong>均线 = 过去N天价格的平均值</strong>
+<p>均线可以平滑价格波动，反映价格趋势。</p>
+<pre><code class="language-">均线突破逻辑：
+
+当价格突破均线向上：
+- 说明近期价格高于平均值
+- 可能开始上涨趋势
+- → 买入信号
+
+当价格跌破均线向下：
+- 说明近期价格低于平均值
+- 可能开始下跌趋势
+- → 卖出信号
+</code></pre>
+<h3 id="参数选择">参数选择</h3>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>常用值</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>均线周期</strong></td>
+<td>20日</td>
+<td>最常用，反映一个月趋势</td>
+</tr>
+<tr>
+<td><strong>均线周期</strong></td>
+<td>60日</td>
+<td>反映两个月趋势，更稳定</td>
+</tr>
+<tr>
+<td><strong>突破确认</strong></td>
+<td>收盘价突破</td>
+<td>更可靠，避免盘中假突破</td>
+</tr>
+<tr>
+<td><strong>止损比例</strong></td>
+<td>3%</td>
+<td>跌破均线3%止损</td>
+</tr>
+<tr>
+<td><strong>止盈比例</strong></td>
+<td>5%</td>
+<td>涨5%止盈</td>
+</tr>
+</tbody>
+</table>
+<h3 id="策略优缺点">策略优缺点</h3>
+<pre><code class="language-">优点：
+1. 简单易懂
+2. 能抓住大趋势
+3. 实现容易
+
+缺点：
+1. 震荡市容易亏损（来回止损）
+2. 信号滞后（突破后才入场）
+3. 需要选择合适参数
+</code></pre>
+<h2 id="二-数据获取">二、数据获取</h2>
+<h3 id="数据来源选择">数据来源选择</h3>
+<table>
+<thead>
+<tr>
+<th>来源</th>
+<th>说明</th>
+<th>推荐</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>AkShare</strong></td>
+<td>Python库，免费</td>
+<td>✅ 推荐</td>
+</tr>
+<tr>
+<td><strong>Tushare</strong></td>
+<td>Python库，部分免费</td>
+<td>✅ 推荐</td>
+</tr>
+<tr>
+<td><strong>期货公司</strong></td>
+<td>需开户，数据更准确</td>
+<td>可选</td>
+</tr>
+<tr>
+<td><strong>付费数据</strong></td>
+<td>Wind等专业数据</td>
+<td>进阶后考虑</td>
+</tr>
+</tbody>
+</table>
+<h3 id="akshare安装和使用">AkShare安装和使用</h3>
+<pre><code class="language-python"># 安装
+pip install akshare
+
+# 基本使用
+import akshare as ak
+
+# 获取螺纹钢主力合约历史数据
+df = ak.futures_main_sina(symbol=&quot;RB0&quot;)
+
+# 数据包含：
+# - 日期
+# - 开盘价
+# - 最高价
+# - 最低价
+# - 收盘价
+# - 成交量
+# - 持仓量
+</code></pre>
+<h3 id="完整数据获取代码">完整数据获取代码</h3>
+<pre><code class="language-python">&quot;&quot;&quot;
+数据获取模块
+文件：data_loader.py
+&quot;&quot;&quot;
+
+import akshare as ak
+import pandas as pd
+from datetime import datetime
+
+def load_futures_data(symbol, start_date=None, end_date=None):
+    &quot;&quot;&quot;
+    获取期货历史数据
+    
+    参数：
+    - symbol: 品种代码（如 &quot;RB0&quot; 表示螺纹钢主力）
+    - start_date: 开始日期（可选）
+    - end_date: 结束日期（可选）
+    
+    返回：
+    - DataFrame 包含日期、开盘价、收盘价等
+    &quot;&quot;&quot;
+    print(f&quot;正在获取 {symbol} 数据...&quot;)
+    
+    # 获取数据
+    df = ak.futures_main_sina(symbol=symbol)
+    
+    # 确保列名统一
+    df.columns = [&#039;日期&#039;, &#039;开盘价&#039;, &#039;最高价&#039;, &#039;最低价&#039;, &#039;收盘价&#039;, &#039;成交量&#039;, &#039;持仓量&#039;]
+    
+    # 转换日期格式
+    df[&#039;日期&#039;] = pd.to_datetime(df[&#039;日期&#039;])
+    
+    # 按日期排序
+    df = df.sort_values(&#039;日期&#039;)
+    
+    # 日期筛选
+    if start_date:
+        df = df[df[&#039;日期&#039;] &gt;= pd.to_datetime(start_date)]
+    if end_date:
+        df = df[df[&#039;日期&#039;] &lt;= pd.to_datetime(end_date)]
+    
+    print(f&quot;获取数据完成，共 {len(df)} 条记录&quot;)
+    
+    return df
+
+# 使用示例
+if __name__ == &quot;__main__&quot;:
+    # 获取螺纹钢2024年数据
+    df = load_futures_data(&quot;RB0&quot;, &quot;2024-01-01&quot;, &quot;2024-12-31&quot;)
+    print(df.head())
+</code></pre>
+<h3 id="常见品种代码">常见品种代码</h3>
+<table>
+<thead>
+<tr>
+<th>品种</th>
+<th>AkShare代码</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>螺纹钢</td>
+<td>RB0（主力）</td>
+</tr>
+<tr>
+<td>铜</td>
+<td>CU0（主力）</td>
+</tr>
+<tr>
+<td>豆粕</td>
+<td>M0（主力）</td>
+</tr>
+<tr>
+<td>铁矿石</td>
+<td>I0（主力）</td>
+</tr>
+<tr>
+<td>黄金</td>
+<td>AU0（主力）</td>
+</tr>
+</tbody>
+</table>
+<h2 id="三-策略实现">三、策略实现</h2>
+<h3 id="计算均线">计算均线</h3>
+<pre><code class="language-python">&quot;&quot;&quot;
+策略核心模块
+文件：strategy.py
+&quot;&quot;&quot;
+
+import pandas as pd
+import numpy as np
+
+def calculate_ma(df, window=20):
+    &quot;&quot;&quot;
+    计算移动平均线
+    
+    参数：
+    - df: 包含收盘价的数据
+    - window: 均线周期
+    
+    返回：
+    - 添加了MA列的DataFrame
+    &quot;&quot;&quot;
+    df[&#039;MA&#039;] = df[&#039;收盘价&#039;].rolling(window=window).mean()
+    return df
+
+def generate_signals(df, stop_loss_pct=0.03, stop_profit_pct=0.05):
+    &quot;&quot;&quot;
+    生成交易信号
+    
+    参数：
+    - df: 包含收盘价和MA的数据
+    - stop_loss_pct: 止损比例（默认3%）
+    - stop_profit_pct: 止盈比例（默认5%）
+    
+    返回：
+    - 添加了信号列的DataFrame
+    &quot;&quot;&quot;
+    signals = []
+    positions = []  # 持仓状态
+    entry_prices = []  # 入场价格
+    
+    current_position = 0  # 当前持仓：0空仓，1持仓
+    entry_price = 0
+    
+    for i in range(len(df)):
+        close = df[&#039;收盘价&#039;].iloc[i]
+        ma = df[&#039;MA&#039;].iloc[i]
+        
+        # 如果均线还没计算出来（前20天）
+        if pd.isna(ma):
+            signals.append(&#039;等待&#039;)
+            positions.append(0)
+            entry_prices.append(0)
+            continue
+        
+        # 空仓状态，判断是否买入
+        if current_position == 0:
+            if close &gt; ma:
+                # 收盘价突破均线，买入信号
+                signals.append(&#039;买入&#039;)
+                current_position = 1
+                entry_price = close
+            else:
+                signals.append(&#039;持有&#039;)
+        
+        # 持仓状态，判断是否卖出
+        elif current_position == 1:
+            # 止损检查
+            if close &lt; entry_price * (1 - stop_loss_pct):
+                signals.append(&#039;止损卖出&#039;)
+                current_position = 0
+                entry_price = 0
+            
+            # 止盈检查
+            elif close &gt; entry_price * (1 + stop_profit_pct):
+                signals.append(&#039;止盈卖出&#039;)
+                current_position = 0
+                entry_price = 0
+            
+            # 正常持仓，检查是否跌破均线
+            elif close &lt; ma:
+                signals.append(&#039;卖出&#039;)
+                current_position = 0
+                entry_price = 0
+            
+            else:
+                signals.append(&#039;持仓&#039;)
+        
+        positions.append(current_position)
+        entry_prices.append(entry_price)
+    
+    df[&#039;信号&#039;] = signals
+    df[&#039;持仓状态&#039;] = positions
+    df[&#039;入场价格&#039;] = entry_prices
+    
+    return df
+</code></pre>
+<h3 id="完整策略代码">完整策略代码</h3>
+<pre><code class="language-python">&quot;&quot;&quot;
+均线突破策略完整实现
+文件：ma_strategy.py
+&quot;&quot;&quot;
+
+import pandas as pd
+import akshare as ak
+
+class MAStrategy:
+    &quot;&quot;&quot;均线突破策略&quot;&quot;&quot;
+    
+    def __init__(self, symbol, ma_window=20, stop_loss_pct=0.03, stop_profit_pct=0.05):
+        &quot;&quot;&quot;
+        初始化策略
+        
+        参数：
+        - symbol: 品种代码
+        - ma_window: 均线周期
+        - stop_loss_pct: 止损比例
+        - stop_profit_pct: 止盈比例
+        &quot;&quot;&quot;
+        self.symbol = symbol
+        self.ma_window = ma_window
+        self.stop_loss_pct = stop_loss_pct
+        self.stop_profit_pct = stop_profit_pct
+        self.df = None
+    
+    def load_data(self, start_date=None, end_date=None):
+        &quot;&quot;&quot;加载历史数据&quot;&quot;&quot;
+        df = ak.futures_main_sina(symbol=self.symbol)
+        df.columns = [&#039;日期&#039;, &#039;开盘价&#039;, &#039;最高价&#039;, &#039;最低价&#039;, &#039;收盘价&#039;, &#039;成交量&#039;, &#039;持仓量&#039;]
+        df[&#039;日期&#039;] = pd.to_datetime(df[&#039;日期&#039;])
+        df = df.sort_values(&#039;日期&#039;)
+        
+        if start_date:
+            df = df[df[&#039;日期&#039;] &gt;= pd.to_datetime(start_date)]
+        if end_date:
+            df = df[df[&#039;日期&#039;] &lt;= pd.to_datetime(end_date)]
+        
+        self.df = df
+        return df
+    
+    def calculate_ma(self):
+        &quot;&quot;&quot;计算均线&quot;&quot;&quot;
+        self.df[&#039;MA&#039;] = self.df[&#039;收盘价&#039;].rolling(window=self.ma_window).mean()
+        return self.df
+    
+    def generate_signals(self):
+        &quot;&quot;&quot;生成交易信号&quot;&quot;&quot;
+        signals = []
+        positions = []
+        entry_prices = []
+        
+        current_position = 0
+        entry_price = 0
+        
+        for i in range(len(self.df)):
+            close = self.df[&#039;收盘价&#039;].iloc[i]
+            ma = self.df[&#039;MA&#039;].iloc[i]
+            
+            if pd.isna(ma):
+                signals.append(&#039;等待&#039;)
+                positions.append(0)
+                entry_prices.append(0)
+                continue
+            
+            if current_position == 0:
+                if close &gt; ma:
+                    signals.append(&#039;买入&#039;)
+                    current_position = 1
+                    entry_price = close
+                else:
+                    signals.append(&#039;持有&#039;)
+            
+            elif current_position == 1:
+                if close &lt; entry_price * (1 - self.stop_loss_pct):
+                    signals.append(&#039;止损卖出&#039;)
+                    current_position = 0
+                    entry_price = 0
+                elif close &gt; entry_price * (1 + self.stop_profit_pct):
+                    signals.append(&#039;止盈卖出&#039;)
+                    current_position = 0
+                    entry_price = 0
+                elif close &lt; ma:
+                    signals.append(&#039;卖出&#039;)
+                    current_position = 0
+                    entry_price = 0
+                else:
+                    signals.append(&#039;持仓&#039;)
+            
+            positions.append(current_position)
+            entry_prices.append(entry_price)
+        
+        self.df[&#039;信号&#039;] = signals
+        self.df[&#039;持仓状态&#039;] = positions
+        self.df[&#039;入场价格&#039;] = entry_prices
+        
+        return self.df
+    
+    def run(self, start_date=None, end_date=None):
+        &quot;&quot;&quot;运行完整策略&quot;&quot;&quot;
+        self.load_data(start_date, end_date)
+        self.calculate_ma()
+        self.generate_signals()
+        return self.df
+
+# 使用示例
+if __name__ == &quot;__main__&quot;:
+    strategy = MAStrategy(&quot;RB0&quot;, ma_window=20)
+    result = strategy.run(&quot;2024-01-01&quot;, &quot;2024-12-31&quot;)
+    
+    # 查看最近10天信号
+    print(result[[&#039;日期&#039;, &#039;收盘价&#039;, &#039;MA&#039;, &#039;信号&#039;]].tail(10))
+    
+    # 统计信号
+    print(&quot;\n信号统计：&quot;)
+    print(result[&#039;信号&#039;].value_counts())
+</code></pre>
+<h2 id="四-回测验证">四、回测验证</h2>
+<h3 id="简单回测计算">简单回测计算</h3>
+<pre><code class="language-python">&quot;&quot;&quot;
+回测模块
+文件：backtest.py
+&quot;&quot;&quot;
+
+def calculate_returns(df, lot_size=10, initial_capital=100000):
+    &quot;&quot;&quot;
+    计算策略收益
+    
+    参数：
+    - df: 包含信号和价格的DataFrame
+    - lot_size: 每手吨数（螺纹钢10吨）
+    - initial_capital: 初始资金
+    
+    返回：
+    - 收益统计字典
+    &quot;&quot;&quot;
+    capital = initial_capital
+    trades = []
+    
+    for i in range(len(df)):
+        signal = df[&#039;信号&#039;].iloc[i]
+        close = df[&#039;收盘价&#039;].iloc[i]
+        date = df[&#039;日期&#039;].iloc[i]
+        
+        if signal == &#039;买入&#039;:
+            # 假设买入1手
+            cost = close * lot_size * 0.1  # 保证金10%
+            if capital &gt;= cost:
+                trades.append({
+                    &#039;买入日期&#039;: date,
+                    &#039;买入价格&#039;: close,
+                    &#039;保证金&#039;: cost
+                })
+        
+        elif signal in [&#039;卖出&#039;, &#039;止损卖出&#039;, &#039;止盈卖出&#039;]:
+            if len(trades) &gt; 0 and trades[-1].get(&#039;卖出日期&#039;) is None:
+                trades[-1][&#039;卖出日期&#039;] = date
+                trades[-1][&#039;卖出价格&#039;] = close
+                trades[-1][&#039;卖出原因&#039;] = signal
+                # 计算盈亏
+                profit = (close - trades[-1][&#039;买入价格&#039;]) * lot_size
+                trades[-1][&#039;盈亏&#039;] = profit
+    
+    # 计算统计
+    total_profit = sum(t.get(&#039;盈亏&#039;, 0) for t in trades)
+    win_trades = [t for t in trades if t.get(&#039;盈亏&#039;, 0) &gt; 0]
+    loss_trades = [t for t in trades if t.get(&#039;盈亏&#039;, 0) &lt;= 0]
+    
+    return {
+        &#039;总盈亏&#039;: total_profit,
+        &#039;收益率&#039;: total_profit / initial_capital * 100,
+        &#039;交易次数&#039;: len([t for t in trades if t.get(&#039;卖出日期&#039;)]),
+        &#039;盈利次数&#039;: len(win_trades),
+        &#039;亏损次数&#039;: len(loss_trades),
+        &#039;胜率&#039;: len(win_trades) / len(trades) * 100 if len(trades) &gt; 0 else 0,
+        &#039;交易记录&#039;: trades
+    }
+</code></pre>
+<h3 id="可视化回测结果">可视化回测结果</h3>
+<pre><code class="language-python">&quot;&quot;&quot;
+可视化模块
+文件：visualize.py
+&quot;&quot;&quot;
+
+import matplotlib.pyplot as plt
+
+def plot_strategy_result(df):
+    &quot;&quot;&quot;
+    绘制策略结果图
+    
+    参数：
+    - df: 包含价格、均线、信号的DataFrame
+    &quot;&quot;&quot;
+    plt.figure(figsize=(14, 8))
+    
+    # 绘制价格
+    plt.subplot(2, 1, 1)
+    plt.plot(df[&#039;日期&#039;], df[&#039;收盘价&#039;], label=&#039;收盘价&#039;, color=&#039;blue&#039;)
+    plt.plot(df[&#039;日期&#039;], df[&#039;MA&#039;], label=&#039;MA20&#039;, color=&#039;orange&#039;)
+    
+    # 标记买卖点
+    buy_signals = df[df[&#039;信号&#039;] == &#039;买入&#039;]
+    sell_signals = df[df[&#039;信号&#039;].isin([&#039;卖出&#039;, &#039;止损卖出&#039;, &#039;止盈卖出&#039;])]
+    
+    plt.scatter(buy_signals[&#039;日期&#039;], buy_signals[&#039;收盘价&#039;], 
+                color=&#039;red&#039;, marker=&#039;^&#039;, s=100, label=&#039;买入&#039;)
+    plt.scatter(sell_signals[&#039;日期&#039;], sell_signals[&#039;收盘价&#039;], 
+                color=&#039;green&#039;, marker=&#039;v&#039;, s=100, label=&#039;卖出&#039;)
+    
+    plt.legend()
+    plt.title(&#039;价格走势与交易信号&#039;)
+    plt.xlabel(&#039;日期&#039;)
+    plt.ylabel(&#039;价格&#039;)
+    
+    # 绘制持仓状态
+    plt.subplot(2, 1, 2)
+    plt.fill_between(df[&#039;日期&#039;], df[&#039;持仓状态&#039;], 
+                     where=df[&#039;持仓状态&#039;]==1, 
+                     color=&#039;green&#039;, alpha=0.3, label=&#039;持仓&#039;)
+    plt.legend()
+    plt.title(&#039;持仓状态&#039;)
+    plt.xlabel(&#039;日期&#039;)
+    plt.ylabel(&#039;持仓&#039;)
+    
+    plt.tight_layout()
+    plt.show()
+
+# 使用示例
+if __name__ == &quot;__main__&quot;:
+    strategy = MAStrategy(&quot;RB0&quot;)
+    result = strategy.run(&quot;2024-01-01&quot;, &quot;2024-12-31&quot;)
+    plot_strategy_result(result)
+</code></pre>
+<h2 id="五-结果分析">五、结果分析</h2>
+<h3 id="用ai分析结果">用AI分析结果</h3>
+<p>把回测结果发给AI：</p>
+<pre><code class="language-">请分析以下策略回测结果：
+
+品种：螺纹钢
+时间：2024年1月-12月
+总盈亏：XXX元
+收益率：XX%
+胜率：XX%
+交易次数：XX次
+
+请告诉我：
+1. 这个结果是否理想？
+2. 有什么问题？
+3. 应该怎么改进？
+</code></pre>
+<h3 id="ai分析示例回答">AI分析示例回答</h3>
+<pre><code class="language-">AI分析：
+
+根据你提供的数据，策略分析如下：
+
+1. 结果评估：
+   - 收益率：如果是正收益，说明策略方向是对的
+   - 胜率：如果低于40%，可能止损设置太紧
+   - 交易次数：如果太多，可能震荡市频繁交易
+
+2. 可能问题：
+   - 震荡市来回止损：均线策略在震荡市容易亏损
+   - 参数未优化：20日均线可能不适合这个品种
+   - 止损太紧：3%止损可能容易被触发
+
+3. 改进建议：
+   - 增加过滤条件：比如要求突破幅度大于1%
+   - 调整均线周期：尝试60日均线
+   - 调整止损止盈：放宽止损到5%
+   - 加入趋势判断：只有确认趋势后才交易
+</code></pre>
+<h2 id="try-it-now">🎯 Try It Now</h2>
+<h3 id="练习-1-运行策略代码">练习 1：运行策略代码</h3>
+<ul><li>复制上面的完整代码到文件 <code>ma_strategy.py</code></li>
+<li>运行代码：<code>python ma_strategy.py</code></li>
+<li>查看输出结果</li>
+
+</ul>
+<p>如果不会操作，问AI：</p>
+<pre><code class="language-">请告诉我：
+1. 怎么安装Python和需要的库？
+2. 怎么保存和运行这个代码？
+3. 每一步具体怎么操作？
+</code></pre>
+<h3 id="练习-2-修改参数测试">练习 2：修改参数测试</h3>
+<p>尝试不同参数，看结果变化：</p>
+<pre><code class="language-python"># 修改参数重新运行
+strategy1 = MAStrategy(&quot;RB0&quot;, ma_window=20)  # 20日均线
+strategy2 = MAStrategy(&quot;RB0&quot;, ma_window=60)  # 60日均线
+
+# 对比结果
+result1 = strategy1.run()
+result2 = strategy2.run()
+</code></pre>
+<h3 id="练习-3-分析结果">练习 3：分析结果</h3>
+<p>运行后把结果发给AI，请AI分析：</p>
+<pre><code class="language-">我的策略回测结果是：
+（粘贴输出结果）
+
+请帮我分析：
+1. 这个策略表现如何？
+2. 有什么问题？
+3. 应该怎么改进？
+</code></pre>
+<h2 id="常见问题">常见问题</h2>
+<h3 id="q-代码运行报错怎么办">Q: 代码运行报错怎么办？</h3>
+<strong>A: 把错误信息发给AI。</strong>
+<pre><code class="language-">我运行代码时遇到错误：
+（粘贴错误信息）
+
+请帮我：
+1. 解释这个错误是什么意思
+2. 告诉我怎么解决
+</code></pre>
+<h3 id="q-数据获取失败怎么办">Q: 数据获取失败怎么办？</h3>
+<strong>A: 可能是网络问题或库版本问题。</strong>
+<p>尝试：</p>
+<ul><li>检查网络连接</li>
+<li>更新AkShare：<code>pip install akshare --upgrade</code></li>
+<li>问AI找替代数据源</li>
+
+</ul>
+<h3 id="q-结果看起来很差怎么办">Q: 结果看起来很差怎么办？</h3>
+<strong>A: 分析原因，改进策略。</strong>
+<p>常见原因：</p>
+<ul><li>震荡市不适合趋势策略</li>
+<li>参数需要优化</li>
+<li>止损止盈设置不合理</li>
+
+</ul>
+<h2 id="下一章预告">下一章预告</h2>
+<p>你已经实现了第一个策略。但一个策略不够，需要学习更多策略类型。</p>
+<p>下一章，我们学习 <strong>布林带策略</strong>：</p>
+<ul><li>布林带是什么</li>
+<li>怎么用布林带交易</li>
+<li>如何实现布林带策略</li>
+
+</ul>
+<p>继续 → <a href="15-bollinger-band.html">布林带策略</a></p>
+            </div>
+
+            
+    <div class="nav-buttons">
+      <a href="/content/13-ai-workflow.html">← AI辅助交易流程</a>
+      <a href="/content/15-bollinger-band.html">布林带策略 →</a>
+    </div>
+  
+          </article>
+        </div>
+      </div>
+    
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>© 2026 AI + 期货量化交易教程</p>
+    </div>
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-python.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-bash.min.js"></script>
+</body>
+</html>

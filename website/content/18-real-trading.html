@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>实盘执行 - AI + 期货量化交易教程</title>
+  <meta name="description" content="学习期货量化交易 实盘执行 的完整教程">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+  <style>
+    :root {
+      --primary: #D97706;
+      --secondary: #059669;
+      --bg: #ffffff;
+      --bg-dark: #1f2937;
+      --text: #1f2937;
+      --text-dark: #f3f4f6;
+      --border: #e5e7eb;
+      --border-dark: #374151;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: var(--bg-dark);
+        --text: var(--text-dark);
+        --border: var(--border-dark);
+      }
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 1rem; }
+
+    nav {
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    nav .container {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      height: 64px;
+    }
+
+    nav a { text-decoration: none; color: var(--text); }
+    nav a:hover { color: var(--primary); }
+
+    .nav-links { display: flex; gap: 1.5rem; list-style: none; }
+    .nav-links a { font-weight: 500; }
+    .nav-links a.active { color: var(--primary); }
+
+    main { padding: 2rem 0; min-height: calc(100vh - 200px); }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+      font-size: 0.875rem;
+      font-weight: 500;
+    }
+
+    .badge-beginner { background: #dcfce7; color: #166534; }
+    .badge-intermediate { background: #fef3c7; color: #92400e; }
+    .badge-advanced { background: #fee2e2; color: #991b1b; }
+
+    .breadcrumb {
+      margin-bottom: 1rem;
+      font-size: 0.875rem;
+      color: #6b7280;
+    }
+
+    .breadcrumb a { color: var(--primary); text-decoration: none; }
+    .breadcrumb a:hover { text-decoration: underline; }
+
+    .meta {
+      margin-bottom: 1.5rem;
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .content {
+      max-width: 800px;
+    }
+
+    .content h1 { font-size: 2rem; margin-bottom: 1rem; color: var(--text); }
+    .content h2 { font-size: 1.5rem; margin-top: 2rem; margin-bottom: 1rem; color: var(--primary); border-bottom: 2px solid var(--primary); padding-bottom: 0.5rem; }
+    .content h3 { font-size: 1.25rem; margin-top: 1.5rem; margin-bottom: 0.75rem; }
+    .content h4 { font-size: 1.1rem; margin-top: 1.25rem; margin-bottom: 0.5rem; }
+
+    .content p { margin-bottom: 1rem; }
+
+    .content ul, .content ol { margin-bottom: 1rem; padding-left: 1.5rem; }
+    .content li { margin-bottom: 0.5rem; }
+
+    .content pre {
+      background: #1f2937;
+      color: #f3f4f6;
+      padding: 1rem;
+      border-radius: 0.5rem;
+      overflow-x: auto;
+      margin-bottom: 1rem;
+    }
+
+    .content code {
+      font-family: 'Monaco', 'Menlo', monospace;
+      font-size: 0.9rem;
+    }
+
+    .content :not(pre) > code {
+      background: #f3f4f6;
+      padding: 0.2rem 0.4rem;
+      border-radius: 0.25rem;
+      color: var(--primary);
+    }
+
+    .content blockquote {
+      border-left: 4px solid var(--primary);
+      padding-left: 1rem;
+      margin: 1rem 0;
+      color: #6b7280;
+      background: #f9fafb;
+      padding: 1rem;
+      border-radius: 0 0.5rem 0.5rem 0;
+    }
+
+    .content table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 1rem;
+    }
+
+    .content th, .content td {
+      border: 1px solid var(--border);
+      padding: 0.75rem;
+      text-align: left;
+    }
+
+    .content th {
+      background: #f9fafb;
+      font-weight: 600;
+    }
+
+    .content a { color: var(--primary); text-decoration: none; }
+    .content a:hover { text-decoration: underline; }
+
+    .content hr {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 2rem 0;
+    }
+
+    /* 布局 */
+    .layout-wrapper {
+      display: flex;
+      gap: 2rem;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .sidebar-toc {
+      width: 260px;
+      flex-shrink: 0;
+      position: sticky;
+      top: 80px;
+      height: calc(100vh - 100px);
+      overflow-y: auto;
+      padding-right: 1rem;
+    }
+
+    .sidebar-toc-inner {
+      background: #f9fafb;
+      padding: 1rem;
+      border-radius: 0.5rem;
+    }
+
+    .sidebar-toc h3 {
+      font-size: 1rem;
+      margin-bottom: 0.75rem;
+      color: var(--text);
+    }
+
+    .toc-list {
+      list-style: none;
+      padding: 0;
+    }
+
+    .toc-item {
+      margin-bottom: 0.5rem;
+    }
+
+    .toc-item a {
+      color: #6b7280;
+      text-decoration: none;
+      font-size: 0.875rem;
+    }
+
+    .toc-item a:hover {
+      color: var(--primary);
+    }
+
+    .toc-h3 { padding-left: 1rem; }
+    .toc-h4 { padding-left: 2rem; }
+
+    .main-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    /* 导航按钮 */
+    .nav-buttons {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 3rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .nav-buttons a {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.75rem 1.5rem;
+      background: var(--primary);
+      color: white;
+      border-radius: 0.5rem;
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .nav-buttons a:hover { background: #b45309; }
+
+    /* 响应式设计 */
+    @media (max-width: 1024px) {
+      .sidebar-toc {
+        display: none;
+      }
+    }
+
+    @media (max-width: 768px) {
+      nav .container {
+        flex-direction: column;
+        height: auto;
+        padding: 1rem;
+      }
+
+      .nav-links {
+        margin-top: 1rem;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+
+      .content h1 { font-size: 1.5rem; }
+      .content h2 { font-size: 1.25rem; }
+    }
+
+    /* Mermaid 图表 */
+    .mermaid {
+      background: #f9fafb;
+      padding: 1rem;
+      border-radius: 0.5rem;
+      margin-bottom: 1rem;
+      text-align: center;
+    }
+
+    footer {
+      background: #1f2937;
+      color: #f3f4f6;
+      padding: 2rem 0;
+      margin-top: 4rem;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="container">
+      <a href="/index.html" style="font-weight: bold; font-size: 1.25rem;">AI + 期货量化交易教程</a>
+      <ul class="nav-links">
+        <li><a href="/index.html">首页</a></li>
+        <li><a href="/content/modules.html">教程目录</a></li>
+        <li><a href="/content/appendix-varieties.html">品种速查</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main>
+    <div class="container">
+      
+      <div class="layout-wrapper">
+        
+      <aside class="sidebar-toc">
+        <div class="sidebar-toc-inner">
+          <h3>📑 目录</h3>
+          <ul class="toc-list"><li class="toc-item toc-h2"><a href="#从回测到实盘">从回测到实盘</a></li><li class="toc-item toc-h2"><a href="#一-实盘准备工作">一、实盘准备工作</a></li><li class="toc-item toc-h3"><a href="#开户准备">开户准备</a></li><li class="toc-item toc-h3"><a href="#资金准备">资金准备</a></li><li class="toc-item toc-h3"><a href="#心理准备">心理准备</a></li><li class="toc-item toc-h2"><a href="#二-手动执行策略信号">二、手动执行策略信号</a></li><li class="toc-item toc-h3"><a href="#执行流程">执行流程</a></li><li class="toc-item toc-h3"><a href="#信号生成代码">信号生成代码</a></li><li class="toc-item toc-h3"><a href="#执行注意事项">执行注意事项</a></li><li class="toc-item toc-h2"><a href="#三-交易记录">三、交易记录</a></li><li class="toc-item toc-h3"><a href="#记录模板">记录模板</a></li><li class="toc-item toc-h3"><a href="#excel记录模板">Excel记录模板</a></li><li class="toc-item toc-h2"><a href="#四-监控与复盘">四、监控与复盘</a></li><li class="toc-item toc-h3"><a href="#每日监控">每日监控</a></li><li class="toc-item toc-h3"><a href="#每周复盘">每周复盘</a></li><li class="toc-item toc-h3"><a href="#复盘代码">复盘代码</a></li><li class="toc-item toc-h2"><a href="#五-用ai辅助实盘">五、用AI辅助实盘</a></li><li class="toc-item toc-h3"><a href="#每日信号询问">每日信号询问</a></li><li class="toc-item toc-h3"><a href="#持仓监控询问">持仓监控询问</a></li><li class="toc-item toc-h3"><a href="#复盘分析询问">复盘分析询问</a></li><li class="toc-item toc-h2"><a href="#try-it-now">🎯 Try It Now</a></li><li class="toc-item toc-h3"><a href="#练习-1-设置交易记录">练习 1：设置交易记录</a></li><li class="toc-item toc-h3"><a href="#练习-2-模拟执行信号">练习 2：模拟执行信号</a></li><li class="toc-item toc-h3"><a href="#练习-3-模拟持仓监控">练习 3：模拟持仓监控</a></li><li class="toc-item toc-h2"><a href="#常见问题">常见问题</a></li><li class="toc-item toc-h3"><a href="#q-手动执行会不会错过时机">Q: 手动执行会不会错过时机？</a></li><li class="toc-item toc-h3"><a href="#q-什么时候应该停止实盘">Q: 什么时候应该停止实盘？</a></li><li class="toc-item toc-h3"><a href="#q-实盘多久算入门">Q: 实盘多久算入门？</a></li><li class="toc-item toc-h2"><a href="#下一章预告">下一章预告</a></li></ul>
+        </div>
+      </aside>
+    
+        <div class="main-content">
+          <article>
+            <nav class="breadcrumb">
+              <a href="/index.html">首页</a> / <a href="/content/modules.html">教程</a> / 实盘执行
+            </nav>
+
+            <div class="meta">
+              <span class="badge badge-intermediate">
+                🟡 中级
+              </span>
+            </div>
+
+            <div class="content">
+              <blockquote>🟡 <strong>中级</strong> | ⏱ 90 分钟</blockquote>
+<strong>你将学会：</strong> 如何手动执行策略信号，如何监控策略表现，如何记录和复盘交易。
+<h1>实盘执行</h1>
+<h2 id="从回测到实盘">从回测到实盘</h2>
+<pre><code class="language-">回测 vs 实盘的区别：
+
+回测：
+- 用历史数据
+- 结果确定
+- 没有心理压力
+- 不花真钱
+
+实盘：
+- 用实时数据
+- 结果不确定
+- 有心理压力
+- 花真钱
+
+关键：小资金尝试，逐步积累经验
+</code></pre>
+<h2 id="一-实盘准备工作">一、实盘准备工作</h2>
+<h3 id="开户准备">开户准备</h3>
+<pre><code class="language-">开户流程：
+
+1. 选择期货公司
+   - 大型期货公司（永安、中信、华泰等）
+   - 服务好，软件稳定
+
+2. 准备材料
+   - 身份证
+   - 银行卡
+   - 手机号
+
+3. 网上开户
+   - 期货公司官网或APP
+   - 填写信息、视频验证
+   - 通常1-2天完成
+
+4. 银期转账
+   - 绑定银行卡
+   - 可以转入转出资金
+
+5. 下载交易软件
+   - 期货公司提供的软件
+   - 或文华财经、博易大师等
+</code></pre>
+<h3 id="资金准备">资金准备</h3>
+<table>
+<thead>
+<tr>
+<th>资金量</th>
+<th>建议操作</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>5000元以下</td>
+<td>做玉米、豆粕等小品种，1手</td>
+</tr>
+<tr>
+<td>5000-2万</td>
+<td>螺纹钢、豆粕，1-2手</td>
+</tr>
+<tr>
+<td>2-5万</td>
+<td>可以尝试多个品种</td>
+</tr>
+<tr>
+<td>5万以上</td>
+<td>可以做更多品种和策略</td>
+</tr>
+</tbody>
+</table>
+<strong>新手建议：用最小资金（5000元）开始尝试。</strong>
+<h3 id="心理准备">心理准备</h3>
+<pre><code class="language-">心理准备：
+
+1. 接受亏损
+   - 亏损是交易的一部分
+   - 不要期望每次都赚钱
+
+2. 控制情绪
+   - 不要因为亏损而恐慌
+   - 不要因为盈利而贪婪
+
+3. 遵守规则
+   - 按策略信号执行
+   - 不要随意修改
+
+4. 小资金心态
+   - 把初始资金当成学费
+   - 重点是学习，不是赚钱
+</code></pre>
+<h2 id="二-手动执行策略信号">二、手动执行策略信号</h2>
+<h3 id="执行流程">执行流程</h3>
+<pre><code class="language-">每日执行流程：
+
+早上开盘前：
+1. 查看昨日收盘价
+2. 运行策略代码生成信号
+3. 确定今天的操作计划
+
+开盘后：
+1. 如果有买入信号，等待合适时机买入
+2. 如果有卖出信号，等待合适时机卖出
+3. 如果持仓，监控止损止盈条件
+
+收盘后：
+1. 记录今天的交易
+2. 分析执行情况
+3. 准备明天的计划
+</code></pre>
+<h3 id="信号生成代码">信号生成代码</h3>
+<pre><code class="language-python">&quot;&quot;&quot;
+每日信号生成
+文件：daily_signal.py
+&quot;&quot;&quot;
+
+import akshare as ak
+import pandas as pd
+from datetime import datetime, timedelta
+
+class DailySignalGenerator:
+    &quot;&quot;&quot;每日信号生成器&quot;&quot;&quot;
+    
+    def __init__(self, strategy, symbol):
+        self.strategy = strategy
+        self.symbol = symbol
+    
+    def get_latest_signal(self):
+        &quot;&quot;&quot;获取最新信号&quot;&quot;&quot;
+        # 获取最近数据
+        end_date = datetime.now().strftime(&#039;%Y-%m-%d&#039;)
+        start_date = (datetime.now() - timedelta(days=365)).strftime(&#039;%Y-%m-%d&#039;)
+        
+        # 运行策略
+        result = self.strategy.run(start_date, end_date)
+        
+        # 返回最近信号
+        latest = result.iloc[-1]
+        return {
+            &#039;日期&#039;: latest[&#039;日期&#039;],
+            &#039;收盘价&#039;: latest[&#039;收盘价&#039;],
+            &#039;信号&#039;: latest[&#039;信号&#039;],
+            &#039;持仓状态&#039;: latest[&#039;持仓状态&#039;]
+        }
+    
+    def print_signal(self):
+        &quot;&quot;&quot;打印信号&quot;&quot;&quot;
+        signal = self.get_latest_signal()
+        
+        print(&quot;=&quot; * 50)
+        print(&quot;今日交易信号&quot;)
+        print(&quot;=&quot; * 50)
+        print(f&quot;日期: {signal[&#039;日期&#039;]}&quot;)
+        print(f&quot;收盘价: {signal[&#039;收盘价&#039;]}&quot;)
+        print(f&quot;信号: {signal[&#039;信号&#039;]}&quot;)
+        print(f&quot;持仓状态: {signal[&#039;持仓状态&#039;]}&quot;)
+        
+        # 操作建议
+        if signal[&#039;信号&#039;] == &#039;买入&#039;:
+            print(&quot;\n操作建议：&quot;)
+            print(&quot;  ✅ 明天开盘可以考虑买入&quot;)
+            print(f&quot;  💰 参考价格：{signal[&#039;收盘价&#039;]}&quot;)
+            print(&quot;  ⚠️ 注意：开盘价可能不同，根据实际情况调整&quot;)
+        
+        elif signal[&#039;信号&#039;] == &#039;卖出&#039;:
+            print(&quot;\n操作建议：&quot;)
+            print(&quot;  ✅ 明天开盘可以考虑卖出&quot;)
+            print(&quot;  ⚠️ 如果持仓，考虑平仓&quot;)
+        
+        elif signal[&#039;信号&#039;] == &#039;止损卖出&#039;:
+            print(&quot;\n操作建议：&quot;)
+            print(&quot;  ⚠️ 触发止损条件&quot;)
+            print(&quot;  ✅ 建议立即平仓止损&quot;)
+        
+        elif signal[&#039;信号&#039;] == &#039;止盈卖出&#039;:
+            print(&quot;\n操作建议：&quot;)
+            print(&quot;  ✅ 触发止盈条件&quot;)
+            print(&quot;  ✅ 建议平仓止盈&quot;)
+        
+        elif signal[&#039;持仓状态&#039;] == 1:
+            print(&quot;\n当前持仓：&quot;)
+            print(&quot;  📊 继续持仓&quot;)
+            print(&quot;  💰 注意监控止损止盈条件&quot;)
+        
+        else:
+            print(&quot;\n当前状态：&quot;)
+            print(&quot;  📊 空仓，无操作&quot;)
+        
+        print(&quot;=&quot; * 50)
+
+# 使用示例
+if __name__ == &quot;__main__&quot;:
+    from ma_strategy import MAStrategy
+    
+    strategy = MAStrategy(&quot;RB0&quot;, ma_window=20)
+    generator = DailySignalGenerator(strategy, &quot;RB0&quot;)
+    generator.print_signal()
+</code></pre>
+<h3 id="执行注意事项">执行注意事项</h3>
+<pre><code class="language-">执行注意事项：
+
+1. 信号时间
+   - 信号是基于昨日收盘价
+   - 今日开盘价可能不同
+   - 需要根据实际情况调整
+
+2. 滑点处理
+   - 实盘成交价可能偏离信号价
+   - 买入时价格可能更高
+   - 卖出时价格可能更低
+
+3. 成交时间
+   - 开盘时波动大，可能不适合立即下单
+   - 可以等几分钟稳定后再下单
+
+4. 流动性
+   - 选择主力合约
+   - 流动性好的品种更容易成交
+
+5. 手动 vs 自动
+   - 手动执行：人决策下单
+   - 自动执行：程序自动下单（需要程序接口）
+   - 新手建议手动执行
+</code></pre>
+<h2 id="三-交易记录">三、交易记录</h2>
+<h3 id="记录模板">记录模板</h3>
+<pre><code class="language-python">&quot;&quot;&quot;
+交易记录模块
+文件：trade_log.py
+&quot;&quot;&quot;
+
+import pandas as pd
+from datetime import datetime
+
+class TradeLog:
+    &quot;&quot;&quot;交易记录&quot;&quot;&quot;
+    
+    def __init__(self, log_file=&#039;trade_log.csv&#039;):
+        self.log_file = log_file
+        self.records = []
+        
+        # 尝试加载已有记录
+        try:
+            self.records = pd.read_csv(log_file).to_dict(&#039;records&#039;)
+        except:
+            self.records = []
+    
+    def add_trade(self, trade_info):
+        &quot;&quot;&quot;
+        添加交易记录
+        
+        参数：
+        - trade_info: dict 包含交易信息
+        &quot;&quot;&quot;
+        record = {
+            &#039;记录时间&#039;: datetime.now().strftime(&#039;%Y-%m-%d %H:%M&#039;),
+            **trade_info
+        }
+        self.records.append(record)
+        self._save()
+    
+    def _save(self):
+        &quot;&quot;&quot;保存记录&quot;&quot;&quot;
+        df = pd.DataFrame(self.records)
+        df.to_csv(self.log_file, index=False)
+    
+    def show_records(self, n=10):
+        &quot;&quot;&quot;显示最近记录&quot;&quot;&quot;
+        df = pd.DataFrame(self.records)
+        print(df.tail(n))
+    
+    def analyze(self):
+        &quot;&quot;&quot;分析交易记录&quot;&quot;&quot;
+        if len(self.records) == 0:
+            print(&quot;暂无交易记录&quot;)
+            return
+        
+        df = pd.DataFrame(self.records)
+        
+        # 统计
+        total_trades = len(df)
+        
+        if &#039;盈亏&#039; in df.columns:
+            total_profit = df[&#039;盈亏&#039;].sum()
+            win_trades = df[df[&#039;盈亏&#039;] &gt; 0]
+            loss_trades = df[df[&#039;盈亏&#039;] &lt;= 0]
+            
+            print(&quot;=&quot; * 50)
+            print(&quot;交易记录分析&quot;)
+            print(&quot;=&quot; * 50)
+            print(f&quot;总交易次数: {total_trades}&quot;)
+            print(f&quot;总盈亏: {total_profit:.2f}&quot;)
+            print(f&quot;盈利次数: {len(win_trades)}&quot;)
+            print(f&quot;亏损次数: {len(loss_trades)}&quot;)
+            if total_trades &gt; 0:
+                print(f&quot;胜率: {len(win_trades)/total_trades*100:.2f}%&quot;)
+
+# 使用示例
+if __name__ == &quot;__main__&quot;:
+    log = TradeLog()
+    
+    # 记录交易
+    log.add_trade({
+        &#039;品种&#039;: &#039;螺纹钢&#039;,
+        &#039;方向&#039;: &#039;买入&#039;,
+        &#039;价格&#039;: 3800,
+        &#039;手数&#039;: 1,
+        &#039;原因&#039;: &#039;均线突破信号&#039;,
+        &#039;日期&#039;: &#039;2024-01-15&#039;
+    })
+    
+    # 记录卖出
+    log.add_trade({
+        &#039;品种&#039;: &#039;螺纹钢&#039;,
+        &#039;方向&#039;: &#039;卖出&#039;,
+        &#039;价格&#039;: 3850,
+        &#039;手数&#039;: 1,
+        &#039;原因&#039;: &#039;止盈&#039;,
+        &#039;盈亏&#039;: 500,
+        &#039;日期&#039;: &#039;2024-01-20&#039;
+    })
+    
+    # 显示记录
+    log.show_records()
+    
+    # 分析
+    log.analyze()
+</code></pre>
+<h3 id="excel记录模板">Excel记录模板</h3>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>日期</td>
+<td>交易日期</td>
+</tr>
+<tr>
+<td>品种</td>
+<td>交易品种</td>
+</tr>
+<tr>
+<td>方向</td>
+<td>买入/卖出</td>
+</tr>
+<tr>
+<td>价格</td>
+<td>成交价格</td>
+</tr>
+<tr>
+<td>手数</td>
+<td>交易手数</td>
+</tr>
+<tr>
+<td>原因</td>
+<td>交易原因（信号/止损/止盈）</td>
+</tr>
+<tr>
+<td>盈亏</td>
+<td>本次盈亏</td>
+</tr>
+<tr>
+<td>备注</td>
+<td>其他说明</td>
+</tr>
+</tbody>
+</table>
+<h2 id="四-监控与复盘">四、监控与复盘</h2>
+<h3 id="每日监控">每日监控</h3>
+<pre><code class="language-python">&quot;&quot;&quot;
+每日监控脚本
+文件：daily_monitor.py
+&quot;&quot;&quot;
+
+def daily_monitor_check(position_info, current_price, strategy_params):
+    &quot;&quot;&quot;
+    每日监控检查
+    
+    参数：
+    - position_info: 持仓信息（入场价、手数等）
+    - current_price: 当前价格
+    - strategy_params: 策略参数（止损比例等）
+    &quot;&quot;&quot;
+    if position_info[&#039;持仓状态&#039;] == 0:
+        print(&quot;当前空仓，无需监控&quot;)
+        return
+    
+    entry_price = position_info[&#039;入场价格&#039;]
+    stop_loss_pct = strategy_params[&#039;stop_loss_pct&#039;]
+    stop_profit_pct = strategy_params[&#039;stop_profit_pct&#039;]
+    
+    # 计算当前盈亏
+    profit_pct = (current_price - entry_price) / entry_price * 100
+    
+    print(&quot;=&quot; * 50)
+    print(&quot;持仓监控&quot;)
+    print(&quot;=&quot; * 50)
+    print(f&quot;入场价格: {entry_price}&quot;)
+    print(f&quot;当前价格: {current_price}&quot;)
+    print(f&quot;当前盈亏: {profit_pct:.2f}%&quot;)
+    
+    # 止损检查
+    if profit_pct &lt; -stop_loss_pct * 100:
+        print(f&quot;\n⚠️ 止损警报！&quot;)
+        print(f&quot;  当前亏损 {profit_pct:.2f}%&quot;)
+        print(f&quot;  止损线 {stop_loss_pct*100:.2f}%&quot;)
+        print(f&quot;  建议：考虑止损卖出&quot;)
+    
+    # 止盈检查
+    elif profit_pct &gt; stop_profit_pct * 100:
+        print(f&quot;\n✅ 止盈触发！&quot;)
+        print(f&quot;  当前盈利 {profit_pct:.2f}%&quot;)
+        print(f&quot;  止盈线 {stop_profit_pct*100:.2f}%&quot;)
+        print(f&quot;  建议：考虑止盈卖出&quot;)
+    
+    else:
+        print(f&quot;\n📊 正常持仓&quot;)
+        print(f&quot;  止损线: {stop_loss_pct*100:.2f}%&quot;)
+        print(f&quot;  止盈线: {stop_profit_pct*100:.2f}%&quot;)
+    
+    print(&quot;=&quot; * 50)
+</code></pre>
+<h3 id="每周复盘">每周复盘</h3>
+<pre><code class="language-">每周复盘内容：
+
+1. 交易统计
+   - 本周交易次数
+   - 盈亏统计
+   - 胜率计算
+
+2. 策略效果
+   - 信号执行情况
+   - 策略是否按预期工作
+   - 有什么偏差
+
+3. 执行质量
+   - 是否按信号执行
+   - 是否有遗漏或延迟
+   - 滑点情况
+
+4. 市场分析
+   - 本周市场特点
+   - 策略适应性如何
+
+5. 改进计划
+   - 发现什么问题
+   - 如何改进
+</code></pre>
+<h3 id="复盘代码">复盘代码</h3>
+<pre><code class="language-python">&quot;&quot;&quot;
+每周复盘脚本
+文件：weekly_review.py
+&quot;&quot;&quot;
+
+import pandas as pd
+from datetime import datetime, timedelta
+
+def weekly_review(log_file=&#039;trade_log.csv&#039;):
+    &quot;&quot;&quot;每周复盘&quot;&quot;&quot;
+    
+    # 加载交易记录
+    df = pd.read_csv(log_file)
+    
+    # 筛选本周记录
+    today = datetime.now()
+    week_start = today - timedelta(days=today.weekday())
+    
+    df[&#039;日期&#039;] = pd.to_datetime(df[&#039;日期&#039;])
+    week_df = df[df[&#039;日期&#039;] &gt;= week_start]
+    
+    print(&quot;=&quot; * 50)
+    print(&quot;本周复盘&quot;)
+    print(&quot;=&quot; * 50)
+    print(f&quot;时间范围: {week_start.strftime(&#039;%Y-%m-%d&#039;)} 至 {today.strftime(&#039;%Y-%m-%d&#039;)}&quot;)
+    
+    # 统计
+    print(f&quot;\n交易次数: {len(week_df)}&quot;)
+    
+    if &#039;盈亏&#039; in week_df.columns:
+        print(f&quot;总盈亏: {week_df[&#039;盈亏&#039;].sum():.2f}&quot;)
+        
+        win_trades = week_df[week_df[&#039;盈亏&#039;] &gt; 0]
+        loss_trades = week_df[week_df[&#039;盈亏&#039;] &lt;= 0]
+        
+        print(f&quot;盈利次数: {len(win_trades)}&quot;)
+        print(f&quot;亏损次数: {len(loss_trades)}&quot;)
+        
+        if len(week_df) &gt; 0:
+            print(f&quot;胜率: {len(win_trades)/len(week_df)*100:.2f}%&quot;)
+    
+    # 交易详情
+    print(&quot;\n本周交易详情：&quot;)
+    print(week_df[[&#039;日期&#039;, &#039;品种&#039;, &#039;方向&#039;, &#039;价格&#039;, &#039;原因&#039;]])
+    
+    print(&quot;=&quot; * 50)
+    
+    # AI分析提示
+    print(&quot;\n建议：把以上数据发给AI，请AI分析本周表现并提出改进建议&quot;)
+</code></pre>
+<h2 id="五-用ai辅助实盘">五、用AI辅助实盘</h2>
+<h3 id="每日信号询问">每日信号询问</h3>
+<pre><code class="language-">每天早上问AI：
+
+请帮我分析今天螺纹钢的交易信号：
+
+昨日收盘价：3800
+20日均线：3790
+当前持仓：空仓
+
+请告诉我：
+1. 根据均线突破策略，今天应该怎么做？
+2. 如果买入，参考价格是多少？
+3. 有什么需要注意的？
+</code></pre>
+<h3 id="持仓监控询问">持仓监控询问</h3>
+<pre><code class="language-">持仓期间问AI：
+
+我持有螺纹钢1手：
+入场价格：3800
+止损线：-3%
+止盈线：+5%
+
+当前价格：3850
+
+请帮我分析：
+1. 当前盈亏是多少？
+2. 是否触发止损止盈？
+3. 下一步应该怎么做？
+</code></pre>
+<h3 id="复盘分析询问">复盘分析询问</h3>
+<pre><code class="language-">每周问AI：
+
+本周我的交易记录：
+（粘贴交易记录）
+
+请帮我分析：
+1. 本周整体表现如何？
+2. 有哪些做得好的地方？
+3. 有哪些需要改进？
+4. 下周有什么建议？
+</code></pre>
+<h2 id="try-it-now">🎯 Try It Now</h2>
+<h3 id="练习-1-设置交易记录">练习 1：设置交易记录</h3>
+<ul><li>创建交易记录文件（Excel或代码）</li>
+<li>记录模拟交易（不真买，只是记录）</li>
+
+</ul>
+<h3 id="练习-2-模拟执行信号">练习 2：模拟执行信号</h3>
+<pre><code class="language-python">from daily_signal import DailySignalGenerator
+from ma_strategy import MAStrategy
+
+strategy = MAStrategy(&quot;RB0&quot;)
+generator = DailySignalGenerator(strategy, &quot;RB0&quot;)
+generator.print_signal()
+</code></pre>
+<h3 id="练习-3-模拟持仓监控">练习 3：模拟持仓监控</h3>
+<pre><code class="language-python">from daily_monitor import daily_monitor_check
+
+# 模拟持仓
+position = {
+    &#039;持仓状态&#039;: 1,
+    &#039;入场价格&#039;: 3800
+}
+
+params = {
+    &#039;stop_loss_pct&#039;: 0.03,
+    &#039;stop_profit_pct&#039;: 0.05
+}
+
+# 检查当前价格
+daily_monitor_check(position, 3850, params)  # 盈利
+daily_monitor_check(position, 3690, params)  # 亏损
+</code></pre>
+<h2 id="常见问题">常见问题</h2>
+<h3 id="q-手动执行会不会错过时机">Q: 手动执行会不会错过时机？</h3>
+<strong>A: 对于日线策略，影响不大。</strong>
+<p>日线策略：</p>
+<ul><li>信号基于昨日收盘价</li>
+<li>今日开盘执行即可</li>
+<li>不需要精确时机</li>
+
+</ul>
+<p>日内策略：</p>
+<ul><li>需要更及时执行</li>
+<li>手动可能错过</li>
+
+</ul>
+<p>新手建议：先做日线策略。</p>
+<h3 id="q-什么时候应该停止实盘">Q: 什么时候应该停止实盘？</h3>
+<strong>A: 发现以下情况停止：</strong>
+<ul><li>连续亏损超过预期（如连续5次止损）</li>
+<li>策略效果明显变差</li>
+<li>心理压力太大</li>
+<li>发现策略逻辑有问题</li>
+
+</ul>
+<p>停止后：回到回测，分析原因，改进后再尝试。</p>
+<h3 id="q-实盘多久算入门">Q: 实盘多久算入门？</h3>
+<strong>A: 建议3个月以上。</strong>
+<p>3个月时间：</p>
+<ul><li>经历不同行情</li>
+<li>有足够交易记录</li>
+<li>能评估策略效果</li>
+
+</ul>
+<p>如果3个月表现稳定，可以逐步增加资金。</p>
+<h2 id="下一章预告">下一章预告</h2>
+<p>你已经学会实盘执行了。下一步，学习如何把交易结果反馈到策略改进。</p>
+<p>下一章，我们学习 <strong>结果反馈与改进</strong>：</p>
+<ul><li>如何分析实盘结果</li>
+<li>如何改进策略</li>
+<li>如何持续优化</li>
+
+</ul>
+<p>继续 → <a href="19-feedback-loop.html">结果反馈与改进</a></p>
+            </div>
+
+            
+    <div class="nav-buttons">
+      <a href="/content/17-parameter-optimization.html">← 参数优化</a>
+      <a href="/content/19-feedback-loop.html">结果反馈与改进 →</a>
+    </div>
+  
+          </article>
+        </div>
+      </div>
+    
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>© 2026 AI + 期货量化交易教程</p>
+    </div>
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-python.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-bash.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>参数优化 - AI + 期货量化交易教程</title>
+  <meta name="description" content="学习期货量化交易 参数优化 的完整教程">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+  <style>
+    :root {
+      --primary: #D97706;
+      --secondary: #059669;
+      --bg: #ffffff;
+      --bg-dark: #1f2937;
+      --text: #1f2937;
+      --text-dark: #f3f4f6;
+      --border: #e5e7eb;
+      --border-dark: #374151;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: var(--bg-dark);
+        --text: var(--text-dark);
+        --border: var(--border-dark);
+      }
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 1rem; }
+
+    nav {
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    nav .container {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      height: 64px;
+    }
+
+    nav a { text-decoration: none; color: var(--text); }
+    nav a:hover { color: var(--primary); }
+
+    .nav-links { display: flex; gap: 1.5rem; list-style: none; }
+    .nav-links a { font-weight: 500; }
+    .nav-links a.active { color: var(--primary); }
+
+    main { padding: 2rem 0; min-height: calc(100vh - 200px); }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+      font-size: 0.875rem;
+      font-weight: 500;
+    }
+
+    .badge-beginner { background: #dcfce7; color: #166534; }
+    .badge-intermediate { background: #fef3c7; color: #92400e; }
+    .badge-advanced { background: #fee2e2; color: #991b1b; }
+
+    .breadcrumb {
+      margin-bottom: 1rem;
+      font-size: 0.875rem;
+      color: #6b7280;
+    }
+
+    .breadcrumb a { color: var(--primary); text-decoration: none; }
+    .breadcrumb a:hover { text-decoration: underline; }
+
+    .meta {
+      margin-bottom: 1.5rem;
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .content {
+      max-width: 800px;
+    }
+
+    .content h1 { font-size: 2rem; margin-bottom: 1rem; color: var(--text); }
+    .content h2 { font-size: 1.5rem; margin-top: 2rem; margin-bottom: 1rem; color: var(--primary); border-bottom: 2px solid var(--primary); padding-bottom: 0.5rem; }
+    .content h3 { font-size: 1.25rem; margin-top: 1.5rem; margin-bottom: 0.75rem; }
+    .content h4 { font-size: 1.1rem; margin-top: 1.25rem; margin-bottom: 0.5rem; }
+
+    .content p { margin-bottom: 1rem; }
+
+    .content ul, .content ol { margin-bottom: 1rem; padding-left: 1.5rem; }
+    .content li { margin-bottom: 0.5rem; }
+
+    .content pre {
+      background: #1f2937;
+      color: #f3f4f6;
+      padding: 1rem;
+      border-radius: 0.5rem;
+      overflow-x: auto;
+      margin-bottom: 1rem;
+    }
+
+    .content code {
+      font-family: 'Monaco', 'Menlo', monospace;
+      font-size: 0.9rem;
+    }
+
+    .content :not(pre) > code {
+      background: #f3f4f6;
+      padding: 0.2rem 0.4rem;
+      border-radius: 0.25rem;
+      color: var(--primary);
+    }
+
+    .content blockquote {
+      border-left: 4px solid var(--primary);
+      padding-left: 1rem;
+      margin: 1rem 0;
+      color: #6b7280;
+      background: #f9fafb;
+      padding: 1rem;
+      border-radius: 0 0.5rem 0.5rem 0;
+    }
+
+    .content table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 1rem;
+    }
+
+    .content th, .content td {
+      border: 1px solid var(--border);
+      padding: 0.75rem;
+      text-align: left;
+    }
+
+    .content th {
+      background: #f9fafb;
+      font-weight: 600;
+    }
+
+    .content a { color: var(--primary); text-decoration: none; }
+    .content a:hover { text-decoration: underline; }
+
+    .content hr {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 2rem 0;
+    }
+
+    /* 布局 */
+    .layout-wrapper {
+      display: flex;
+      gap: 2rem;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .sidebar-toc {
+      width: 260px;
+      flex-shrink: 0;
+      position: sticky;
+      top: 80px;
+      height: calc(100vh - 100px);
+      overflow-y: auto;
+      padding-right: 1rem;
+    }
+
+    .sidebar-toc-inner {
+      background: #f9fafb;
+      padding: 1rem;
+      border-radius: 0.5rem;
+    }
+
+    .sidebar-toc h3 {
+      font-size: 1rem;
+      margin-bottom: 0.75rem;
+      color: var(--text);
+    }
+
+    .toc-list {
+      list-style: none;
+      padding: 0;
+    }
+
+    .toc-item {
+      margin-bottom: 0.5rem;
+    }
+
+    .toc-item a {
+      color: #6b7280;
+      text-decoration: none;
+      font-size: 0.875rem;
+    }
+
+    .toc-item a:hover {
+      color: var(--primary);
+    }
+
+    .toc-h3 { padding-left: 1rem; }
+    .toc-h4 { padding-left: 2rem; }
+
+    .main-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    /* 导航按钮 */
+    .nav-buttons {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 3rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .nav-buttons a {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.75rem 1.5rem;
+      background: var(--primary);
+      color: white;
+      border-radius: 0.5rem;
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .nav-buttons a:hover { background: #b45309; }
+
+    /* 响应式设计 */
+    @media (max-width: 1024px) {
+      .sidebar-toc {
+        display: none;
+      }
+    }
+
+    @media (max-width: 768px) {
+      nav .container {
+        flex-direction: column;
+        height: auto;
+        padding: 1rem;
+      }
+
+      .nav-links {
+        margin-top: 1rem;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+
+      .content h1 { font-size: 1.5rem; }
+      .content h2 { font-size: 1.25rem; }
+    }
+
+    /* Mermaid 图表 */
+    .mermaid {
+      background: #f9fafb;
+      padding: 1rem;
+      border-radius: 0.5rem;
+      margin-bottom: 1rem;
+      text-align: center;
+    }
+
+    footer {
+      background: #1f2937;
+      color: #f3f4f6;
+      padding: 2rem 0;
+      margin-top: 4rem;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="container">
+      <a href="/index.html" style="font-weight: bold; font-size: 1.25rem;">AI + 期货量化交易教程</a>
+      <ul class="nav-links">
+        <li><a href="/index.html">首页</a></li>
+        <li><a href="/content/modules.html">教程目录</a></li>
+        <li><a href="/content/appendix-varieties.html">品种速查</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main>
+    <div class="container">
+      
+      <div class="layout-wrapper">
+        
+      <aside class="sidebar-toc">
+        <div class="sidebar-toc-inner">
+          <h3>📑 目录</h3>
+          <ul class="toc-list"><li class="toc-item toc-h2"><a href="#什么是参数优化">什么是参数优化？</a></li><li class="toc-item toc-h3"><a href="#定义">定义</a></li><li class="toc-item toc-h3"><a href="#优化的困境">优化的困境</a></li><li class="toc-item toc-h2"><a href="#一-优化方法">一、优化方法</a></li><li class="toc-item toc-h3"><a href="#简单网格搜索">简单网格搜索</a></li><li class="toc-item toc-h3"><a href="#结果分析">结果分析</a></li><li class="toc-item toc-h2"><a href="#二-避免过拟合">二、避免过拟合</a></li><li class="toc-item toc-h3"><a href="#什么是过拟合">什么是过拟合？</a></li><li class="toc-item toc-h3"><a href="#过拟合的特征">过拟合的特征</a></li><li class="toc-item toc-h3"><a href="#防止过拟合的方法">防止过拟合的方法</a></li><li class="toc-item toc-h3"><a href="#样本外检验代码">样本外检验代码</a></li><li class="toc-item toc-h2"><a href="#三-用ai辅助参数选择">三、用AI辅助参数选择</a></li><li class="toc-item toc-h3"><a href="#让ai分析优化结果">让AI分析优化结果</a></li><li class="toc-item toc-h3"><a href="#让ai推荐参数">让AI推荐参数</a></li><li class="toc-item toc-h3"><a href="#ai分析示例回答">AI分析示例回答</a></li><li class="toc-item toc-h2"><a href="#四-参数优化实践">四、参数优化实践</a></li><li class="toc-item toc-h3"><a href="#实际优化流程">实际优化流程</a></li><li class="toc-item toc-h3"><a href="#完整优化脚本">完整优化脚本</a></li><li class="toc-item toc-h2"><a href="#try-it-now">🎯 Try It Now</a></li><li class="toc-item toc-h3"><a href="#练习-1-运行参数优化">练习 1：运行参数优化</a></li><li class="toc-item toc-h3"><a href="#练习-2-分析优化结果">练习 2：分析优化结果</a></li><li class="toc-item toc-h3"><a href="#练习-3-样本外检验">练习 3：样本外检验</a></li><li class="toc-item toc-h2"><a href="#常见问题">常见问题</a></li><li class="toc-item toc-h3"><a href="#q-参数优化要花多少时间">Q: 参数优化要花多少时间？</a></li><li class="toc-item toc-h3"><a href="#q-最优参数多久更新一次">Q: 最优参数多久更新一次？</a></li><li class="toc-item toc-h3"><a href="#q-不同品种用不同参数吗">Q: 不同品种用不同参数吗？</a></li><li class="toc-item toc-h2"><a href="#下一章预告">下一章预告</a></li></ul>
+        </div>
+      </aside>
+    
+        <div class="main-content">
+          <article>
+            <nav class="breadcrumb">
+              <a href="/index.html">首页</a> / <a href="/content/modules.html">教程</a> / 参数优化
+            </nav>
+
+            <div class="meta">
+              <span class="badge badge-intermediate">
+                🟡 中级
+              </span>
+            </div>
+
+            <div class="content">
+              <blockquote>🟡 <strong>中级</strong> | ⏱ 80 分钟</blockquote>
+<strong>你将学会：</strong> 理解参数优化的概念和方法，学会正确优化避免过拟合，用AI辅助参数选择。
+<h1>参数优化</h1>
+<h2 id="什么是参数优化">什么是参数优化？</h2>
+<h3 id="定义">定义</h3>
+<strong>参数优化 = 找到让策略效果最好的参数值</strong>
+<pre><code class="language-">策略参数示例：
+
+均线策略：
+- 均线周期（10日、20日、60日？）
+- 止损比例（2%、3%、5%？）
+- 止盈比例（3%、5%、10%？）
+
+布林带策略：
+- 均线周期（20日？）
+- 标准差倍数（1.5、2、2.5？）
+
+参数优化的目的：
+找到最适合当前品种和行情的参数组合
+</code></pre>
+<h3 id="优化的困境">优化的困境</h3>
+<pre><code class="language-">困境 1：历史最优 ≠ 未来最优
+- 参数调到历史表现最好
+- 但未来可能失效
+
+困境 2：太多参数
+- 参数越多，优化越复杂
+- 容易过拟合
+
+困境 3：不同品种不同参数
+- 螺纹钢最优参数可能不适合豆粕
+- 需要分别优化
+</code></pre>
+<h2 id="一-优化方法">一、优化方法</h2>
+<h3 id="简单网格搜索">简单网格搜索</h3>
+<pre><code class="language-python">&quot;&quot;&quot;
+参数网格搜索
+文件：parameter_grid.py
+&quot;&quot;&quot;
+
+import pandas as pd
+import numpy as np
+from itertools import product
+
+def grid_search(strategy_class, symbol, param_grid, start_date, end_date):
+    &quot;&quot;&quot;
+    参数网格搜索
+    
+    参数：
+    - strategy_class: 策略类
+    - symbol: 品种代码
+    - param_grid: 参数网格，如 {&#039;ma_window&#039;: [10, 20, 60], &#039;stop_loss&#039;: [0.02, 0.03, 0.05]}
+    - start_date: 开始日期
+    - end_date: 结束日期
+    
+    返回：
+    - 各参数组合的回测结果
+    &quot;&quot;&quot;
+    results = []
+    
+    # 生成所有参数组合
+    param_names = list(param_grid.keys())
+    param_values = list(param_grid.values())
+    param_combinations = list(product(*param_values))
+    
+    print(f&quot;总共测试 {len(param_combinations)} 种参数组合&quot;)
+    
+    for params in param_combinations:
+        # 创建参数字典
+        param_dict = dict(zip(param_names, params))
+        
+        # 运行策略
+        strategy = strategy_class(symbol, **param_dict)
+        result = strategy.run(start_date, end_date)
+        
+        # 回测
+        from backtest import Backtest
+        backtest = Backtest()
+        backtest_result = backtest.run(result)
+        
+        # 记录结果
+        results.append({
+            **param_dict,
+            &#039;收益率&#039;: backtest_result[&#039;收益率&#039;],
+            &#039;胜率&#039;: backtest_result[&#039;胜率&#039;],
+            &#039;盈亏比&#039;: backtest_result[&#039;盈亏比&#039;],
+            &#039;最大回撤&#039;: backtest_result[&#039;最大回撤&#039;],
+            &#039;交易次数&#039;: backtest_result[&#039;交易次数&#039;]
+        })
+    
+    # 转为DataFrame
+    results_df = pd.DataFrame(results)
+    
+    # 按收益率排序
+    results_df = results_df.sort_values(&#039;收益率&#039;, ascending=False)
+    
+    return results_df
+
+# 使用示例
+if __name__ == &quot;__main__&quot;:
+    from ma_strategy import MAStrategy
+    
+    # 参数网格
+    param_grid = {
+        &#039;ma_window&#039;: [10, 20, 30, 60],
+        &#039;stop_loss_pct&#039;: [0.02, 0.03, 0.05],
+        &#039;stop_profit_pct&#039;: [0.03, 0.05, 0.10]
+    }
+    
+    # 运行网格搜索
+    results = grid_search(
+        MAStrategy, 
+        &quot;RB0&quot;,
+        param_grid,
+        &quot;2023-01-01&quot;,
+        &quot;2024-12-31&quot;
+    )
+    
+    print(&quot;参数优化结果（按收益率排序）：&quot;)
+    print(results.head(10))
+    
+    print(&quot;\n最优参数：&quot;)
+    print(results.iloc[0])
+</code></pre>
+<h3 id="结果分析">结果分析</h3>
+<pre><code class="language-python">&quot;&quot;&quot;
+参数结果分析
+&quot;&quot;&quot;
+
+def analyze_param_results(results_df):
+    &quot;&quot;&quot;分析参数优化结果&quot;&quot;&quot;
+    
+    print(&quot;=&quot; * 60)
+    print(&quot;参数优化分析&quot;)
+    print(&quot;=&quot; * 60)
+    
+    # 最优参数
+    best = results_df.iloc[0]
+    print(&quot;\n最优参数组合：&quot;)
+    for col in results_df.columns:
+        if col not in [&#039;收益率&#039;, &#039;胜率&#039;, &#039;盈亏比&#039;, &#039;最大回撤&#039;, &#039;交易次数&#039;]:
+            print(f&quot;  {col}: {best[col]}&quot;)
+    print(f&quot;  收益率: {best[&#039;收益率&#039;]:.2f}%&quot;)
+    print(f&quot;  胜率: {best[&#039;胜率&#039;]:.2f}%&quot;)
+    print(f&quot;  最大回撤: {best[&#039;最大回撤&#039;]:.2f}%&quot;)
+    
+    # 参数敏感性分析
+    print(&quot;\n参数敏感性分析：&quot;)
+    for param in results_df.columns:
+        if param not in [&#039;收益率&#039;, &#039;胜率&#039;, &#039;盈亏比&#039;, &#039;最大回撤&#039;, &#039;交易次数&#039;]:
+            # 计算该参数不同值的表现
+            grouped = results_df.groupby(param)[&#039;收益率&#039;].mean()
+            print(f&quot;\n{param} 不同值平均收益率：&quot;)
+            for val, avg_return in grouped.items():
+                print(f&quot;  {val}: {avg_return:.2f}%&quot;)
+    
+    # 收益率分布
+    print(&quot;\n收益率分布：&quot;)
+    print(f&quot;  最高: {results_df[&#039;收益率&#039;].max():.2f}%&quot;)
+    print(f&quot;  平均: {results_df[&#039;收益率&#039;].mean():.2f}%&quot;)
+    print(f&quot;  最低: {results_df[&#039;收益率&#039;].min():.2f}%&quot;)
+    
+    # 胜率分布
+    print(&quot;\n胜率分布：&quot;)
+    print(f&quot;  最高: {results_df[&#039;胜率&#039;].max():.2f}%&quot;)
+    print(f&quot;  平均: {results_df[&#039;胜率&#039;].mean():.2f}%&quot;)
+    print(f&quot;  最低: {results_df[&#039;胜率&#039;].min():.2f}%&quot;)
+    
+    return best
+</code></pre>
+<h2 id="二-避免过拟合">二、避免过拟合</h2>
+<h3 id="什么是过拟合">什么是过拟合？</h3>
+<pre><code class="language-">过拟合 = 参数过度匹配历史数据，导致未来失效
+
+例子：
+历史测试：
+- 参数A：收益率50%
+- 参数B：收益率20%
+
+实盘后：
+- 参数A：收益率5%（大幅下降）
+- 参数B：收益率18%（基本持平）
+
+参数A就是过拟合了
+</code></pre>
+<h3 id="过拟合的特征">过拟合的特征</h3>
+<table>
+<thead>
+<tr>
+<th>特征</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>参数太精确</strong></td>
+<td>如 ma_window=23（奇怪数字）</td>
+</tr>
+<tr>
+<td><strong>收益异常高</strong></td>
+<td>历史收益率过高（如 > 50%）</td>
+</tr>
+<tr>
+<td><strong>交易次数太少</strong></td>
+<td>少数几次交易决定结果</td>
+</tr>
+<tr>
+<td><strong>参数复杂</strong></td>
+<td>太多参数，组合太多</td>
+</tr>
+</tbody>
+</table>
+<h3 id="防止过拟合的方法">防止过拟合的方法</h3>
+<pre><code class="language-">方法 1：参数简单化
+
+选择常用参数：
+- 均线：10、20、60（常用周期）
+- 止损：2%、3%、5%（常用比例）
+
+不选择奇怪参数：
+- 均线：23、47、89（不常见）
+
+方法 2：参数范围检验
+
+检验最优参数附近的表现：
+- 如果最优是20日均线
+- 检查18日、22日的表现
+- 如果附近都好，说明稳定
+- 如果只有20好，可能过拟合
+
+方法 3：样本外检验
+
+把数据分成两部分：
+- 训练集：优化参数
+- 测试集：验证效果
+
+如果测试集效果差，说明过拟合
+
+方法 4：多品种检验
+
+同一个参数测试多个品种：
+- 如果多个品种都好，参数稳定
+- 如果只有一个品种好，可能过拟合
+</code></pre>
+<h3 id="样本外检验代码">样本外检验代码</h3>
+<pre><code class="language-python">&quot;&quot;&quot;
+样本外检验
+&quot;&quot;&quot;
+
+def out_of_sample_test(strategy_class, symbol, best_params, train_end, test_start, test_end):
+    &quot;&quot;&quot;
+    样本外检验
+    
+    参数：
+    - strategy_class: 策略类
+    - symbol: 品种
+    - best_params: 最优参数
+    - train_end: 训练集结束日期
+    - test_start: 测试集开始日期
+    - test_end: 测试集结束日期
+    &quot;&quot;&quot;
+    from backtest import Backtest
+    
+    # 训练集表现
+    strategy_train = strategy_class(symbol, **best_params)
+    result_train = strategy_train.run(&quot;2023-01-01&quot;, train_end)
+    backtest_train = Backtest()
+    train_result = backtest_train.run(result_train)
+    
+    # 测试集表现
+    strategy_test = strategy_class(symbol, **best_params)
+    result_test = strategy_test.run(test_start, test_end)
+    backtest_test = Backtest()
+    test_result = backtest_test.run(result_test)
+    
+    print(&quot;=&quot; * 50)
+    print(&quot;样本外检验&quot;)
+    print(&quot;=&quot; * 50)
+    print(f&quot;\n训练集 ({train_end} 前)：&quot;)
+    print(f&quot;  收益率: {train_result[&#039;收益率&#039;]:.2f}%&quot;)
+    print(f&quot;  胜率: {train_result[&#039;胜率&#039;]:.2f}%&quot;)
+    
+    print(f&quot;\n测试集 ({test_start} - {test_end})：&quot;)
+    print(f&quot;  收益率: {test_result[&#039;收益率&#039;]:.2f}%&quot;)
+    print(f&quot;  胜率: {test_result[&#039;胜率&#039;]:.2f}%&quot;)
+    
+    # 判断是否过拟合
+    if train_result[&#039;收益率&#039;] &gt; 20 and test_result[&#039;收益率&#039;] &lt; 5:
+        print(&quot;\n⚠️ 可能过拟合：训练集表现好，测试集表现差&quot;)
+    elif abs(train_result[&#039;收益率&#039;] - test_result[&#039;收益率&#039;]) &lt; 10:
+        print(&quot;\n✅ 参数稳定：训练集和测试集表现相近&quot;)
+    else:
+        print(&quot;\n⚠️ 需注意：训练集和测试集差异较大&quot;)
+    
+    return train_result, test_result
+</code></pre>
+<h2 id="三-用ai辅助参数选择">三、用AI辅助参数选择</h2>
+<h3 id="让ai分析优化结果">让AI分析优化结果</h3>
+<pre><code class="language-">请帮我分析参数优化结果：
+
+优化结果：
+（粘贴优化结果表格）
+
+请告诉我：
+1. 最优参数是什么？为什么？
+2. 参数是否稳定（附近参数表现如何）？
+3. 是否有过拟合风险？
+4. 你推荐用什么参数？
+</code></pre>
+<h3 id="让ai推荐参数">让AI推荐参数</h3>
+<pre><code class="language-">我要做螺纹钢均线策略，请帮我推荐参数：
+
+品种：螺纹钢
+策略：均线突破
+时间：打算测试2023-2024年数据
+
+请推荐：
+1. 合适的均线周期范围
+2. 合适的止损比例范围
+3. 合适的止盈比例范围
+4. 解释推荐理由
+</code></pre>
+<h3 id="ai分析示例回答">AI分析示例回答</h3>
+<pre><code class="language-">AI回答示例：
+
+根据历史经验，我推荐以下参数范围：
+
+均线周期：20日或60日
+- 20日：反映一个月趋势，适合波段
+- 60日：反映两个月趋势，更稳定
+
+止损比例：3%-5%
+- 2%太紧，容易被噪音触发
+- 5%适中，能承受正常波动
+- 10%太宽，风险较大
+
+止盈比例：5%-10%
+- 3%太小，可能频繁止盈
+- 5%适中
+- 10%可以捕捉较大趋势
+
+推荐组合：
+- 进取型：20日均线，3%止损，10%止盈
+- 稳健型：60日均线，5%止损，5%止盈
+
+建议先用稳健参数测试，效果好再尝试进取参数。
+</code></pre>
+<h2 id="四-参数优化实践">四、参数优化实践</h2>
+<h3 id="实际优化流程">实际优化流程</h3>
+<pre><code class="language-">流程图：
+
+┌─────────────────┐
+│  1. 选择品种    │ 选择要优化的品种
+└────────┬────────┘
+         │
+┌────────▼────────┐
+│  2. 选择参数范围│ 确定要测试的参数范围
+└────────┬────────┘
+         │
+┌────────▼────────┐
+│  3. 网格搜索    │ 测试所有参数组合
+└────────┬────────┘
+         │
+┌────────▼────────┐
+│  4. 结果分析    │ 分析各参数表现
+└────────┬────────┘
+         │
+┌────────▼────────┐
+│  5. 稳定性检验  │ 检验参数是否稳定
+└────────┬────────┘
+         │
+┌────────▼────────┐
+│  6. 样本外检验  │ 测试集验证效果
+└────────┬────────┘
+         │
+┌────────▼────────┐
+│  7. 最终选择    │ 选择最终参数
+└─────────────────┘
+</code></pre>
+<h3 id="完整优化脚本">完整优化脚本</h3>
+<pre><code class="language-python">&quot;&quot;&quot;
+完整参数优化脚本
+文件：run_optimization.py
+&quot;&quot;&quot;
+
+from ma_strategy import MAStrategy
+from parameter_grid import grid_search, analyze_param_results
+from out_of_sample_test import out_of_sample_test
+
+def run_full_optimization():
+    &quot;&quot;&quot;运行完整参数优化流程&quot;&quot;&quot;
+    
+    print(&quot;步骤 1：参数网格搜索&quot;)
+    param_grid = {
+        &#039;ma_window&#039;: [10, 20, 30, 60],
+        &#039;stop_loss_pct&#039;: [0.02, 0.03, 0.05],
+        &#039;stop_profit_pct&#039;: [0.03, 0.05, 0.10]
+    }
+    
+    results = grid_search(
+        MAStrategy,
+        &quot;RB0&quot;,
+        param_grid,
+        &quot;2023-01-01&quot;,
+        &quot;2024-12-31&quot;
+    )
+    
+    print(&quot;\n步骤 2：结果分析&quot;)
+    best = analyze_param_results(results)
+    
+    print(&quot;\n步骤 3：样本外检验&quot;)
+    best_params = {
+        &#039;ma_window&#039;: int(best[&#039;ma_window&#039;]),
+        &#039;stop_loss_pct&#039;: float(best[&#039;stop_loss_pct&#039;]),
+        &#039;stop_profit_pct&#039;: float(best[&#039;stop_profit_pct&#039;])
+    }
+    
+    out_of_sample_test(
+        MAStrategy,
+        &quot;RB0&quot;,
+        best_params,
+        &quot;2024-06-30&quot;,
+        &quot;2024-07-01&quot;,
+        &quot;2024-12-31&quot;
+    )
+    
+    print(&quot;\n步骤 4：多品种检验&quot;)
+    symbols = [&quot;RB0&quot;, &quot;M0&quot;, &quot;I0&quot;]
+    for symbol in symbols:
+        strategy = MAStrategy(symbol, **best_params)
+        result = strategy.run(&quot;2024-01-01&quot;, &quot;2024-12-31&quot;)
+        from backtest import Backtest
+        backtest = Backtest()
+        backtest_result = backtest.run(result)
+        print(f&quot;\n{symbol} 结果：&quot;)
+        print(f&quot;  收益率: {backtest_result[&#039;收益率&#039;]:.2f}%&quot;)
+    
+    return best_params
+
+if __name__ == &quot;__main__&quot;:
+    best_params = run_full_optimization()
+    print(&quot;\n最终推荐参数：&quot;)
+    print(best_params)
+</code></pre>
+<h2 id="try-it-now">🎯 Try It Now</h2>
+<h3 id="练习-1-运行参数优化">练习 1：运行参数优化</h3>
+<p>运行网格搜索：</p>
+<pre><code class="language-python">from parameter_grid import grid_search
+from ma_strategy import MAStrategy
+
+param_grid = {
+    &#039;ma_window&#039;: [10, 20, 60],
+    &#039;stop_loss_pct&#039;: [0.03, 0.05]
+}
+
+results = grid_search(MAStrategy, &quot;RB0&quot;, param_grid, &quot;2023-01-01&quot;, &quot;2024-12-31&quot;)
+print(results)
+</code></pre>
+<h3 id="练习-2-分析优化结果">练习 2：分析优化结果</h3>
+<p>把结果发给AI：</p>
+<pre><code class="language-">我的参数优化结果是：
+（粘贴表格）
+
+请帮我分析：
+1. 哪个参数组合最好？
+2. 参数是否稳定？
+3. 有过拟合风险吗？
+</code></pre>
+<h3 id="练习-3-样本外检验">练习 3：样本外检验</h3>
+<p>用最优参数测试新数据：</p>
+<pre><code class="language-python"># 用最优参数测试2024年下半年
+best_params = results.iloc[0]  # 最优参数
+strategy = MAStrategy(&quot;RB0&quot;, **best_params.to_dict())
+result = strategy.run(&quot;2024-07-01&quot;, &quot;2024-12-31&quot;)
+# 对比结果
+</code></pre>
+<h2 id="常见问题">常见问题</h2>
+<h3 id="q-参数优化要花多少时间">Q: 参数优化要花多少时间？</h3>
+<strong>A: 取决于参数组合数量。</strong>
+<ul><li>简单优化（几个参数）：几分钟</li>
+<li>复杂优化（很多参数）：可能几小时</li>
+
+</ul>
+<p>建议：先简单优化，效果好再深入。</p>
+<h3 id="q-最优参数多久更新一次">Q: 最优参数多久更新一次？</h3>
+<strong>A: 建议3-6个月检查一次。</strong>
+<p>市场可能变化，参数可能失效：</p>
+<ul><li>定期检查参数表现</li>
+<li>发现效果下降及时调整</li>
+
+</ul>
+<h3 id="q-不同品种用不同参数吗">Q: 不同品种用不同参数吗？</h3>
+<strong>A: 是的，建议分别优化。</strong>
+<p>不同品种特点不同：</p>
+<ul><li>螺纹钢波动中等</li>
+<li>豆粕波动较小</li>
+<li>铁矿石波动较大</li>
+
+</ul>
+<p>适合的参数可能不同。</p>
+<h2 id="下一章预告">下一章预告</h2>
+<p>你已经掌握参数优化了。下一步，学习如何实盘执行策略。</p>
+<p>下一章，我们学习 <strong>实盘执行</strong>：</p>
+<ul><li>如何手动执行策略信号</li>
+<li>如何监控策略表现</li>
+<li>如何记录和复盘交易</li>
+
+</ul>
+<p>继续 → <a href="18-real-trading.html">实盘执行</a></p>
+            </div>
+
+            
+    <div class="nav-buttons">
+      <a href="/content/16-backtest-system.html">← 回测系统</a>
+      <a href="/content/18-real-trading.html">实盘执行 →</a>
+    </div>
+  
+          </article>
+        </div>
+      </div>
+    
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>© 2026 AI + 期货量化交易教程</p>
+    </div>
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-python.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-bash.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>点击测试</title>
+  <style>
+    body { background: #0a0a12; color: #fff; font-family: sans-serif; padding: 20px; }
+    .test-result { margin: 10px 0; padding: 10px; background: #1a1a2a; border-radius: 8px; }
+    .pass { border-left: 4px solid #22c55e; }
+    .fail { border-left: 4px solid #ef4444; }
+    .info { border-left: 4px solid #00d4ff; }
+  </style>
+</head>
+<body>
+  <h1>🔍 点击事件诊断</h1>
+  <div id="results"></div>
+
+  <script type="module">
+    const results = document.getElementById('results');
+
+    function addResult(message, type = 'info') {
+      const div = document.createElement('div');
+      div.className = `test-result ${type}`;
+      div.textContent = message;
+      results.appendChild(div);
+    }
+
+    // 测试 1: 检查 API 是否可访问
+    async function testAPI() {
+      try {
+        const res = await fetch('/api/health');
+        const data = await res.json();
+        addResult(`API 健康: ${JSON.stringify(data)}`, 'pass');
+        return true;
+      } catch (e) {
+        addResult(`API 失败: ${e.message}`, 'fail');
+        return false;
+      }
+    }
+
+    // 测试 2: 检查 Quest API
+    async function testQuestAPI() {
+      try {
+        const res = await fetch('/api/quest');
+        const data = await res.json();
+        if (data.success && data.data) {
+          const levels = Object.keys(data.data);
+          addResult(`Quest API: 成功，包含 ${levels.length} 个职级`, 'pass');
+          return true;
+        }
+        addResult(`Quest API: 返回格式异常`, 'fail');
+        return false;
+      } catch (e) {
+        addResult(`Quest API 失败: ${e.message}`, 'fail');
+        return false;
+      }
+    }
+
+    // 测试 3: 检查类是否定义
+    function testClasses() {
+      const classes = ['BaseScene', 'DeskScene', 'TaskBoard', 'SceneManager', 'GameState', 'GameUI'];
+      classes.forEach(cls => {
+        if (window[cls]) {
+          addResult(`${cls}: 已定义`, 'pass');
+        } else {
+          addResult(`${cls}: 未定义`, 'fail');
+        }
+      });
+    }
+
+    // 运行测试
+    await testAPI();
+    await testQuestAPI();
+
+    // 加载主页面后检查
+    addResult('请在浏览器控制台运行以下命令测试点击:', 'info');
+    addResult('document.querySelectorAll(".scene-object").length', 'info');
+    addResult('document.querySelector("#object-computer")', 'info');
+  </script>
+</body>
+</html>

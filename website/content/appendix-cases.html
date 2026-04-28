@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>实战案例 - AI + 期货量化交易教程</title>
+  <meta name="description" content="学习期货量化交易 实战案例 的完整教程">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+  <style>
+    :root {
+      --primary: #D97706;
+      --secondary: #059669;
+      --bg: #ffffff;
+      --bg-dark: #1f2937;
+      --text: #1f2937;
+      --text-dark: #f3f4f6;
+      --border: #e5e7eb;
+      --border-dark: #374151;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: var(--bg-dark);
+        --text: var(--text-dark);
+        --border: var(--border-dark);
+      }
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 1rem; }
+
+    nav {
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    nav .container {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      height: 64px;
+    }
+
+    nav a { text-decoration: none; color: var(--text); }
+    nav a:hover { color: var(--primary); }
+
+    .nav-links { display: flex; gap: 1.5rem; list-style: none; }
+    .nav-links a { font-weight: 500; }
+    .nav-links a.active { color: var(--primary); }
+
+    main { padding: 2rem 0; min-height: calc(100vh - 200px); }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+      font-size: 0.875rem;
+      font-weight: 500;
+    }
+
+    .badge-beginner { background: #dcfce7; color: #166534; }
+    .badge-intermediate { background: #fef3c7; color: #92400e; }
+    .badge-advanced { background: #fee2e2; color: #991b1b; }
+
+    .breadcrumb {
+      margin-bottom: 1rem;
+      font-size: 0.875rem;
+      color: #6b7280;
+    }
+
+    .breadcrumb a { color: var(--primary); text-decoration: none; }
+    .breadcrumb a:hover { text-decoration: underline; }
+
+    .meta {
+      margin-bottom: 1.5rem;
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .content {
+      max-width: 800px;
+    }
+
+    .content h1 { font-size: 2rem; margin-bottom: 1rem; color: var(--text); }
+    .content h2 { font-size: 1.5rem; margin-top: 2rem; margin-bottom: 1rem; color: var(--primary); border-bottom: 2px solid var(--primary); padding-bottom: 0.5rem; }
+    .content h3 { font-size: 1.25rem; margin-top: 1.5rem; margin-bottom: 0.75rem; }
+    .content h4 { font-size: 1.1rem; margin-top: 1.25rem; margin-bottom: 0.5rem; }
+
+    .content p { margin-bottom: 1rem; }
+
+    .content ul, .content ol { margin-bottom: 1rem; padding-left: 1.5rem; }
+    .content li { margin-bottom: 0.5rem; }
+
+    .content pre {
+      background: #1f2937;
+      color: #f3f4f6;
+      padding: 1rem;
+      border-radius: 0.5rem;
+      overflow-x: auto;
+      margin-bottom: 1rem;
+    }
+
+    .content code {
+      font-family: 'Monaco', 'Menlo', monospace;
+      font-size: 0.9rem;
+    }
+
+    .content :not(pre) > code {
+      background: #f3f4f6;
+      padding: 0.2rem 0.4rem;
+      border-radius: 0.25rem;
+      color: var(--primary);
+    }
+
+    .content blockquote {
+      border-left: 4px solid var(--primary);
+      padding-left: 1rem;
+      margin: 1rem 0;
+      color: #6b7280;
+      background: #f9fafb;
+      padding: 1rem;
+      border-radius: 0 0.5rem 0.5rem 0;
+    }
+
+    .content table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 1rem;
+    }
+
+    .content th, .content td {
+      border: 1px solid var(--border);
+      padding: 0.75rem;
+      text-align: left;
+    }
+
+    .content th {
+      background: #f9fafb;
+      font-weight: 600;
+    }
+
+    .content a { color: var(--primary); text-decoration: none; }
+    .content a:hover { text-decoration: underline; }
+
+    .content hr {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 2rem 0;
+    }
+
+    /* 布局 */
+    .layout-wrapper {
+      display: flex;
+      gap: 2rem;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .sidebar-toc {
+      width: 260px;
+      flex-shrink: 0;
+      position: sticky;
+      top: 80px;
+      height: calc(100vh - 100px);
+      overflow-y: auto;
+      padding-right: 1rem;
+    }
+
+    .sidebar-toc-inner {
+      background: #f9fafb;
+      padding: 1rem;
+      border-radius: 0.5rem;
+    }
+
+    .sidebar-toc h3 {
+      font-size: 1rem;
+      margin-bottom: 0.75rem;
+      color: var(--text);
+    }
+
+    .toc-list {
+      list-style: none;
+      padding: 0;
+    }
+
+    .toc-item {
+      margin-bottom: 0.5rem;
+    }
+
+    .toc-item a {
+      color: #6b7280;
+      text-decoration: none;
+      font-size: 0.875rem;
+    }
+
+    .toc-item a:hover {
+      color: var(--primary);
+    }
+
+    .toc-h3 { padding-left: 1rem; }
+    .toc-h4 { padding-left: 2rem; }
+
+    .main-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    /* 导航按钮 */
+    .nav-buttons {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 3rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .nav-buttons a {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.75rem 1.5rem;
+      background: var(--primary);
+      color: white;
+      border-radius: 0.5rem;
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .nav-buttons a:hover { background: #b45309; }
+
+    /* 响应式设计 */
+    @media (max-width: 1024px) {
+      .sidebar-toc {
+        display: none;
+      }
+    }
+
+    @media (max-width: 768px) {
+      nav .container {
+        flex-direction: column;
+        height: auto;
+        padding: 1rem;
+      }
+
+      .nav-links {
+        margin-top: 1rem;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+
+      .content h1 { font-size: 1.5rem; }
+      .content h2 { font-size: 1.25rem; }
+    }
+
+    /* Mermaid 图表 */
+    .mermaid {
+      background: #f9fafb;
+      padding: 1rem;
+      border-radius: 0.5rem;
+      margin-bottom: 1rem;
+      text-align: center;
+    }
+
+    footer {
+      background: #1f2937;
+      color: #f3f4f6;
+      padding: 2rem 0;
+      margin-top: 4rem;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="container">
+      <a href="/index.html" style="font-weight: bold; font-size: 1.25rem;">AI + 期货量化交易教程</a>
+      <ul class="nav-links">
+        <li><a href="/index.html">首页</a></li>
+        <li><a href="/content/modules.html">教程目录</a></li>
+        <li><a href="/content/appendix-varieties.html">品种速查</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main>
+    <div class="container">
+      
+      <div class="layout-wrapper">
+        
+      <aside class="sidebar-toc">
+        <div class="sidebar-toc-inner">
+          <h3>📑 目录</h3>
+          <ul class="toc-list"><li class="toc-item toc-h2"><a href="#案例1-螺纹钢均线突破策略">案例1：螺纹钢均线突破策略</a></li><li class="toc-item toc-h3"><a href="#策略思路">策略思路</a></li><li class="toc-item toc-h3"><a href="#完整代码">完整代码</a></li><li class="toc-item toc-h3"><a href="#运行结果示例">运行结果示例</a></li><li class="toc-item toc-h2"><a href="#案例2-布林带回归策略">案例2：布林带回归策略</a></li><li class="toc-item toc-h3"><a href="#策略思路">策略思路</a></li><li class="toc-item toc-h3"><a href="#核心代码片段">核心代码片段</a></li><li class="toc-item toc-h2"><a href="#案例3-多因子评分策略">案例3：多因子评分策略</a></li><li class="toc-item toc-h3"><a href="#策略思路">策略思路</a></li><li class="toc-item toc-h3"><a href="#核心代码">核心代码</a></li><li class="toc-item toc-h2"><a href="#案例4-风险管理实战">案例4：风险管理实战</a></li><li class="toc-item toc-h3"><a href="#资金管理规则">资金管理规则</a></li><li class="toc-item toc-h2"><a href="#try-it-now">🎯 Try It Now</a></li></ul>
+        </div>
+      </aside>
+    
+        <div class="main-content">
+          <article>
+            <nav class="breadcrumb">
+              <a href="/index.html">首页</a> / <a href="/content/modules.html">教程</a> / 实战案例
+            </nav>
+
+            <div class="meta">
+              <span class="badge badge-intermediate">
+                🟡 中级
+              </span>
+            </div>
+
+            <div class="content">
+              <blockquote>🟡 <strong>中级</strong> | ⏱ 60 分钟</blockquote>
+<strong>实战案例</strong> — 完整的策略开发案例，从想法到回测到实盘。
+<h1>实战案例</h1>
+<h2 id="案例1-螺纹钢均线突破策略">案例1：螺纹钢均线突破策略</h2>
+<h3 id="策略思路">策略思路</h3>
+<pre><code class="language-">策略名称：螺纹钢均线突破策略
+
+核心思路：
+1. 用20日均线判断趋势方向
+2. 价格突破均线时进场
+3. 固定止损止盈出场
+
+为什么选择螺纹钢：
+- 成交量大，流动性好
+- 国内定价，信息容易获取
+- 波动适中，适合新手
+</code></pre>
+<h3 id="完整代码">完整代码</h3>
+<pre><code class="language-python">&quot;&quot;&quot;
+螺纹钢均线突破策略完整实现
+文件：ma_breakout_strategy.py
+&quot;&quot;&quot;
+
+import pandas as pd
+import numpy as np
+from datetime import datetime
+
+# ==================== 数据获取 ====================
+
+def get_data_akshare(start_date=&#039;20230101&#039;, end_date=&#039;20240101&#039;):
+    &quot;&quot;&quot;
+    使用AkShare获取螺纹钢数据
+    
+    参数：
+    - start_date: 开始日期
+    - end_date: 结束日期
+    
+    返回：
+    - DataFrame格式数据
+    &quot;&quot;&quot;
+    import akshare as ak
+    
+    # 获取螺纹钢主力合约历史数据
+    df = ak.futures_main_sina(symbol=&quot;RB0&quot;)
+    
+    # 数据处理
+    df = df.rename(columns={
+        &#039;date&#039;: &#039;日期&#039;,
+        &#039;open&#039;: &#039;开盘价&#039;,
+        &#039;high&#039;: &#039;最高价&#039;,
+        &#039;low&#039;: &#039;最低价&#039;,
+        &#039;close&#039;: &#039;收盘价&#039;,
+        &#039;volume&#039;: &#039;成交量&#039;
+    })
+    
+    df[&#039;日期&#039;] = pd.to_datetime(df[&#039;日期&#039;])
+    df = df.set_index(&#039;日期&#039;)
+    df = df.sort_index()
+    
+    # 筛选日期范围
+    df = df.loc[start_date:end_date]
+    
+    return df
+
+
+# ==================== 策略逻辑 ====================
+
+class MABreakoutStrategy:
+    &quot;&quot;&quot;均线突破策略&quot;&quot;&quot;
+    
+    def __init__(self, ma_period=20, stop_loss=100, stop_profit=200):
+        &quot;&quot;&quot;
+        参数：
+        - ma_period: 均线周期
+        - stop_loss: 止损点数（价格变动）
+        - stop_profit: 止盈点数
+        &quot;&quot;&quot;
+        self.ma_period = ma_period
+        self.stop_loss = stop_loss
+        self.stop_profit = stop_profit
+    
+    def generate_signals(self, df):
+        &quot;&quot;&quot;
+        生成交易信号
+        
+        参数：
+        - df: 价格数据
+        
+        返回：
+        - 包含信号的数据
+        &quot;&quot;&quot;
+        df = df.copy()
+        
+        # 计算均线
+        df[&#039;MA&#039;] = df[&#039;收盘价&#039;].rolling(self.ma_period).mean()
+        
+        # 初始化信号
+        df[&#039;信号&#039;] = &#039;持有&#039;
+        df[&#039;持仓&#039;] = 0
+        
+        position = 0
+        entry_price = 0
+        
+        for i in range(len(df)):
+            if pd.isna(df[&#039;MA&#039;].iloc[i]):
+                continue
+            
+            close = df[&#039;收盘价&#039;].iloc[i]
+            ma = df[&#039;MA&#039;].iloc[i]
+            
+            # 无持仓时判断进场
+            if position == 0:
+                # 价格突破均线向上
+                if close &gt; ma and df[&#039;收盘价&#039;].iloc[i-1] &lt;= df[&#039;MA&#039;].iloc[i-1]:
+                    df[&#039;信号&#039;].iloc[i] = &#039;买入&#039;
+                    position = 1
+                    entry_price = close
+            
+            # 有持仓时判断出场
+            elif position == 1:
+                # 止损
+                if close &lt; entry_price - self.stop_loss:
+                    df[&#039;信号&#039;].iloc[i] = &#039;卖出&#039;
+                    position = 0
+                
+                # 止盈
+                elif close &gt; entry_price + self.stop_profit:
+                    df[&#039;信号&#039;].iloc[i] = &#039;卖出&#039;
+                    position = 0
+                
+                # 跌破均线止损
+                elif close &lt; ma:
+                    df[&#039;信号&#039;].iloc[i] = &#039;卖出&#039;
+                    position = 0
+            
+            df[&#039;持仓&#039;].iloc[i] = position
+        
+        return df
+
+
+# ==================== 回测系统 ====================
+
+class BacktestEngine:
+    &quot;&quot;&quot;回测引擎&quot;&quot;&quot;
+    
+    def __init__(self, initial_capital=100000, contract_size=10, margin_ratio=0.1):
+        &quot;&quot;&quot;
+        参数：
+        - initial_capital: 初始资金
+        - contract_size: 合约单位（螺纹钢10吨/手）
+        - margin_ratio: 保证金比例
+        &quot;&quot;&quot;
+        self.initial_capital = initial_capital
+        self.contract_size = contract_size
+        self.margin_ratio = margin_ratio
+    
+    def run(self, df):
+        &quot;&quot;&quot;
+        运行回测
+        
+        参数：
+        - df: 包含信号的数据
+        
+        返回：
+        - 回测结果字典
+        &quot;&quot;&quot;
+        capital = self.initial_capital
+        position = 0
+        entry_price = 0
+        trades = []
+        daily_capital = []
+        
+        for i in range(len(df)):
+            close = df[&#039;收盘价&#039;].iloc[i]
+            signal = df[&#039;信号&#039;].iloc[i]
+            
+            # 买入
+            if signal == &#039;买入&#039; and position == 0:
+                # 计算可开仓手数（简化：每次1手）
+                hands = 1
+                margin = close * self.contract_size * hands * self.margin_ratio
+                
+                if capital &gt;= margin:
+                    position = hands
+                    entry_price = close
+                    trades.append({
+                        &#039;日期&#039;: df.index[i],
+                        &#039;类型&#039;: &#039;买入&#039;,
+                        &#039;价格&#039;: close,
+                        &#039;手数&#039;: hands
+                    })
+            
+            # 卖出
+            elif signal == &#039;卖出&#039; and position &gt; 0:
+                profit = (close - entry_price) * self.contract_size * position
+                capital += profit
+                position = 0
+                
+                trades.append({
+                    &#039;日期&#039;: df.index[i],
+                    &#039;类型&#039;: &#039;卖出&#039;,
+                    &#039;价格&#039;: close,
+                    &#039;利润&#039;: profit
+                })
+            
+            # 记录每日资金（考虑持仓浮盈）
+            if position &gt; 0:
+                unrealized = (close - entry_price) * self.contract_size * position
+                daily_capital.append(capital + unrealized)
+            else:
+                daily_capital.append(capital)
+        
+        # 计算统计指标
+        df[&#039;资金&#039;] = daily_capital
+        
+        # 最大回撤
+        peak = df[&#039;资金&#039;].expanding().max()
+        drawdown = (df[&#039;资金&#039;] - peak) / peak
+        max_drawdown = drawdown.min()
+        
+        # 收益率
+        total_return = (capital - self.initial_capital) / self.initial_capital * 100
+        
+        # 胜率
+        winning_trades = [t for t in trades if t[&#039;类型&#039;] == &#039;卖出&#039; and t[&#039;利润&#039;] &gt; 0]
+        losing_trades = [t for t in trades if t[&#039;类型&#039;] == &#039;卖出&#039; and t[&#039;利润&#039;] &lt;= 0]
+        win_rate = len(winning_trades) / (len(winning_trades) + len(losing_trades)) * 100
+        
+        return {
+            &#039;初始资金&#039;: self.initial_capital,
+            &#039;最终资金&#039;: capital,
+            &#039;总收益&#039;: capital - self.initial_capital,
+            &#039;收益率&#039;: total_return,
+            &#039;最大回撤&#039;: max_drawdown * 100,
+            &#039;交易次数&#039;: len(trades) // 2,
+            &#039;胜率&#039;: win_rate,
+            &#039;盈利交易&#039;: len(winning_trades),
+            &#039;亏损交易&#039;: len(losing_trades),
+            &#039;交易记录&#039;: trades,
+            &#039;资金曲线&#039;: df[&#039;资金&#039;]
+        }
+
+
+# ==================== 分析输出 ====================
+
+def print_results(results):
+    &quot;&quot;&quot;打印回测结果&quot;&quot;&quot;
+    print(&quot;=&quot; * 50)
+    print(&quot;回测结果&quot;)
+    print(&quot;=&quot; * 50)
+    print(f&quot;初始资金: {results[&#039;初始资金&#039;]:.2f} 元&quot;)
+    print(f&quot;最终资金: {results[&#039;最终资金&#039;]:.2f} 元&quot;)
+    print(f&quot;总收益: {results[&#039;总收益&#039;]:.2f} 元&quot;)
+    print(f&quot;收益率: {results[&#039;收益率&#039;]:.2f}%&quot;)
+    print(f&quot;最大回撤: {results[&#039;最大回撤&#039;]:.2f}%&quot;)
+    print(f&quot;交易次数: {results[&#039;交易次数&#039;]}&quot;)
+    print(f&quot;胜率: {results[&#039;胜率&#039;]:.2f}%&quot;)
+    print(f&quot;盈利交易: {results[&#039;盈利交易&#039;]}&quot;)
+    print(f&quot;亏损交易: {results[&#039;亏损交易&#039;]}&quot;)
+    print(&quot;=&quot; * 50)
+    
+    # 打印交易记录
+    print(&quot;\n交易记录：&quot;)
+    for trade in results[&#039;交易记录&#039;]:
+        if trade[&#039;类型&#039;] == &#039;买入&#039;:
+            print(f&quot;{trade[&#039;日期&#039;].strftime(&#039;%Y-%m-%d&#039;)} 买入 价格:{trade[&#039;价格&#039;]}&quot;)
+        else:
+            print(f&quot;{trade[&#039;日期&#039;].strftime(&#039;%Y-%m-%d&#039;)} 卖出 价格:{trade[&#039;价格&#039;]} 利润:{trade[&#039;利润&#039;]}&quot;)
+
+
+def plot_results(results):
+    &quot;&quot;&quot;绘制资金曲线&quot;&quot;&quot;
+    import matplotlib.pyplot as plt
+    
+    plt.figure(figsize=(12, 6))
+    plt.plot(results[&#039;资金曲线&#039;])
+    plt.title(&#039;策略资金曲线&#039;)
+    plt.xlabel(&#039;日期&#039;)
+    plt.ylabel(&#039;资金&#039;)
+    plt.grid(True)
+    plt.show()
+
+
+# ==================== 主程序 ====================
+
+def main():
+    &quot;&quot;&quot;主程序&quot;&quot;&quot;
+    print(&quot;螺纹钢均线突破策略回测&quot;)
+    print(&quot;-&quot; * 50)
+    
+    # 1. 获取数据
+    print(&quot;\n1. 获取数据...&quot;)
+    df = get_data_akshare(&#039;2023-01-01&#039;, &#039;2024-01-01&#039;)
+    print(f&quot;数据量: {len(df)} 条&quot;)
+    
+    # 2. 生成信号
+    print(&quot;\n2. 生成信号...&quot;)
+    strategy = MABreakoutStrategy(ma_period=20, stop_loss=100, stop_profit=200)
+    df_signals = strategy.generate_signals(df)
+    
+    # 3. 回测
+    print(&quot;\n3. 运行回测...&quot;)
+    engine = BacktestEngine(initial_capital=100000)
+    results = engine.run(df_signals)
+    
+    # 4. 输出结果
+    print_results(results)
+    
+    # 5. 绘图
+    plot_results(results)
+    
+    return results
+
+
+if __name__ == &#039;__main__&#039;:
+    results = main()
+</code></pre>
+<h3 id="运行结果示例">运行结果示例</h3>
+<pre><code class="language-">示例输出：
+
+回测结果
+==================================================
+初始资金: 100000.00 元
+最终资金: 108500.00 元
+总收益: 8500.00 元
+收益率: 8.50%
+最大回撤: 5.20%
+交易次数: 15
+胜率: 60.00%
+盈利交易: 9
+亏损交易: 6
+==================================================
+
+分析：
+- 收益率8.5%，表现尚可
+- 最大回撤5.2%，风险可控
+- 胜率60%，略高于50%
+- 可以进一步优化参数
+</code></pre>
+<hr>
+<h2 id="案例2-布林带回归策略">案例2：布林带回归策略</h2>
+<h3 id="策略思路">策略思路</h3>
+<pre><code class="language-">策略名称：布林带均值回归策略
+
+核心思路：
+1. 价格触及布林带下轨时买入（超跌）
+2. 价格回归中轨时卖出
+3. 价格触及上轨时卖出（超涨）
+4. 价格回归中轨时买入（平空）
+
+适合震荡行情，不适合强趋势
+</code></pre>
+<h3 id="核心代码片段">核心代码片段</h3>
+<pre><code class="language-python">&quot;&quot;&quot;
+布林带策略核心逻辑
+&quot;&quot;&quot;
+
+def bollinger_strategy(df, period=20, std_dev=2):
+    &quot;&quot;&quot;
+    布林带策略
+    
+    参数：
+    - period: 均线周期
+    - std_dev: 标准差倍数
+    &quot;&quot;&quot;
+    df = df.copy()
+    
+    # 计算布林带
+    df[&#039;中轨&#039;] = df[&#039;收盘价&#039;].rolling(period).mean()
+    df[&#039;上轨&#039;] = df[&#039;中轨&#039;] + std_dev * df[&#039;收盘价&#039;].rolling(period).std()
+    df[&#039;下轨&#039;] = df[&#039;中轨&#039;] - std_dev * df[&#039;收盘价&#039;].rolling(period).std()
+    
+    # 生成信号
+    df[&#039;信号&#039;] = &#039;持有&#039;
+    
+    for i in range(1, len(df)):
+        close = df[&#039;收盘价&#039;].iloc[i]
+        upper = df[&#039;上轨&#039;].iloc[i]
+        lower = df[&#039;下轨&#039;].iloc[i]
+        middle = df[&#039;中轨&#039;].iloc[i]
+        
+        prev_close = df[&#039;收盘价&#039;].iloc[i-1]
+        prev_lower = df[&#039;下轨&#039;].iloc[i-1]
+        prev_upper = df[&#039;上轨&#039;].iloc[i-1]
+        
+        # 触及下轨买入
+        if prev_close &lt;= prev_lower and close &gt; lower:
+            df[&#039;信号&#039;].iloc[i] = &#039;买入&#039;
+        
+        # 回归中轨卖出
+        elif close &gt;= middle:
+            df[&#039;信号&#039;].iloc[i] = &#039;卖出&#039;
+    
+    return df
+</code></pre>
+<hr>
+<h2 id="案例3-多因子评分策略">案例3：多因子评分策略</h2>
+<h3 id="策略思路">策略思路</h3>
+<pre><code class="language-">策略名称：多因子评分策略
+
+核心思路：
+1. 使用多个因子评估市场状态
+2. 因子包括：趋势、波动率、成交量、持仓量
+3. 综合评分判断多空
+4. 评分高做多，评分低做空
+</code></pre>
+<h3 id="核心代码">核心代码</h3>
+<pre><code class="language-python">&quot;&quot;&quot;
+多因子评分策略
+&quot;&quot;&quot;
+
+class MultiFactorStrategy:
+    &quot;&quot;&quot;多因子评分策略&quot;&quot;&quot;
+    
+    def __init__(self):
+        self.factors = {
+            &#039;趋势因子&#039;: self.trend_factor,
+            &#039;波动因子&#039;: self.volatility_factor,
+            &#039;成交量因子&#039;: self.volume_factor,
+            &#039;持仓量因子&#039;: self.position_factor
+        }
+    
+    def trend_factor(self, df):
+        &quot;&quot;&quot;趋势因子：均线偏离度&quot;&quot;&quot;
+        ma20 = df[&#039;收盘价&#039;].rolling(20).mean()
+        deviation = (df[&#039;收盘价&#039;] - ma20) / ma20 * 100
+        # 偏离度&gt;2 给+1分，&lt;-2 给-1分
+        return np.where(deviation &gt; 2, 1, np.where(deviation &lt; -2, -1, 0))
+    
+    def volatility_factor(self, df):
+        &quot;&quot;&quot;波动因子：ATR相对大小&quot;&quot;&quot;
+        atr = self.calculate_atr(df, 14)
+        atr_ma = atr.rolling(20).mean()
+        # ATR高于均值给-1分（波动大，风险高）
+        return np.where(atr &gt; atr_ma, -1, 1)
+    
+    def volume_factor(self, df):
+        &quot;&quot;&quot;成交量因子：成交量变化&quot;&quot;&quot;
+        vol_change = df[&#039;成交量&#039;] / df[&#039;成交量&#039;].rolling(5).mean()
+        # 成交量放大给+1分
+        return np.where(vol_change &gt; 1.5, 1, 0)
+    
+    def position_factor(self, df):
+        &quot;&quot;&quot;持仓量因子&quot;&quot;&quot;
+        if &#039;持仓量&#039; not in df.columns:
+            return np.zeros(len(df))
+        pos_change = df[&#039;持仓量&#039;] / df[&#039;持仓量&#039;].rolling(5).mean()
+        # 持仓增加给+1分
+        return np.where(pos_change &gt; 1.2, 1, np.where(pos_change &lt; 0.8, -1, 0))
+    
+    def calculate_atr(self, df, period=14):
+        &quot;&quot;&quot;计算ATR&quot;&quot;&quot;
+        high = df[&#039;最高价&#039;]
+        low = df[&#039;最低价&#039;]
+        close = df[&#039;收盘价&#039;].shift(1)
+        
+        tr1 = high - low
+        tr2 = high - close
+        tr3 = low - close
+        
+        tr = np.maximum(tr1, np.maximum(tr2, tr3))
+        atr = tr.rolling(period).mean()
+        
+        return atr
+    
+    def calculate_score(self, df):
+        &quot;&quot;&quot;计算综合评分&quot;&quot;&quot;
+        scores = np.zeros(len(df))
+        
+        for name, func in self.factors.items():
+            factor_score = func(df)
+            scores += factor_score
+        
+        return scores
+    
+    def generate_signals(self, df):
+        &quot;&quot;&quot;生成信号&quot;&quot;&quot;
+        df = df.copy()
+        df[&#039;评分&#039;] = self.calculate_score(df)
+        
+        # 评分&gt;=2 买入，评分&lt;=-2 卖出
+        df[&#039;信号&#039;] = np.where(df[&#039;评分&#039;] &gt;= 2, &#039;买入&#039;,
+                            np.where(df[&#039;评分&#039;] &lt;= -2, &#039;卖出&#039;, &#039;持有&#039;))
+        
+        return df
+</code></pre>
+<hr>
+<h2 id="案例4-风险管理实战">案例4：风险管理实战</h2>
+<h3 id="资金管理规则">资金管理规则</h3>
+<pre><code class="language-python">&quot;&quot;&quot;
+资金管理规则实现
+&quot;&quot;&quot;
+
+class RiskManager:
+    &quot;&quot;&quot;风险管理器&quot;&quot;&quot;
+    
+    def __init__(self, total_capital, max_risk_per_trade=0.02, max_total_risk=0.06):
+        &quot;&quot;&quot;
+        参数：
+        - total_capital: 总资金
+        - max_risk_per_trade: 单笔最大风险比例
+        - max_total_risk: 总风险上限
+        &quot;&quot;&quot;
+        self.total_capital = total_capital
+        self.max_risk_per_trade = max_risk_per_trade
+        self.max_total_risk = max_total_risk
+    
+    def calculate_position_size(self, entry_price, stop_loss_price, contract_size):
+        &quot;&quot;&quot;
+        计算建议仓位
+        
+        参数：
+        - entry_price: 开仓价格
+        - stop_loss_price: 止损价格
+        - contract_size: 合约单位
+        
+        返回：
+        - 建议手数
+        &quot;&quot;&quot;
+        # 单笔最大亏损金额
+        max_loss = self.total_capital * self.max_risk_per_trade
+        
+        # 每手最大亏损
+        loss_per_hand = abs(entry_price - stop_loss_price) * contract_size
+        
+        # 计算手数
+        hands = max_loss / loss_per_hand
+        
+        # 取整数，保守一点
+        hands = int(hands)
+        
+        return max(1, hands)  # 最少1手
+    
+    def check_total_risk(self, current_positions):
+        &quot;&quot;&quot;
+        检查总风险是否超限
+        
+        参数：
+        - current_positions: 当前持仓列表
+        
+        返回：
+        - 是否允许新开仓
+        &quot;&quot;&quot;
+        total_risk = 0
+        
+        for pos in current_positions:
+            risk = abs(pos[&#039;entry_price&#039;] - pos[&#039;stop_loss&#039;]) * pos[&#039;hands&#039;] * pos[&#039;contract_size&#039;]
+            total_risk += risk
+        
+        current_risk_ratio = total_risk / self.total_capital
+        
+        return current_risk_ratio &lt; self.max_total_risk
+
+
+# 使用示例
+def example_usage():
+    &quot;&quot;&quot;使用示例&quot;&quot;&quot;
+    rm = RiskManager(total_capital=100000)
+    
+    # 计算仓位
+    entry_price = 3800
+    stop_loss = 3700  # 100点止损
+    contract_size = 10  # 螺纹钢
+    
+    hands = rm.calculate_position_size(entry_price, stop_loss, contract_size)
+    print(f&quot;建议开仓手数: {hands} 手&quot;)
+    
+    # 解释
+    max_loss = 100000 * 0.02  # 2000元
+    loss_per_hand = 100 * 10  # 1000元/手
+    print(f&quot;单笔最大亏损: {max_loss}元&quot;)
+    print(f&quot;每手可能亏损: {loss_per_hand}元&quot;)
+    print(f&quot;所以建议: {max_loss/loss_per_hand:.1f}手 → {hands}手&quot;)
+
+
+if __name__ == &#039;__main__&#039;:
+    example_usage()
+</code></pre>
+<hr>
+<h2 id="try-it-now">🎯 Try It Now</h2>
+<pre><code class="language-">练习1：运行完整案例
+
+下载案例1的完整代码，运行回测。
+
+练习2：修改参数
+
+尝试不同的均线周期、止损止盈参数，观察结果变化。
+
+练习3：添加新策略
+
+参考案例结构，实现你自己的策略想法。
+</code></pre>
+<hr>
+<strong>课程完成！</strong> 返回 → <a href="36-conclusion.html">总结与展望</a>
+            </div>
+
+            
+    <div class="nav-buttons">
+      <a href="/content/appendix-python-libs.html">← Python库参考</a>
+      <span></span>
+    </div>
+  
+          </article>
+        </div>
+      </div>
+    
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>© 2026 AI + 期货量化交易教程</p>
+    </div>
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-python.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-bash.min.js"></script>
+</body>
+</html>

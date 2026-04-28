@@ -1,0 +1,1341 @@
+{
+  "apprentice": [
+    {
+      "id": "quest_1",
+      "name": "认识期货市场",
+      "type": "story",
+      "description": "跟随老王逛一圈期货市场，了解交易所、期货公司、市场参与者",
+      "difficulty": 1,
+      "unlockCondition": null,
+      "unlocks": ["quest_2"],
+      "mentor": {
+        "intro": "来来来，小子，欢迎来到期货市场！别急着交易，先带你见识见识这市场是啥玩意儿。\n\n期货交易所、期货公司、大户小户...带你逛一圈，看看都是谁在玩，怎么玩的。\n\n走，跟我去交易大厅看看。记住，做期货不是赌博，是正经生意。懂了才能赚钱，不懂...嘿嘿，那就等着交学费吧。",
+        "outro": "逛完了，心里有数了吧？期货不是瞎玩的地方，交易所、期货公司、套保大户、投机散户，各有各的角色。\n\n你现在是散户，想赚钱就得学本事。下一个任务，带你认识品种。准备好了就来找我。"
+      },
+      "scenes": [
+        {
+          "id": "exchange",
+          "name": "交易所大厅",
+          "mentorLine": "这就是交易所，期货的大本营。上海、大连、郑州三家，各管不同品种。",
+          "choices": [
+            {
+              "text": "三家都一样吗？",
+              "response": "不一样！上海管金属和能源，大连管农产品，郑州管粮食。各有各的专长，各有各的品种。",
+              "correct": true
+            },
+            {
+              "text": "哪个最大？",
+              "response": "看怎么说了。上海品种多，大连交易量大，郑州历史悠久。各有千秋。",
+              "correct": true
+            },
+            {
+              "text": "直接看交易界面",
+              "response": "好，那咱们继续走。",
+              "correct": true,
+              "nextScene": "broker"
+            }
+          ]
+        },
+        {
+          "id": "broker",
+          "name": "期货公司柜台",
+          "mentorLine": "想交易得先开户，期货公司就是中介。我当年在这家开户的，靠谱。",
+          "choices": [
+            {
+              "text": "开户要啥条件？",
+              "response": "身份证、银行卡、风险测评，差不多就这些。现在网上就能开，方便得很。",
+              "correct": true
+            },
+            {
+              "text": "手续费多少？",
+              "response": "看品种，一般万分之一左右。螺纹钢一手也就几块钱，不多。",
+              "correct": true
+            },
+            {
+              "text": "继续逛",
+              "response": "好，前面还有大户室。",
+              "correct": true,
+              "nextScene": "hedger"
+            }
+          ]
+        },
+        {
+          "id": "hedger",
+          "name": "大户室",
+          "mentorLine": "这些是套保大户，钢厂、油厂、粮商。他们做期货不是为了赚钱，是为了保价。",
+          "choices": [
+            {
+              "text": "保价啥意思？",
+              "response": "就是套期保值！比如钢厂怕钢材跌价，就在期货上先卖出去，锁定价格。涨了亏期货赚现货，跌了亏现货赚期货，两头一抵，价格就锁住了。",
+              "correct": true,
+              "keyConcept": "套期保值"
+            },
+            {
+              "text": "那投机者是谁？",
+              "response": "就是咱这种想赚钱的！看准方向，买涨买跌，赚差价。风险大，但收益也大。",
+              "correct": true
+            },
+            {
+              "text": "我也能做套保吗？",
+              "response": "你有货吗？有货才能套保。现在先学着投机，以后有本事了再说。",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "retail",
+          "name": "散户区",
+          "mentorLine": "这些是小散户，跟你一样刚入门。有的赚钱，有的亏钱，看本事。",
+          "choices": [
+            {
+              "text": "怎么才能赚钱？",
+              "response": "先学基本功！技术分析、基本面、风险控制，一样都不能少。任务做完再说。",
+              "correct": true
+            },
+            {
+              "text": "亏钱的多吗？",
+              "response": "多！十个散户七个亏，两个平，一个赚。你想当那一个？得下功夫。",
+              "correct": true
+            },
+            {
+              "text": "我要回去了",
+              "response": "行，今天就逛到这。",
+              "correct": true,
+              "endScene": true
+            }
+          ]
+        }
+      ],
+      "completionCriteria": {
+        "minScenesCompleted": 4,
+        "minCorrectChoices": 2
+      },
+      "rewards": {
+        "experience": 50,
+        "money": 500,
+        "skillPoints": 0
+      }
+    },
+    {
+      "id": "quest_2",
+      "name": "品种大观园",
+      "type": "quiz",
+      "description": "认识主要期货品种，了解它们的特点",
+      "difficulty": 1,
+      "unlockCondition": "quest_1",
+      "unlocks": ["quest_3"],
+      "mentor": {
+        "intro": "螺纹钢、豆粕、原油、黄金...这些宝贝你认得几个？\n\n来，给我说说它们都是啥，在哪交易，谁在玩。说得好有奖励，说不清楚...嘿嘿，我再教你一遍。",
+        "outro": "品种认完了，心里有谱了吧？每个品种有自己的脾气，有的波动大，有的稳，有的跟国际接轨。\n\n做交易得选自己熟悉的品种，别啥都碰。下一个任务，带你实战一把。准备好了就来找我。"
+      },
+      "questions": [
+        {
+          "variety": "螺纹钢",
+          "image": "/assets/props/prop_bookshelf.png",
+          "question": "螺纹钢在哪交易？一手多少吨？",
+          "keyConcepts": ["上海期货交易所", "10吨"],
+          "sampleAnswer": "螺纹钢在上海期货交易所交易，一手10吨，是建筑钢材的主要品种。"
+        },
+        {
+          "variety": "豆粕",
+          "image": "/assets/props/prop_bookshelf.png",
+          "question": "豆粕是啥？为什么要有豆粕期货？",
+          "keyConcepts": ["大连商品交易所", "饲料", "大豆压榨"],
+          "sampleAnswer": "豆粕在大连商品交易所交易，是饲料的主要原料，大豆压榨的副产品。"
+        },
+        {
+          "variety": "原油",
+          "image": "/assets/props/prop_bookshelf.png",
+          "question": "原油期货有啥特别之处？",
+          "keyConcepts": ["上海国际能源交易中心", "国际定价", "能源"],
+          "sampleAnswer": "原油在上海国际能源交易中心交易，是中国第一个国际化的期货品种，用人民币计价，影响国际油价定价。"
+        },
+        {
+          "variety": "黄金",
+          "image": "/assets/props/prop_bookshelf.png",
+          "question": "黄金期货和现货有啥区别？",
+          "keyConcepts": ["上海期货交易所", "避险", "可交割"],
+          "sampleAnswer": "黄金期货在上海期货交易所交易，相比现货有杠杆、可以双向交易、到期可以选择交割实物。"
+        }
+      ],
+      "completionCriteria": {
+        "minScore": 60,
+        "minQuestionsAnswered": 3
+      },
+      "rewards": {
+        "experience": 80,
+        "money": 800,
+        "skillPoints": 1
+      }
+    },
+    {
+      "id": "quest_3",
+      "name": "开仓第一单",
+      "type": "trading",
+      "description": "学会买入/卖出操作，理解开仓、持仓、保证金",
+      "difficulty": 2,
+      "unlockCondition": "quest_2",
+      "unlocks": ["quest_4"],
+      "mentor": {
+        "intro": "空谈误国，实干兴邦。来，给你五千块虚拟资金，螺纹钢现在这价位，你敢不敢买一手试试？\n\n别怕亏，反正是虚拟的，亏了算我的，赚了算你的！\n\n操作流程很简单：选品种、选方向（买就是做多，卖就是做空）、选数量、点确认。来，试试！",
+        "outro": "第一单开仓了！不错，操作流程学会了。持仓、保证金、做多做空，这些概念以后天天用。\n\n下一个任务，带你看看盈亏是咋回事。准备好了就来找我。"
+      },
+      "taskConfig": {
+        "variety": "螺纹钢",
+        "varietyCode": "RB",
+        "direction": "buy",
+        "quantity": 1,
+        "initialFunds": 5000,
+        "timeLimit": 300
+      },
+      "hints": [
+        "做多就是买入，认为价格会涨",
+        "做空就是卖出，认为价格会跌",
+        "1手螺纹钢 = 10吨"
+      ],
+      "completionCriteria": {
+        "operationCorrect": true,
+        "positionHeld": true
+      },
+      "rewards": {
+        "experience": 100,
+        "money": 1000,
+        "skillPoints": 1
+      }
+    },
+    {
+      "id": "quest_4",
+      "name": "盈亏初体验",
+      "type": "analysis",
+      "description": "学会看行情图表，理解盈亏计算和价格波动原因",
+      "difficulty": 2,
+      "unlockCondition": "quest_3",
+      "unlocks": ["quest_5"],
+      "mentor": {
+        "intro": "赚钱亏钱都得搞明白为啥。来，看看这图咋回事...\n\n这是你刚才买的螺纹钢，价格变了。涨了还是跌了？你赚了还是亏了？给我分析分析。",
+        "outro": "分析报告写得还行。价格波动有原因，涨跌有规律，以后慢慢学。\n\n下一个任务，教你怎么止损保命。这可是最重要的本事。准备好了就来找我。"
+      },
+      "analysisPrompt": "观察螺纹钢的行情走势，分析价格变动的原因，写下你的分析报告（50-200字）。",
+      "minWords": 50,
+      "maxWords": 200,
+      "completionCriteria": {
+        "reportSubmitted": true,
+        "minScore": 60
+      },
+      "rewards": {
+        "experience": 80,
+        "money": 500,
+        "skillPoints": 1
+      }
+    },
+    {
+      "id": "quest_5",
+      "name": "止损保命术",
+      "type": "trading",
+      "description": "学会设置止损，理解止损的重要性",
+      "difficulty": 2,
+      "unlockCondition": "quest_4",
+      "unlocks": ["quest_6"],
+      "mentor": {
+        "intro": "小子，记住一句话：止损就是保命。\n\n期货市场最怕的就是亏了不认，越亏越多，最后爆仓。我当年见过不少人，一手亏成两手，两手亏成四手，最后...嘿嘿，回家了。\n\n来，练练怎么割肉。给你一个模拟仓位，价格开始跌了，你设个止损，看看能不能及时跑掉。",
+        "outro": "止损练完了，保命本事学会了。以后做交易，永远记住设止损。亏了就认，别扛。\n\n学徒阶段差不多了，最后一个任务：毕业考。准备好了就来找我，咱俩聊聊，看看你是不是真入门了。"
+      },
+      "taskConfig": {
+        "variety": "螺纹钢",
+        "varietyCode": "RB",
+        "quantity": 2,
+        "direction": "long",
+        "startPrice": 3800,
+        "simulationType": "priceDrop",
+        "stopLossRequired": true
+      },
+      "hints": [
+        "止损价位 = 开仓价 - 允许亏损额度",
+        "一般止损设开仓价的5%以内",
+        "止损触发了会自动平仓"
+      ],
+      "completionCriteria": {
+        "stopLossSet": true,
+        "stopLossTriggered": true
+      },
+      "rewards": {
+        "experience": 100,
+        "money": 1000,
+        "skillPoints": 1
+      }
+    },
+    {
+      "id": "quest_6",
+      "name": "学徒毕业考",
+      "type": "interview",
+      "description": "老王面试考核，综合检验学徒阶段学习成果",
+      "difficulty": 3,
+      "unlockCondition": "quest_5",
+      "unlocks": [],
+      "isGraduation": true,
+      "mentor": {
+        "intro": "来来来，咱俩聊聊。看看你是不是真入门了。\n\n别紧张，答不出来我再教你。但要是答得好，嘿嘿，你就不用再当学徒了，晋升交易员，开始做真本事！\n\n坐，咱慢慢聊。",
+        "outroPass": "不错不错，入门了！你小子有潜力，以后能成大事。\n\n从今天起，你不是学徒了，晋升交易员！可以进交易大厅了，可以做更多策略了。\n\n去吧，新任务解锁了，交易员的路才刚开始。记住了，永远设止损，永远别贪。",
+        "outroFail": "这...还得再练练。别灰心，谁当年不是小白。\n\n来，听我给你讲清楚...我再说一遍，你好好听着。\n\n听懂了再来找我，咱再聊一遍。"
+      },
+      "questions": [
+        {
+          "question": "期货和现货有啥区别？给我说说。",
+          "keyConcepts": ["远期交割", "保证金交易", "双向交易", "杠杆"],
+          "sampleAnswer": "期货是远期交割的标准化合约，现货是即时交易。期货有杠杆、保证金，可以双向交易（买涨买跌），到期交割或平仓。"
+        },
+        {
+          "question": "螺纹钢在哪交易？一手多少吨？",
+          "keyConcepts": ["上海期货交易所", "10吨"],
+          "sampleAnswer": "螺纹钢在上海期货交易所交易，一手10吨。"
+        },
+        {
+          "question": "做多做空啥意思？举例说明。",
+          "keyConcepts": ["做多=买入看涨", "做空=卖出看跌"],
+          "sampleAnswer": "做多是买入开仓，认为价格会涨，涨了赚钱。做空是卖出开仓，认为价格会跌，跌了赚钱。比如螺纹钢3800买入，涨到3900赚100点；或者3800卖出，跌到3700赚100点。"
+        },
+        {
+          "question": "为啥要设止损？不设会咋样？",
+          "keyConcepts": ["限制亏损", "防止爆仓", "风险控制"],
+          "sampleAnswer": "止损是控制风险的手段，限制最大亏损。不设止损可能越亏越多，最后爆仓（保证金不够被强平）。设了止损，亏到一定程度自动平仓，保住本金。"
+        },
+        {
+          "question": "套期保值是啥？谁在做？",
+          "keyConcepts": ["锁定价格", "钢厂", "油厂", "粮商"],
+          "sampleAnswer": "套期保值是企业用期货锁定成本或售价，规避价格波动风险。比如钢厂怕钢材跌价，在期货上卖出保值。钢厂、油厂、粮商等实体企业都在做。"
+        }
+      ],
+      "completionCriteria": {
+        "minTotalScore": 60,
+        "minQuestionsAnswered": 5
+      },
+      "rewards": {
+        "experience": 150,
+        "money": 2000,
+        "skillPoints": 2,
+        "promotion": "trader"
+      }
+    }
+  ],
+  "trader": [
+    {
+      "id": "quest_7",
+      "name": "均线入门",
+      "type": "quiz",
+      "description": "学习均线指标的基本原理和使用方法",
+      "difficulty": 2,
+      "unlockCondition": null,
+      "unlocks": ["quest_8"],
+      "mentor": {
+        "intro": "小子，交易员阶段了，得学点真本事。均线是技术分析入门必学。\n\n简单说，均线就是把一段时间的价格平均一下，画成一条线。价格在均线上面，说明偏强；在下面，说明偏弱。\n\n来，我考考你，均线是啥意思？怎么用？",
+        "outro": "均线学会了，接下来实战应用。别小看这一根线，很多人靠它吃饭呢。"
+      },
+      "questions": [
+        {
+          "variety": "均线指标",
+          "image": "/assets/props/prop_bookshelf.png",
+          "question": "5日均线和20日均线有什么区别？该怎么用？",
+          "keyConcepts": ["周期不同", "短期vs中期", "灵敏度", "支撑压力"],
+          "sampleAnswer": "5日均线是短期均线，反应快，适合短线；20日均线是中期均线，更稳定，适合波段。短期均线在上穿长期均线时叫金叉，下穿叫死叉。"
+        },
+        {
+          "variety": "均线指标",
+          "image": "/assets/props/prop_bookshelf.png",
+          "question": "什么是金叉和死叉？怎么用它们判断买卖点？",
+          "keyConcepts": ["金叉=买入信号", "死叉=卖出信号", "短期上穿长期", "确认趋势"],
+          "sampleAnswer": "金叉是短期均线上穿长期均线，通常视为买入信号。死叉是短期均线下穿长期均线，通常视为卖出信号。但要注意，单看金叉死叉容易假信号，要结合成交量和其他指标。"
+        }
+      ],
+      "completionCriteria": {
+        "minScore": 60,
+        "minQuestionsAnswered": 2
+      },
+      "rewards": {
+        "experience": 120,
+        "money": 1500,
+        "skillPoints": 1
+      }
+    },
+    {
+      "id": "quest_8",
+      "name": "均线实战",
+      "type": "trading",
+      "description": "使用均线指标进行模拟交易",
+      "difficulty": 2,
+      "unlockCondition": "quest_7",
+      "unlocks": ["quest_9"],
+      "mentor": {
+        "intro": "光说不练假把式。来，给你看个模拟行情，上面有均线。你判断一下，现在该买还是该卖？\n\n记住，均线只是参考，不是圣旨。市场有时候会骗线，要学会分辨。",
+        "outro": "实战了一把，感觉怎么样？均线这东西，用好了是利器，用不好就是坑。继续练！"
+      },
+      "taskConfig": {
+        "variety": "螺纹钢",
+        "varietyCode": "RB",
+        "showMA": true,
+        "maPeriods": [5, 20],
+        "initialFunds": 10000
+      },
+      "hints": [
+        "看5日均线和20日均线的位置关系",
+        "金叉可以考虑买入",
+        "注意成交量配合"
+      ],
+      "completionCriteria": {
+        "tradeCompleted": true
+      },
+      "rewards": {
+        "experience": 150,
+        "money": 2000,
+        "skillPoints": 1
+      }
+    },
+    {
+      "id": "quest_9",
+      "name": "布林带初识",
+      "type": "quiz",
+      "description": "学习布林带指标的原理和应用",
+      "difficulty": 2,
+      "unlockCondition": "quest_8",
+      "unlocks": ["quest_10"],
+      "mentor": {
+        "intro": "均线学会了，再来个进阶的——布林带。\n\n布林带就是用均线当中心线，上下各加一条轨道。价格大部分时间在轨道里跑，碰到上轨可能要跌，碰到下轨可能要涨。\n\n简单吧？但有门道，来学学。",
+        "outro": "布林带学会了，这指标好用，能看到波动区间。接下来继续深造。"
+      },
+      "questions": [
+        {
+          "variety": "布林带",
+          "image": "/assets/props/prop_bookshelf.png",
+          "question": "布林带的三条线分别是什么？各有什么含义？",
+          "keyConcepts": ["中轨=均线", "上轨=中轨+2倍标准差", "下轨=中轨-2倍标准差", "波动区间"],
+          "sampleAnswer": "布林带有三条线：中轨是N日均线，上轨是中轨加上2倍标准差，下轨是中轨减去2倍标准差。中轨代表趋势方向，上下轨形成价格波动的通道，约95%的价格会落在通道内。"
+        },
+        {
+          "variety": "布林带",
+          "image": "/assets/props/prop_bookshelf.png",
+          "question": "价格触碰布林带上轨或下轨意味着什么？该怎么操作？",
+          "keyConcepts": ["上轨=超买区", "下轨=超卖区", "可能回调", "结合趋势"],
+          "sampleAnswer": "价格触碰上轨可能进入超买区，有回调风险；触碰下轨可能进入超卖区，有反弹机会。但在强趋势中，价格可能长时间贴着轨道走，不能简单看到触轨就反向操作。"
+        }
+      ],
+      "completionCriteria": {
+        "minScore": 60,
+        "minQuestionsAnswered": 2
+      },
+      "rewards": {
+        "experience": 120,
+        "money": 1500,
+        "skillPoints": 1
+      }
+    },
+    {
+      "id": "quest_10",
+      "name": "成交量玄机",
+      "type": "quiz",
+      "description": "学习成交量分析的基本方法",
+      "difficulty": 2,
+      "unlockCondition": "quest_9",
+      "unlocks": ["quest_11"],
+      "mentor": {
+        "intro": "量价关系是期货分析的核心。价格骗人，成交量不骗人。\n\n放量上涨，说明资金进场，是真的涨；缩量上涨，可能是虚涨。放量下跌，恐慌出逃；缩量下跌，没人卖了，可能到底。\n\n来，我考考你对量的理解。",
+        "outro": "量价关系搞清楚了，这可是看穿市场的本事。继续！"
+      },
+      "questions": [
+        {
+          "variety": "成交量",
+          "image": "/assets/props/prop_bookshelf.png",
+          "question": "价格上涨但成交量萎缩说明什么？",
+          "keyConcepts": ["上涨乏力", "买盘不足", "可能见顶", "谨慎追高"],
+          "sampleAnswer": "价格上涨但成交量萎缩，说明买盘力量不足，上涨可能是虚涨，缺乏资金支撑。这种情况要谨慎，可能是见顶信号，不宜追高。"
+        },
+        {
+          "variety": "成交量",
+          "image": "/assets/props/prop_bookshelf.png",
+          "question": "什么是量价背离？该如何解读？",
+          "keyConcepts": ["价涨量缩", "价跌量增", "趋势反转信号", "警惕风险"],
+          "sampleAnswer": "量价背离是指价格和成交量方向不一致。比如价涨量缩（顶背离），说明上涨动力不足，可能要跌；价跌量增（底背离），说明有人开始抄底，可能要涨。背离是重要的反转信号。"
+        }
+      ],
+      "completionCriteria": {
+        "minScore": 60,
+        "minQuestionsAnswered": 2
+      },
+      "rewards": {
+        "experience": 120,
+        "money": 1500,
+        "skillPoints": 1
+      }
+    },
+    {
+      "id": "quest_11",
+      "name": "多周期分析",
+      "type": "analysis",
+      "description": "学习使用多个时间周期分析行情",
+      "difficulty": 3,
+      "unlockCondition": "quest_10",
+      "unlocks": ["quest_12"],
+      "mentor": {
+        "intro": "散户最大的问题就是只看一个周期。盯着一分钟图做交易，那不叫分析，那叫赌博。\n\n高手怎么做？看大周期定方向，看小周期找入场。日线上涨趋势，回调到支撑位，15分钟图出现买入信号，这才是正解。\n\n来，给你几个周期的图，分析一下。",
+        "outro": "多周期分析学会了，视野就不一样了。以后看行情，记得先看大周期。"
+      },
+      "analysisPrompt": "观察以下螺纹钢的日K线、1小时K线和15分钟K线走势，分析当前的趋势方向，判断最佳的入场时机和止损位置。",
+      "minWords": 100,
+      "maxWords": 300,
+      "completionCriteria": {
+        "reportSubmitted": true,
+        "minScore": 60
+      },
+      "rewards": {
+        "experience": 180,
+        "money": 2500,
+        "skillPoints": 2
+      }
+    },
+    {
+      "id": "quest_12",
+      "name": "仓位管理初阶",
+      "type": "quiz",
+      "description": "学习基本的仓位管理原则",
+      "difficulty": 2,
+      "unlockCondition": "quest_11",
+      "unlocks": ["quest_13"],
+      "mentor": {
+        "intro": "会买的是徒弟，会卖的是师傅，会空仓的是祖师爷。但最重要的是——会控制仓位。\n\n满仓梭哈？那叫送钱。正确的做法是：小仓位试探，对了加仓，错了止损。永远不要把鸡蛋放在一个篮子里。\n\n来，学学仓位管理的门道。",
+        "outro": "仓位管理学会了，这是保命的本事。新手死于追高，老手死于抄底，高手死于满仓。记住！"
+      },
+      "questions": [
+        {
+          "variety": "仓位管理",
+          "image": "/assets/props/prop_bookshelf.png",
+          "question": "为什么说新手不应该满仓交易？正确的仓位应该怎么控制？",
+          "keyConcepts": ["风险控制", "留余地", "分批建仓", "30%-50%仓位"],
+          "sampleAnswer": "满仓交易风险太大，一旦行情反转，没有回旋余地。新手建议单笔仓位控制在总资金的10%-20%，总仓位不超过50%。分批建仓，试探性入场，确认趋势后再加仓。"
+        },
+        {
+          "variety": "仓位管理",
+          "image": "/assets/props/prop_bookshelf.png",
+          "question": "什么是金字塔加仓法？为什么要这样加仓？",
+          "keyConcepts": ["盈利加仓", "越加越少", "摊低成本", "降低风险"],
+          "sampleAnswer": "金字塔加仓是指盈利后逐步加仓，但每次加仓数量递减，形成金字塔形状。比如第一次买10手，盈利后加5手，再盈利加2手。这样可以逐步摊低成本，同时控制风险，避免一次加太多导致成本过高。"
+        }
+      ],
+      "completionCriteria": {
+        "minScore": 60,
+        "minQuestionsAnswered": 2
+      },
+      "rewards": {
+        "experience": 150,
+        "money": 2000,
+        "skillPoints": 1
+      }
+    },
+    {
+      "id": "quest_13",
+      "name": "风险控制实战",
+      "type": "trading",
+      "description": "学习并实践风险控制策略",
+      "difficulty": 3,
+      "unlockCondition": "quest_12",
+      "unlocks": ["quest_14"],
+      "mentor": {
+        "intro": "风控这事儿，不是嘴上说说。今天给你模拟一个场景：账户有10万，你开了3手螺纹钢多单，结果价格开始跌了。\n\n你该怎么办？是扛着等反弹？还是割肉止损？还是加仓摊成本？\n\n来，模拟一把，让我看看你的风控意识。",
+        "outro": "风控实战过了，记住这次教训。宁可小亏，不要大亏。保住本金，才有机会翻身。"
+      },
+      "taskConfig": {
+        "variety": "螺纹钢",
+        "varietyCode": "RB",
+        "direction": "long",
+        "quantity": 3,
+        "initialFunds": 100000,
+        "simulationType": "priceDrop",
+        "stopLossRequired": true,
+        "maxLossPercent": 5
+      },
+      "hints": [
+        "设置止损价位，控制最大亏损在5%以内",
+        "不要盲目加仓摊成本",
+        "亏了就认，别扛"
+      ],
+      "completionCriteria": {
+        "stopLossSet": true,
+        "lossControlled": true
+      },
+      "rewards": {
+        "experience": 200,
+        "money": 3000,
+        "skillPoints": 2
+      }
+    },
+    {
+      "id": "quest_14",
+      "name": "交易员毕业考",
+      "type": "interview",
+      "description": "老王面试考核，检验交易员阶段学习成果",
+      "difficulty": 3,
+      "unlockCondition": "quest_13",
+      "unlocks": [],
+      "isGraduation": true,
+      "mentor": {
+        "intro": "交易员阶段差不多了，来，咱俩聊聊。\n\n这段时间学了均线、布林带、量价关系、多周期分析、仓位管理、风险控制...你现在算入门了。\n\n但入门和赚钱之间，还差十万八千里。我考考你，看看你是不是真学会了。",
+        "outroPass": "不错不错，交易员这关过了！你小子有做交易的天赋。\n\n从今天起，你晋升策略师了。可以进策略室，开始写自己的交易策略。这才是量化的核心！\n\n去吧，新世界等你。",
+        "outroFail": "这...还得再练练。交易这东西，光懂道理不够，要刻到骨子里。\n\n回去把之前的任务再过一遍，什么时候我说你行，再晋升。"
+      },
+      "questions": [
+        {
+          "question": "金叉和死叉分别是什么？怎么用？",
+          "keyConcepts": ["金叉=短期上穿长期=买入信号", "死叉=短期下穿长期=卖出信号"],
+          "sampleAnswer": "金叉是短期均线上穿长期均线，通常是买入信号；死叉是短期均线下穿长期均线，通常是卖出信号。但要结合成交量和趋势确认，单看金叉死叉容易假信号。"
+        },
+        {
+          "question": "布林带上下轨触碰分别意味着什么？",
+          "keyConcepts": ["上轨=超买区", "下轨=超卖区", "可能回调或反弹"],
+          "sampleAnswer": "价格触碰上轨进入超买区，有回调风险；触碰下轨进入超卖区，有反弹机会。但在强趋势中可能长时间贴轨运行，需结合其他指标判断。"
+        },
+        {
+          "question": "量价背离是什么？该怎么解读？",
+          "keyConcepts": ["价涨量缩=顶背离", "价跌量增=底背离", "趋势反转信号"],
+          "sampleAnswer": "量价背离是价格和成交量方向不一致。价涨量缩（顶背离）说明上涨动力不足，可能见顶；价跌量增（底背离）说明有资金抄底，可能见底。背离是重要的反转信号。"
+        },
+        {
+          "question": "为什么说不能满仓交易？仓位应该怎么控制？",
+          "keyConcepts": ["风险控制", "单笔10%-20%", "总仓位不超过50%", "分批建仓"],
+          "sampleAnswer": "满仓交易风险太大，一旦行情反转无法应对。建议单笔仓位控制在10%-20%，总仓位不超过50%。分批建仓，留有加仓和止损的余地。"
+        },
+        {
+          "question": "止损为什么重要？不设止损会怎样？",
+          "keyConcepts": ["限制亏损", "防止爆仓", "保护本金", "留得青山在"],
+          "sampleAnswer": "止损是保命工具，限制单笔最大亏损。不设止损可能越亏越多，最后爆仓。期货市场最怕的不是亏，而是亏了不认，小亏变大亏，大亏变爆仓。"
+        }
+      ],
+      "completionCriteria": {
+        "minTotalScore": 60,
+        "minQuestionsAnswered": 5
+      },
+      "rewards": {
+        "experience": 250,
+        "money": 5000,
+        "skillPoints": 3,
+        "promotion": "strategist"
+      }
+    }
+  ],
+  "strategist": [
+    {
+      "id": "quest_15",
+      "name": "策略思维入门",
+      "type": "quiz",
+      "description": "理解什么是量化交易策略",
+      "difficulty": 3,
+      "unlockCondition": null,
+      "unlocks": ["quest_16"],
+      "mentor": {
+        "intro": "策略师了，得换个脑子。以前你是看盘交易，现在要写程序让程序帮你交易。\n\n量化策略就是把你脑子里的交易规则写成代码：什么时候买、什么时候卖、买多少、卖多少，都写清楚。\n\n来，先搞清楚策略是啥。",
+        "outro": "策略思维建立了，接下来学写代码。这才是量化的核心！"
+      },
+      "questions": [
+        {
+          "variety": "策略基础",
+          "image": "/assets/props/prop_bookshelf.png",
+          "question": "什么是量化交易策略？它和主观交易有什么区别？",
+          "keyConcepts": ["规则化", "程序执行", "克服人性弱点", "可回测"],
+          "sampleAnswer": "量化交易策略是把交易规则写成代码，由程序自动执行。和主观交易相比，量化策略有明确的买卖规则、可以回测验证、不受情绪影响、执行效率高。主观交易靠经验判断，量化交易靠数据和规则。"
+        },
+        {
+          "variety": "策略基础",
+          "image": "/assets/props/prop_bookshelf.png",
+          "question": "一个完整的交易策略应该包含哪些要素？",
+          "keyConcepts": ["入场条件", "出场条件", "仓位管理", "风险控制"],
+          "sampleAnswer": "完整策略包含：入场条件（什么时候买）、出场条件（什么时候卖）、仓位管理（买多少）、止损止盈规则（亏多少跑、赚多少收）。缺一不可，尤其是风险控制。"
+        }
+      ],
+      "completionCriteria": {
+        "minScore": 60,
+        "minQuestionsAnswered": 2
+      },
+      "rewards": {
+        "experience": 150,
+        "money": 2000,
+        "skillPoints": 2
+      }
+    },
+    {
+      "id": "quest_16",
+      "name": "均线策略编写",
+      "type": "coding",
+      "description": "编写第一个量化策略：均线金叉死叉",
+      "difficulty": 3,
+      "unlockCondition": "quest_15",
+      "unlocks": ["quest_17"],
+      "mentor": {
+        "intro": "理论说完了，动手写代码。第一个策略就写最经典的——均线金叉死叉策略。\n\n逻辑很简单：短期均线上穿长期均线，买入；短期均线下穿长期均线，卖出。\n\n给你个编辑器，把策略写出来。写不出来可以叫AI助手帮忙，但得自己理解每行代码。",
+        "outro": "第一个策略写出来了！不管赚不赚钱，你已经是个策略师了。继续！"
+      },
+      "taskConfig": {
+        "language": "python",
+        "template": "# 均线金叉死叉策略\n# 参数：短期均线周期=5，长期均线周期=20\n\ndef init(context):\n    # 设置策略参数\n    context.short_period = 5\n    context.long_period = 20\n\ndef handle_bar(context, bar_dict):\n    # 获取历史价格\n    prices = history(context.long_period)\n    \n    # 计算均线\n    short_ma = mean(prices[-context.short_period:])\n    long_ma = mean(prices[-context.long_period:])\n    \n    # 交易逻辑\n    # TODO: 补充金叉买入、死叉卖出的逻辑\n    pass",
+        "testCase": {
+          "input": {"prices": [100, 101, 102, 101, 103, 104, 105, 104, 106, 107]},
+          "expectedOutput": {"short_ma": 105.0, "long_ma": 103.7}
+        }
+      },
+      "hints": [
+        "短期均线 = 最近N天的平均价",
+        "金叉：短期均线上穿长期均线",
+        "死叉：短期均线下穿长期均线"
+      ],
+      "completionCriteria": {
+        "codeRuns": true,
+        "logicCorrect": true
+      },
+      "rewards": {
+        "experience": 200,
+        "money": 3000,
+        "skillPoints": 2
+      }
+    },
+    {
+      "id": "quest_17",
+      "name": "回测基础",
+      "type": "quiz",
+      "description": "学习策略回测的基本概念和方法",
+      "difficulty": 3,
+      "unlockCondition": "quest_16",
+      "unlocks": ["quest_18"],
+      "mentor": {
+        "intro": "策略写完了，怎么知道它能不能赚钱？回测！\n\n回测就是用历史数据跑一遍策略，看看过去几年这策略能赚多少。但回测有坑——过度拟合、幸存者偏差、未来函数...一堆坑等你跳。\n\n先学学回测的基础知识。",
+        "outro": "回测基础学会了，接下来实战回测一把。"
+      },
+      "questions": [
+        {
+          "variety": "回测知识",
+          "image": "/assets/props/prop_bookshelf.png",
+          "question": "什么是回测？为什么要做回测？",
+          "keyConcepts": ["历史数据验证", "评估策略表现", "发现策略缺陷", "不能代表未来"],
+          "sampleAnswer": "回测是用历史数据模拟策略运行，评估策略在过去的表现。通过回测可以了解策略的收益、风险、最大回撤等指标，发现策略的问题。但要注意，历史表现不代表未来收益。"
+        },
+        {
+          "variety": "回测知识",
+          "image": "/assets/props/prop_bookshelf.png",
+          "question": "什么是过度拟合？如何避免？",
+          "keyConcepts": ["参数过度优化", "历史表现好但实盘差", "样本外测试", "简单策略"],
+          "sampleAnswer": "过度拟合是策略参数针对历史数据过度优化，导致历史表现很好但实盘很差。避免方法：使用样本外数据测试、保持策略简单、不要过度调整参数、使用稳健的统计指标。"
+        }
+      ],
+      "completionCriteria": {
+        "minScore": 60,
+        "minQuestionsAnswered": 2
+      },
+      "rewards": {
+        "experience": 150,
+        "money": 2000,
+        "skillPoints": 1
+      }
+    },
+    {
+      "id": "quest_18",
+      "name": "策略回测实战",
+      "type": "analysis",
+      "description": "对一个策略进行回测并分析结果",
+      "difficulty": 3,
+      "unlockCondition": "quest_17",
+      "unlocks": ["quest_19"],
+      "mentor": {
+        "intro": "光说不练假把式。给你一个策略，跑一遍回测，然后分析结果。\n\n回测结果要看哪些指标？收益率、最大回撤、夏普比率、胜率...这些数字背后代表什么？\n\n来，给你看个回测报告，写份分析。",
+        "outro": "回测分析做完了，学会看数字背后的故事。继续深造！"
+      },
+      "analysisPrompt": "分析以下策略回测结果：\n- 年化收益率：25%\n- 最大回撤：18%\n- 夏普比率：1.2\n- 胜率：55%\n- 盈亏比：1.5\n\n请评估这个策略的质量，指出优缺点，并提出改进建议。",
+      "minWords": 150,
+      "maxWords": 400,
+      "completionCriteria": {
+        "reportSubmitted": true,
+        "minScore": 60
+      },
+      "rewards": {
+        "experience": 200,
+        "money": 3000,
+        "skillPoints": 2
+      }
+    },
+    {
+      "id": "quest_19",
+      "name": "夏普比率",
+      "type": "quiz",
+      "description": "深入理解夏普比率这个核心指标",
+      "difficulty": 3,
+      "unlockCondition": "quest_18",
+      "unlocks": ["quest_20"],
+      "mentor": {
+        "intro": "夏普比率是量化策略最重要的指标之一。它衡量的是：你承担一单位风险，能换来多少收益。\n\n夏普比率高的策略，说明风险调整后的收益好。光看收益率不够，还要看波动率。\n\n来，搞懂这个指标。",
+        "outro": "夏普比率懂了，以后评估策略就有标准了。"
+      },
+      "questions": [
+        {
+          "variety": "夏普比率",
+          "image": "/assets/props/prop_bookshelf.png",
+          "question": "夏普比率怎么计算？它衡量的是什么？",
+          "keyConcepts": ["(收益率-无风险利率)/波动率", "风险调整后收益", "收益与风险的比值", "越高越好"],
+          "sampleAnswer": "夏普比率 = (策略年化收益率 - 无风险利率) / 策略波动率。它衡量的是每承担一单位风险能获得的超额收益。夏普比率越高，说明风险调整后的收益越好。一般夏普>1算不错，>2算优秀。"
+        },
+        {
+          "variety": "夏普比率",
+          "image": "/assets/props/prop_bookshelf.png",
+          "question": "为什么说光看收益率不够，要看夏普比率？",
+          "keyConcepts": ["收益伴随风险", "高收益可能是高风险换来的", "风险调整后收益更客观", "可持续性"],
+          "sampleAnswer": "高收益可能是承担高风险换来的，如果不看风险，可能会选择一个大起大落的策略，最后爆仓。夏普比率考虑了波动率，能客观评估策略的风险调整后收益，更能反映策略的可持续性。"
+        }
+      ],
+      "completionCriteria": {
+        "minScore": 60,
+        "minQuestionsAnswered": 2
+      },
+      "rewards": {
+        "experience": 150,
+        "money": 2500,
+        "skillPoints": 1
+      }
+    },
+    {
+      "id": "quest_20",
+      "name": "最大回撤",
+      "type": "quiz",
+      "description": "理解最大回撤及其风险含义",
+      "difficulty": 3,
+      "unlockCondition": "quest_19",
+      "unlocks": ["quest_21"],
+      "mentor": {
+        "intro": "最大回撤，就是从最高点跌到最低点的最大幅度。这指标关乎生死。\n\n如果你的策略最大回撤50%，意味着账户腰斩。这时候你还能坚持吗？大部分人扛不住。\n\n来，搞懂最大回撤。",
+        "outro": "最大回撤搞清楚了，这是控制风险的底线。记住，活着才能赚钱。"
+      },
+      "questions": [
+        {
+          "variety": "最大回撤",
+          "image": "/assets/props/prop_bookshelf.png",
+          "question": "什么是最大回撤？它为什么重要？",
+          "keyConcepts": ["从高点到低点的最大跌幅", "衡量最坏情况", "影响资金承受能力", "心理压力"],
+          "sampleAnswer": "最大回撤是从历史最高点到最低点的最大跌幅，代表策略可能遭遇的最坏情况。它重要因为：1）决定需要多少资金承受波动；2）过大的回撤可能导致投资者恐慌离场；3）回测时的最大回撤可能是实盘的下限。"
+        },
+        {
+          "variety": "最大回撤",
+          "image": "/assets/props/prop_bookshelf.png",
+          "question": "如果策略的最大回撤是30%，需要多少收益才能回本？",
+          "keyConcepts": ["回本需要涨43%", "跌得越深回本越难", "控制回撤很重要", "非线性关系"],
+          "sampleAnswer": "跌30%后，需要涨42.9%才能回本（1/(1-0.3)-1=0.429）。这就是为什么控制回撤这么重要——跌得越深，回本越难。跌50%要涨100%才能回本，跌80%要涨400%。"
+        }
+      ],
+      "completionCriteria": {
+        "minScore": 60,
+        "minQuestionsAnswered": 2
+      },
+      "rewards": {
+        "experience": 150,
+        "money": 2500,
+        "skillPoints": 1
+      }
+    },
+    {
+      "id": "quest_21",
+      "name": "策略优化陷阱",
+      "type": "quiz",
+      "description": "识别并避免策略优化中的常见陷阱",
+      "difficulty": 3,
+      "unlockCondition": "quest_20",
+      "unlocks": ["quest_22"],
+      "mentor": {
+        "intro": "策略优化是把双刃剑。优化得好，策略更强；优化过度，策略废了。\n\n常见的坑有：过度拟合、未来函数、幸存者偏差、数据窥探偏差...新手十个有九个栽在坑里。\n\n来，学学怎么避坑。",
+        "outro": "坑学会了，以后少走弯路。量化这条路，坑多得很，慢慢学。"
+      },
+      "questions": [
+        {
+          "variety": "策略优化",
+          "image": "/assets/props/prop_bookshelf.png",
+          "question": "什么是未来函数？为什么它会导致回测结果虚高？",
+          "keyConcepts": ["使用了未来数据", "回测作弊", "实盘无法复制", "信号泄露"],
+          "sampleAnswer": "未来函数是指在交易信号中使用了当时不可能知道的数据，比如用当天的收盘价决定当天开盘买入。这会导致回测结果虚高，因为实盘中你不可能知道当天的收盘价。这是最常见的回测作弊手段。"
+        },
+        {
+          "variety": "策略优化",
+          "image": "/assets/props/prop_bookshelf.png",
+          "question": "什么是样本外测试？为什么它很重要？",
+          "keyConcepts": ["训练集和测试集分开", "防止过度拟合", "真实评估策略表现", "模拟实盘"],
+          "sampleAnswer": "样本外测试是把数据分成训练集和测试集，在训练集上优化参数，在测试集上验证效果。这样可以检测策略是否过度拟合。如果一个策略在训练集表现很好但在测试集表现很差，说明过度拟合了。"
+        }
+      ],
+      "completionCriteria": {
+        "minScore": 60,
+        "minQuestionsAnswered": 2
+      },
+      "rewards": {
+        "experience": 180,
+        "money": 3000,
+        "skillPoints": 2
+      }
+    },
+    {
+      "id": "quest_22",
+      "name": "多因子模型入门",
+      "type": "quiz",
+      "description": "了解多因子量化模型的基本概念",
+      "difficulty": 4,
+      "unlockCondition": "quest_21",
+      "unlocks": ["quest_23"],
+      "mentor": {
+        "intro": "单因子策略太单薄，市场复杂得很。高手怎么做？多因子模型。\n\n把动量、价值、质量、波动率等因子组合起来，构建一个更稳健的策略。这就是机构的主流玩法。\n\n来，入门一下多因子。",
+        "outro": "多因子入门了，这是量化的高阶玩法。慢慢来，别急。"
+      },
+      "questions": [
+        {
+          "variety": "多因子模型",
+          "image": "/assets/props/prop_bookshelf.png",
+          "question": "什么是因子？常见的因子有哪些类型？",
+          "keyConcepts": ["影响收益的特征", "动量因子", "价值因子", "质量因子", "波动率因子"],
+          "sampleAnswer": "因子是影响资产收益的特征变量。常见类型：动量因子（涨得好的继续涨）、价值因子（低估值的涨得好）、质量因子（盈利稳定的涨得好）、波动率因子（低波动的涨得好）。每个因子都代表了市场的一种规律。"
+        },
+        {
+          "variety": "多因子模型",
+          "image": "/assets/props/prop_bookshelf.png",
+          "question": "为什么要用多因子而不是单因子？",
+          "keyConcepts": ["分散风险", "因子轮动", "更稳健", "适应不同市场"],
+          "sampleAnswer": "单因子策略在某些市场环境下可能失效，比如动量因子在震荡市表现差。多因子组合可以分散风险，当某些因子失效时，其他因子可能依然有效，整体表现更稳健。因子之间还有对冲效果，可以降低波动。"
+        }
+      ],
+      "completionCriteria": {
+        "minScore": 60,
+        "minQuestionsAnswered": 2
+      },
+      "rewards": {
+        "experience": 200,
+        "money": 3500,
+        "skillPoints": 2
+      }
+    },
+    {
+      "id": "quest_23",
+      "name": "策略组合管理",
+      "type": "analysis",
+      "description": "学习如何管理多个策略的组合",
+      "difficulty": 4,
+      "unlockCondition": "quest_22",
+      "unlocks": ["quest_24"],
+      "mentor": {
+        "intro": "你现在应该有好几个策略了。怎么管理这些策略？每个策略分配多少资金？\n\n策略组合管理是一门学问：相关性、风险预算、动态调整...做好了，1+1>2；做不好，多策略反而增加风险。\n\n来，学学组合管理。",
+        "outro": "组合管理学会了，这是资产配置的核心。你已经是一个成熟的策略师了。"
+      },
+      "analysisPrompt": "你有以下三个策略：\n- 策略A：年化收益20%，波动率15%，夏普比率1.3\n- 策略B：年化收益25%，波动率25%，夏普比率1.0\n- 策略C：年化收益15%，波动率10%，夏普比率1.5\n\n三个策略的相关性：A与B相关系数0.8，A与C相关系数-0.2，B与C相关系数0.3\n\n请设计一个组合分配方案，并解释你的思路。",
+      "minWords": 200,
+      "maxWords": 500,
+      "completionCriteria": {
+        "reportSubmitted": true,
+        "minScore": 60
+      },
+      "rewards": {
+        "experience": 250,
+        "money": 5000,
+        "skillPoints": 3
+      }
+    },
+    {
+      "id": "quest_24",
+      "name": "策略师毕业考",
+      "type": "interview",
+      "description": "老王面试考核，检验策略师阶段学习成果",
+      "difficulty": 4,
+      "unlockCondition": "quest_23",
+      "unlocks": [],
+      "isGraduation": true,
+      "mentor": {
+        "intro": "策略师阶段差不多了，来，咱聊聊。\n\n这段时间学了策略思维、回测方法、风险指标、优化陷阱、多因子模型、组合管理...你现在算是入门量化了。\n\n量化这条路很长，我也只是略懂皮毛。但基本功打好了，以后怎么走都行。\n\n来，考考你。",
+        "outroPass": "不错不错，策略师这关过了！你已经是个合格的量化交易员了。\n\n从今天起，你晋升合伙人。可以有自己的团队，管理更多资金，影响公司战略。\n\n量化这条路，你才刚上路。加油！",
+        "outroFail": "这...还得再练练。量化这东西，学无止境，慢慢来。\n\n回去把之前的任务再过一遍，不懂的可以问我。"
+      },
+      "questions": [
+        {
+          "question": "一个完整的量化策略应该包含哪些要素？",
+          "keyConcepts": ["入场条件", "出场条件", "仓位管理", "风险控制"],
+          "sampleAnswer": "完整策略包含：入场条件（什么时候买）、出场条件（什么时候卖）、仓位管理（买多少）、风险控制（止损止盈）。缺一不可。"
+        },
+        {
+          "question": "夏普比率衡量的是什么？怎么计算？",
+          "keyConcepts": ["风险调整后收益", "(收益-无风险利率)/波动率", "每单位风险的回报"],
+          "sampleAnswer": "夏普比率衡量每承担一单位风险能获得的超额收益。计算公式：(策略年化收益率 - 无风险利率) / 策略波动率。夏普>1算不错，>2算优秀。"
+        },
+        {
+          "question": "什么是最大回撤？为什么它很重要？",
+          "keyConcepts": ["最高点到最低点的最大跌幅", "最坏情况", "资金承受能力", "回本难度"],
+          "sampleAnswer": "最大回撤是从历史最高点到最低点的最大跌幅，代表策略可能遭遇的最坏情况。它重要因为决定需要多少资金承受波动，过大的回撤可能导致投资者恐慌离场。跌30%要涨43%才能回本。"
+        },
+        {
+          "question": "什么是过度拟合？如何避免？",
+          "keyConcepts": ["参数过度优化", "历史表现好但实盘差", "样本外测试", "保持策略简单"],
+          "sampleAnswer": "过度拟合是策略参数针对历史数据过度优化，导致历史表现很好但实盘很差。避免方法：使用样本外数据测试、保持策略简单、不过度调整参数、使用稳健的统计指标。"
+        },
+        {
+          "question": "为什么要在策略组合中考虑相关性？",
+          "keyConcepts": ["分散风险", "降低波动", "低相关性互补", "提高夏普比率"],
+          "sampleAnswer": "策略相关性高会导致同涨同跌，无法分散风险。选择低相关或负相关的策略组合，可以在某些策略失效时，其他策略依然有效，降低整体波动，提高夏普比率。"
+        }
+      ],
+      "completionCriteria": {
+        "minTotalScore": 60,
+        "minQuestionsAnswered": 5
+      },
+      "rewards": {
+        "experience": 350,
+        "money": 8000,
+        "skillPoints": 5,
+        "promotion": "partner"
+      }
+    }
+  ],
+  "partner": [
+    {
+      "id": "quest_25",
+      "name": "团队管理艺术",
+      "type": "quiz",
+      "description": "学习量化团队的管理与协作",
+      "difficulty": 4,
+      "unlockCondition": null,
+      "unlocks": ["quest_26"],
+      "mentor": {
+        "intro": "合伙人了，不再是单打独斗。你得学会带团队。\n\n量化团队有研究员、开发、交易员、风控...怎么让这群人配合好？怎么激励他们？怎么处理冲突？\n\n管理这事儿，比写策略还难。来，我教你几招。",
+        "outro": "团队管理入门了，接下来学点更高级的。"
+      },
+      "questions": [
+        {
+          "variety": "团队管理",
+          "image": "/assets/props/prop_bookshelf.png",
+          "question": "量化团队通常有哪些角色？各自的职责是什么？",
+          "keyConcepts": ["研究员-策略开发", "开发-系统实现", "交易员-执行监控", "风控-风险管理"],
+          "sampleAnswer": "量化团队通常有：研究员负责策略开发和模型研究，开发负责系统架构和代码实现，交易员负责日常交易执行和监控，风控负责风险监控和合规管理。好的团队需要角色明确、协作顺畅。"
+        },
+        {
+          "variety": "团队管理",
+          "image": "/assets/props/prop_bookshelf.png",
+          "question": "如何激励量化团队成员？物质激励够不够？",
+          "keyConcepts": ["绩效奖金", "成长空间", "技术氛围", "归属感"],
+          "sampleAnswer": "物质激励是基础但不够。量化人才还需要：技术成长空间、研究自由度、好的技术氛围、团队归属感。有些人追求高薪，有些人追求挑战，要因人施策。最好的激励是让他们做出能赚钱的策略。"
+        }
+      ],
+      "completionCriteria": {
+        "minScore": 60,
+        "minQuestionsAnswered": 2
+      },
+      "rewards": {
+        "experience": 300,
+        "money": 10000,
+        "skillPoints": 3
+      }
+    },
+    {
+      "id": "quest_26",
+      "name": "资金配置策略",
+      "type": "analysis",
+      "description": "学习大资金的配置与风险管理",
+      "difficulty": 4,
+      "unlockCondition": "quest_25",
+      "unlocks": ["quest_27"],
+      "mentor": {
+        "intro": "小资金和大资金是两回事。10万和1个亿，玩法完全不同。\n\n大资金要考虑：市场容量、冲击成本、流动性风险、监管限制...不是有钱就能任性。\n\n来，给你一个资金配置的场景，你给个方案。",
+        "outro": "资金配置学会了，这是合伙人的核心本事。"
+      },
+      "analysisPrompt": "你现在管理一个10亿的量化基金，需要配置到以下策略中：\n- 高频策略：预期收益30%，容量5000万，夏普比率2.5\n- CTA策略：预期收益20%，容量3亿，夏普比率1.5\n- 市场中性：预期收益12%，容量5亿，夏普比率2.0\n- 期权策略：预期收益25%，容量1亿，夏普比率1.8\n\n请设计一个资金配置方案，说明你的思路和理由。",
+      "minWords": 200,
+      "maxWords": 500,
+      "completionCriteria": {
+        "reportSubmitted": true,
+        "minScore": 60
+      },
+      "rewards": {
+        "experience": 350,
+        "money": 15000,
+        "skillPoints": 4
+      }
+    },
+    {
+      "id": "quest_27",
+      "name": "风险预算管理",
+      "type": "quiz",
+      "description": "学习机构级风险管理框架",
+      "difficulty": 4,
+      "unlockCondition": "quest_26",
+      "unlocks": ["quest_28"],
+      "mentor": {
+        "intro": "机构的风控，不是设个止损就完事了。要有风险预算、风险限额、压力测试、应急预案...\n\n这玩意儿做好了，金融危机也能扛过去；做不好，牛市也能亏光。\n\n来，学学机构级风控。",
+        "outro": "风险预算懂了，这是保命的底子。"
+      },
+      "questions": [
+        {
+          "variety": "风险管理",
+          "image": "/assets/props/prop_bookshelf.png",
+          "question": "什么是风险预算？如何给不同策略分配风险预算？",
+          "keyConcepts": ["总风险敞口", "策略风险限额", "VaR分配", "风险调整后收益"],
+          "sampleAnswer": "风险预算是把总风险敞口分配给不同策略的过程。首先要确定整体可承受的风险（如VaR），然后根据策略的夏普比率、相关性、容量等因素分配风险预算。高夏普、低相关的策略可以分配更多风险预算。核心是：每单位风险用在最有效的地方。"
+        },
+        {
+          "variety": "风险管理",
+          "image": "/assets/props/prop_bookshelf.png",
+          "question": "什么是压力测试？为什么它比常规风控更重要？",
+          "keyConcepts": ["极端场景模拟", "黑天鹅事件", "历史危机复盘", "尾部风险"],
+          "sampleAnswer": "压力测试是模拟极端市场场景下组合的表现，如金融危机、闪崩、黑天鹅事件。常规风控假设市场正常运行，但真正的风险来自极端情况。2008年金融危机、2020年美股熔断，很多机构就是倒在压力测试没做好。活下来的都是压力测试做得好的。"
+        }
+      ],
+      "completionCriteria": {
+        "minScore": 60,
+        "minQuestionsAnswered": 2
+      },
+      "rewards": {
+        "experience": 300,
+        "money": 12000,
+        "skillPoints": 3
+      }
+    },
+    {
+      "id": "quest_28",
+      "name": "策略传承",
+      "type": "coding",
+      "description": "编写可传承的标准化策略框架",
+      "difficulty": 4,
+      "unlockCondition": "quest_27",
+      "unlocks": ["quest_29"],
+      "mentor": {
+        "intro": "你写的策略，别人能接手吗？你能接手别人的策略吗？\n\n策略传承是合伙人的必修课。代码要规范、文档要完整、逻辑要清晰，后来人一看就懂。\n\n来，写一个标准的策略框架，让后人能看懂、能维护、能扩展。",
+        "outro": "策略框架写好了，这是留给后来人的财富。"
+      },
+      "taskConfig": {
+        "language": "python",
+        "template": "# 策略名称：xxx\n# 作者：xxx\n# 日期：xxx\n# 策略描述：xxx\n# 参数说明：xxx\n# 风险提示：xxx\n\nclass MyStrategy:\n    \"\"\"\n    策略说明：\n    - 入场条件：xxx\n    - 出场条件：xxx\n    - 仓位管理：xxx\n    - 风险控制：xxx\n    \"\"\"\n    \n    def __init__(self, params):\n        # 初始化参数\n        pass\n    \n    def on_bar(self, bar):\n        # K线处理逻辑\n        pass\n    \n    def on_tick(self, tick):\n        # Tick处理逻辑\n        pass\n    \n    def on_order(self, order):\n        # 订单回报处理\n        pass\n    \n    def on_trade(self, trade):\n        # 成交回报处理\n        pass",
+        "requirements": ["完整的策略文档", "清晰的参数说明", "规范的代码结构", "完整的风险控制逻辑"]
+      },
+      "hints": [
+        "策略说明要写清楚入场出场条件",
+        "参数要有默认值和范围限制",
+        "每个函数都要有注释",
+        "风险控制逻辑必不可少"
+      ],
+      "completionCriteria": {
+        "codeRuns": true,
+        "documentComplete": true
+      },
+      "rewards": {
+        "experience": 400,
+        "money": 20000,
+        "skillPoints": 5
+      }
+    },
+    {
+      "id": "quest_29",
+      "name": "业绩归因",
+      "type": "analysis",
+      "description": "学习如何分析业绩来源",
+      "difficulty": 4,
+      "unlockCondition": "quest_28",
+      "unlocks": ["quest_30"],
+      "mentor": {
+        "intro": "赚了钱，你知道是怎么赚的吗？亏了钱，你知道是怎么亏的吗？\n\n业绩归因就是要搞清楚：收益来自哪里——是选股能力强？择时能力强？还是承担的风险多？\n\n来，给你一份业绩报告，分析一下。",
+        "outro": "业绩归因学会了，以后就知道钱是怎么赚的、怎么亏的。"
+      },
+      "analysisPrompt": "某量化基金年度业绩报告：\n- 总收益：35%\n- 基准收益（沪深300）：15%\n- 超额收益：20%\n\n业绩分解：\n- 选股贡献：+12%\n- 择时贡献：+5%\n- 行业配置：+3%\n- 交易成本：-2%\n- 其他：+2%\n\n请分析这份报告，指出策略的优势和劣势，并提出改进建议。",
+      "minWords": 250,
+      "maxWords": 600,
+      "completionCriteria": {
+        "reportSubmitted": true,
+        "minScore": 60
+      },
+      "rewards": {
+        "experience": 350,
+        "money": 15000,
+        "skillPoints": 4
+      }
+    },
+    {
+      "id": "quest_30",
+      "name": "商业谈判",
+      "type": "quiz",
+      "description": "学习量化业务中的商业谈判技巧",
+      "difficulty": 3,
+      "unlockCondition": "quest_29",
+      "unlocks": ["quest_31"],
+      "mentor": {
+        "intro": "合伙人要谈生意：跟LP募资、跟券商谈费率、跟交易所谈接口、跟技术供应商谈合作...\n\n谈判这事儿，有套路。不是光靠嘴，要懂对方诉求、准备筹码、懂得妥协。\n\n来，学学商业谈判的门道。",
+        "outro": "谈判技巧学会了，以后谈生意不吃亏。"
+      },
+      "questions": [
+        {
+          "variety": "商业谈判",
+          "image": "/assets/props/prop_bookshelf.png",
+          "question": "跟LP募资时，对方最关心什么？该怎么应对？",
+          "keyConcepts": ["历史业绩", "风控能力", "团队稳定性", "策略可持续性"],
+          "sampleAnswer": "LP最关心：1）历史业绩和回撤；2）风控能力和极端情况应对；3）团队稳定性和激励机制；4）策略的可持续性和容量。应对时要诚实透明，不夸大收益，重点展示风控体系和团队实力。最重要的是让LP相信你能持续赚钱、不会爆仓。"
+        },
+        {
+          "variety": "商业谈判",
+          "image": "/assets/props/prop_bookshelf.png",
+          "question": "如何跟券商谈降低交易费率？有哪些筹码可以用？",
+          "keyConcepts": ["交易量", "换手率", "竞争对手报价", "长期合作"],
+          "sampleAnswer": "谈判筹码：1）承诺年交易量；2）展示历史交易数据证明高频交易需求；3）拿竞争对手的费率报价作为参照；4）承诺长期合作和增量资金。核心是让券商觉得给你低费率是划算的，交易量够大、合作够久、还有增长空间。"
+        }
+      ],
+      "completionCriteria": {
+        "minScore": 60,
+        "minQuestionsAnswered": 2
+      },
+      "rewards": {
+        "experience": 300,
+        "money": 12000,
+        "skillPoints": 3
+      }
+    },
+    {
+      "id": "quest_31",
+      "name": "合规与监管",
+      "type": "quiz",
+      "description": "了解量化交易的合规要求",
+      "difficulty": 3,
+      "unlockCondition": "quest_30",
+      "unlocks": ["quest_32"],
+      "mentor": {
+        "intro": "量化不是法外之地。合规这事儿，轻则罚款，重则关门。\n\n内幕交易、市场操纵、公平交易、信息披露...红线不能碰。合规部门是干嘛的？就是让你不坐牢的。\n\n来，学学合规要求。",
+        "outro": "合规知识懂了，以后做生意不会踩红线。"
+      },
+      "questions": [
+        {
+          "variety": "合规监管",
+          "image": "/assets/props/prop_bookshelf.png",
+          "question": "量化交易中哪些行为可能构成市场操纵？如何避免？",
+          "keyConcepts": ["幌骗交易", "分层挂单", "拉高出货", "合规审查"],
+          "sampleAnswer": "可能构成市场操纵的行为：幌骗交易（挂单后快速撤单制造虚假需求）、分层挂单操纵价格、拉高出货等。避免方法：建立交易行为合规审查机制、设置合理的挂单撤单比例限制、避免在短时间内大量买卖同一品种、保留完整交易记录备查。"
+        },
+        {
+          "variety": "合规监管",
+          "image": "/assets/props/prop_bookshelf.png",
+          "question": "什么是公平交易原则？量化基金如何确保公平交易？",
+          "keyConcepts": ["所有客户公平对待", "交易分配公平", "价格公平", "时间优先原则"],
+          "sampleAnswer": "公平交易原则要求对所有客户一视同仁，不得偏袒。量化基金确保公平交易的方法：统一执行价格（所有账户按同一价格成交）、按比例分配（多账户同策略按资金比例分配）、时间优先（先到先得）、建立防火墙防止利益输送。监管会定期检查公平交易记录。"
+        }
+      ],
+      "completionCriteria": {
+        "minScore": 60,
+        "minQuestionsAnswered": 2
+      },
+      "rewards": {
+        "experience": 300,
+        "money": 10000,
+        "skillPoints": 3
+      }
+    },
+    {
+      "id": "quest_32",
+      "name": "技术架构决策",
+      "type": "analysis",
+      "description": "为量化团队设计技术架构",
+      "difficulty": 5,
+      "unlockCondition": "quest_31",
+      "unlocks": ["quest_33"],
+      "mentor": {
+        "intro": "量化团队的技术架构，决定了你能跑多快、多稳。\n\n数据怎么存？策略怎么部署？风控怎么嵌入？灾备怎么做？这些都是CTO级别的问题，但作为合伙人，你得懂。\n\n来，设计一套技术架构方案。",
+        "outro": "架构设计完了，这是量化团队的骨架。"
+      },
+      "analysisPrompt": "为一家中型量化私募设计技术架构，要求支持以下功能：\n- 日级别数据更新（全市场期货、股票）\n- 多策略并行运行（约20个策略）\n- 实时风控监控\n- 策略回测和研究平台\n- 多账户管理\n\n请设计架构图和各模块的选型方案，并说明理由。考虑成本、可扩展性、稳定性等因素。",
+      "minWords": 300,
+      "maxWords": 800,
+      "completionCriteria": {
+        "reportSubmitted": true,
+        "minScore": 60
+      },
+      "rewards": {
+        "experience": 450,
+        "money": 25000,
+        "skillPoints": 6
+      }
+    },
+    {
+      "id": "quest_33",
+      "name": "人才培养",
+      "type": "quiz",
+      "description": "学习如何培养量化人才",
+      "difficulty": 4,
+      "unlockCondition": "quest_32",
+      "unlocks": ["quest_34"],
+      "mentor": {
+        "intro": "你现在就是老王当年带你的角色了。怎么培养新人？\n\n量化人才难招、难留、难培养。招来了怎么用？怎么让他们成长？怎么防止他们跳槽？\n\n来，学学人才培养。",
+        "outro": "人才培养学会了，你的团队才能持续壮大。"
+      },
+      "questions": [
+        {
+          "variety": "人才培养",
+          "image": "/assets/props/prop_bookshelf.png",
+          "question": "量化新人应该怎么培养？是直接上项目还是先培训？",
+          "keyConcepts": ["基础培训", "导师制", "小项目练手", "逐步放权"],
+          "sampleAnswer": "新人培养建议：1）先进行1-2周基础培训（市场知识、策略框架、风控规范）；2）分配导师一对一辅导；3）从小项目开始练手（数据清洗、指标计算）；4）逐步放权到独立负责子模块；5）定期Code Review和策略评审。核心是：循序渐进、及时反馈、允许犯错但不能爆仓。"
+        },
+        {
+          "variety": "人才培养",
+          "image": "/assets/props/prop_bookshelf.png",
+          "question": "如何留住核心量化人才？高薪够不够？",
+          "keyConcepts": ["有竞争力的薪酬", "股权激励", "成长空间", "研究自由度"],
+          "sampleAnswer": "高薪是必要条件但不够。留住核心人才需要：1）有竞争力的薪酬+业绩提成+股权激励；2）足够的研究自由度和技术成长空间；3）参与决策的机会和尊重；4）好的团队氛围和文化认同。最关键的是让他们做出能赚钱的策略，那种成就感是留人的核心。"
+        }
+      ],
+      "completionCriteria": {
+        "minScore": 60,
+        "minQuestionsAnswered": 2
+      },
+      "rewards": {
+        "experience": 350,
+        "money": 15000,
+        "skillPoints": 4
+      }
+    },
+    {
+      "id": "quest_34",
+      "name": "合伙人毕业考",
+      "type": "interview",
+      "description": "老王终极考核，完成量化之路",
+      "difficulty": 5,
+      "unlockCondition": "quest_33",
+      "unlocks": [],
+      "isGraduation": true,
+      "mentor": {
+        "intro": "最后的考核了。你已经学会了量化交易的方方面面：从学徒时期的基础知识，到交易员阶段的技术分析，到策略师阶段的策略开发，再到合伙人阶段的管理运营。\n\n现在，我要考考你。这不是考试，是交心。看看你是不是真的准备好了，去开创自己的事业。\n\n准备好了吗？",
+        "outroPass": "恭喜你，合伙人考核通过！\n\n你已经完全出师了。从今天起，你不再是我的学徒，是我的合伙人、我的朋友。\n\n量化这条路，没有终点。技术在变、市场在变、人在变，唯一不变的是：永远保持学习的心态，永远敬畏市场，永远控制风险。\n\n去吧，去创造属于你的传奇！\n\n——老王",
+        "outroFail": "还差点火候。别灰心，合伙人的要求本来就高。\n\n回去把之前的内容再消化消化，什么时候你觉得心里踏实了，什么时候再来找我。"
+      },
+      "questions": [
+        {
+          "question": "回顾你从学徒到合伙人的成长历程，你觉得最重要的三件事是什么？",
+          "keyConcepts": ["基础知识", "实战经验", "风险意识", "持续学习"],
+          "sampleAnswer": "最重要的三件事：1）扎实的基础知识——理解市场、理解风险；2）丰富的实战经验——纸上得来终觉浅，真金白银交易过才知道深浅；3）敬畏市场的心态——永远不要觉得自己能预测市场，风控第一，活着才能赚钱。"
+        },
+        {
+          "question": "如果你现在管理一个量化团队，你会如何分配资金和风险？",
+          "keyConcepts": ["风险预算", "策略多样性", "流动性管理", "压力测试"],
+          "sampleAnswer": "资金和风险分配：1）制定总风险预算（如VaR不超过5%）；2）多元化策略配置（趋势、套利、高频等）；3）根据策略夏普比率和相关性分配风险；4）预留流动性应对赎回；5）定期压力测试确保极端情况下不会爆仓。核心是：分散风险、控制回撤、保持流动性。"
+        },
+        {
+          "question": "当市场发生极端情况（如金融危机）时，你该怎么应对？",
+          "keyConcepts": ["预先准备", "快速反应", "控制损失", "保持冷静"],
+          "sampleAnswer": "极端情况应对：1）事先准备好应急预案和止损机制；2）快速评估持仓风险，果断减仓或清仓；3）检查所有策略的风控逻辑是否触发；4）保持冷静，不要恐慌性操作；5）记录经验教训，更新风控模型。记住：金融危机时活下来最重要，机会以后有的是。"
+        },
+        {
+          "question": "作为合伙人，你认为量化交易最大的风险是什么？如何管理？",
+          "keyConcepts": ["模型失效", "过度拟合", "黑天鹅事件", "人性弱点"],
+          "sampleAnswer": "最大的风险是模型失效+过度自信。历史数据训练的策略可能在未来失效，而成功带来的自信可能让人忽视风险。管理方法：1）保持怀疑，定期验证策略有效性；2）样本外测试，避免过度拟合；3）设置严格的止损和风控；4）分散策略，不把鸡蛋放一个篮子；5）保持谦卑，永远敬畏市场。"
+        },
+        {
+          "question": "你想对未来加入这个行业的新人说些什么？",
+          "keyConcepts": ["热爱学习", "敬畏市场", "控制风险", "长期主义"],
+          "sampleAnswer": "对新人的话：量化交易不是一夜暴富的捷径，而是一条需要长期耕耘的路。保持学习——技术、市场、人性都在变；敬畏市场——没有人能预测未来，只能管理风险；控制情绪——贪婪和恐惧是最大的敌人；坚持长期——短期靠运气，长期靠实力。最重要的：享受这个过程，而不仅仅是结果。"
+        }
+      ],
+      "completionCriteria": {
+        "minTotalScore": 70,
+        "minQuestionsAnswered": 5
+      },
+      "rewards": {
+        "experience": 1000,
+        "money": 50000,
+        "skillPoints": 10,
+        "title": "量化大师",
+        "achievement": "完成全部主线任务"
+      }
+    }
+  ]
+}

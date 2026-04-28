@@ -1,0 +1,74 @@
+[
+  {
+    "id": "npc_lao_wang",
+    "name": "老王",
+    "role": "mentor",
+    "trustworthiness": 0.9,
+    "bias": null,
+    "description": "你的导师，总体可靠，但偶尔也会看走眼",
+    "unlockStage": "apprentice"
+  },
+  {
+    "id": "npc_da_v",
+    "name": "大V哥",
+    "role": "influencer",
+    "trustworthiness": 0.2,
+    "bias": "pump_and_dump",
+    "description": "社交媒体大V，经常推荐'内幕消息'，实为割韭菜",
+    "unlockStage": "trader"
+  },
+  {
+    "id": "npc_lao_zhang",
+    "name": "老张",
+    "role": "peer",
+    "trustworthiness": 0.5,
+    "bias": "survivor_bias",
+    "description": "同期交易员，运气好赚过几把，开始飘了",
+    "unlockStage": "trader"
+  },
+  {
+    "id": "npc_scammer",
+    "name": "大师",
+    "role": "scammer",
+    "trustworthiness": 0.05,
+    "bias": "scam",
+    "description": "收费带单'大师'，前几单准，后面全亏",
+    "unlockStage": "strategist"
+  },
+  {
+    "id": "npc_caution_guy",
+    "name": "保守派",
+    "role": "peer",
+    "trustworthiness": 0.6,
+    "bias": "overcautious",
+    "description": "风险厌恶型交易员，宁可错过也不做错",
+    "unlockStage": "trader"
+  },
+  {
+    "id": "npc_gambler",
+    "name": "赌徒",
+    "role": "peer",
+    "trustworthiness": 0.15,
+    "bias": "revenge",
+    "description": "亏了就加大仓位，永远在翻本的路上",
+    "unlockStage": "trader"
+  },
+  {
+    "id": "npc_exchange_staff",
+    "name": "交易所业务员",
+    "role": "official",
+    "trustworthiness": 0.7,
+    "bias": null,
+    "description": "交易所工作人员，了解规则但说话只说一半",
+    "unlockStage": "apprentice"
+  },
+  {
+    "id": "npc_broker",
+    "name": "期货公司客户经理",
+    "role": "broker",
+    "trustworthiness": 0.4,
+    "bias": "pump_and_dump",
+    "description": "想让你多交易赚手续费，推荐品种时不靠谱",
+    "unlockStage": "apprentice"
+  }
+]

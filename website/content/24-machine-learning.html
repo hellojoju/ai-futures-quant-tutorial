@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>机器学习应用 - AI + 期货量化交易教程</title>
+  <meta name="description" content="学习期货量化交易 机器学习应用 的完整教程">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+  <style>
+    :root {
+      --primary: #D97706;
+      --secondary: #059669;
+      --bg: #ffffff;
+      --bg-dark: #1f2937;
+      --text: #1f2937;
+      --text-dark: #f3f4f6;
+      --border: #e5e7eb;
+      --border-dark: #374151;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: var(--bg-dark);
+        --text: var(--text-dark);
+        --border: var(--border-dark);
+      }
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 1rem; }
+
+    nav {
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    nav .container {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      height: 64px;
+    }
+
+    nav a { text-decoration: none; color: var(--text); }
+    nav a:hover { color: var(--primary); }
+
+    .nav-links { display: flex; gap: 1.5rem; list-style: none; }
+    .nav-links a { font-weight: 500; }
+    .nav-links a.active { color: var(--primary); }
+
+    main { padding: 2rem 0; min-height: calc(100vh - 200px); }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+      font-size: 0.875rem;
+      font-weight: 500;
+    }
+
+    .badge-beginner { background: #dcfce7; color: #166534; }
+    .badge-intermediate { background: #fef3c7; color: #92400e; }
+    .badge-advanced { background: #fee2e2; color: #991b1b; }
+
+    .breadcrumb {
+      margin-bottom: 1rem;
+      font-size: 0.875rem;
+      color: #6b7280;
+    }
+
+    .breadcrumb a { color: var(--primary); text-decoration: none; }
+    .breadcrumb a:hover { text-decoration: underline; }
+
+    .meta {
+      margin-bottom: 1.5rem;
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .content {
+      max-width: 800px;
+    }
+
+    .content h1 { font-size: 2rem; margin-bottom: 1rem; color: var(--text); }
+    .content h2 { font-size: 1.5rem; margin-top: 2rem; margin-bottom: 1rem; color: var(--primary); border-bottom: 2px solid var(--primary); padding-bottom: 0.5rem; }
+    .content h3 { font-size: 1.25rem; margin-top: 1.5rem; margin-bottom: 0.75rem; }
+    .content h4 { font-size: 1.1rem; margin-top: 1.25rem; margin-bottom: 0.5rem; }
+
+    .content p { margin-bottom: 1rem; }
+
+    .content ul, .content ol { margin-bottom: 1rem; padding-left: 1.5rem; }
+    .content li { margin-bottom: 0.5rem; }
+
+    .content pre {
+      background: #1f2937;
+      color: #f3f4f6;
+      padding: 1rem;
+      border-radius: 0.5rem;
+      overflow-x: auto;
+      margin-bottom: 1rem;
+    }
+
+    .content code {
+      font-family: 'Monaco', 'Menlo', monospace;
+      font-size: 0.9rem;
+    }
+
+    .content :not(pre) > code {
+      background: #f3f4f6;
+      padding: 0.2rem 0.4rem;
+      border-radius: 0.25rem;
+      color: var(--primary);
+    }
+
+    .content blockquote {
+      border-left: 4px solid var(--primary);
+      padding-left: 1rem;
+      margin: 1rem 0;
+      color: #6b7280;
+      background: #f9fafb;
+      padding: 1rem;
+      border-radius: 0 0.5rem 0.5rem 0;
+    }
+
+    .content table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 1rem;
+    }
+
+    .content th, .content td {
+      border: 1px solid var(--border);
+      padding: 0.75rem;
+      text-align: left;
+    }
+
+    .content th {
+      background: #f9fafb;
+      font-weight: 600;
+    }
+
+    .content a { color: var(--primary); text-decoration: none; }
+    .content a:hover { text-decoration: underline; }
+
+    .content hr {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 2rem 0;
+    }
+
+    /* 布局 */
+    .layout-wrapper {
+      display: flex;
+      gap: 2rem;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .sidebar-toc {
+      width: 260px;
+      flex-shrink: 0;
+      position: sticky;
+      top: 80px;
+      height: calc(100vh - 100px);
+      overflow-y: auto;
+      padding-right: 1rem;
+    }
+
+    .sidebar-toc-inner {
+      background: #f9fafb;
+      padding: 1rem;
+      border-radius: 0.5rem;
+    }
+
+    .sidebar-toc h3 {
+      font-size: 1rem;
+      margin-bottom: 0.75rem;
+      color: var(--text);
+    }
+
+    .toc-list {
+      list-style: none;
+      padding: 0;
+    }
+
+    .toc-item {
+      margin-bottom: 0.5rem;
+    }
+
+    .toc-item a {
+      color: #6b7280;
+      text-decoration: none;
+      font-size: 0.875rem;
+    }
+
+    .toc-item a:hover {
+      color: var(--primary);
+    }
+
+    .toc-h3 { padding-left: 1rem; }
+    .toc-h4 { padding-left: 2rem; }
+
+    .main-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    /* 导航按钮 */
+    .nav-buttons {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 3rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .nav-buttons a {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.75rem 1.5rem;
+      background: var(--primary);
+      color: white;
+      border-radius: 0.5rem;
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .nav-buttons a:hover { background: #b45309; }
+
+    /* 响应式设计 */
+    @media (max-width: 1024px) {
+      .sidebar-toc {
+        display: none;
+      }
+    }
+
+    @media (max-width: 768px) {
+      nav .container {
+        flex-direction: column;
+        height: auto;
+        padding: 1rem;
+      }
+
+      .nav-links {
+        margin-top: 1rem;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+
+      .content h1 { font-size: 1.5rem; }
+      .content h2 { font-size: 1.25rem; }
+    }
+
+    /* Mermaid 图表 */
+    .mermaid {
+      background: #f9fafb;
+      padding: 1rem;
+      border-radius: 0.5rem;
+      margin-bottom: 1rem;
+      text-align: center;
+    }
+
+    footer {
+      background: #1f2937;
+      color: #f3f4f6;
+      padding: 2rem 0;
+      margin-top: 4rem;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="container">
+      <a href="/index.html" style="font-weight: bold; font-size: 1.25rem;">AI + 期货量化交易教程</a>
+      <ul class="nav-links">
+        <li><a href="/index.html">首页</a></li>
+        <li><a href="/content/modules.html">教程目录</a></li>
+        <li><a href="/content/appendix-varieties.html">品种速查</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main>
+    <div class="container">
+      
+      <div class="layout-wrapper">
+        
+      <aside class="sidebar-toc">
+        <div class="sidebar-toc-inner">
+          <h3>📑 目录</h3>
+          <ul class="toc-list"><li class="toc-item toc-h2"><a href="#机器学习是什么">机器学习是什么？</a></li><li class="toc-item toc-h2"><a href="#一-机器学习基础">一、机器学习基础</a></li><li class="toc-item toc-h3"><a href="#机器学习类型">机器学习类型</a></li><li class="toc-item toc-h3"><a href="#常用算法">常用算法</a></li><li class="toc-item toc-h3"><a href="#python机器学习库">Python机器学习库</a></li><li class="toc-item toc-h2"><a href="#二-预测价格方向">二、预测价格方向</a></li><li class="toc-item toc-h3"><a href="#问题定义">问题定义</a></li><li class="toc-item toc-h3"><a href="#数据准备">数据准备</a></li><li class="toc-item toc-h2"><a href="#三-特征工程">三、特征工程</a></li><li class="toc-item toc-h3"><a href="#什么是特征工程">什么是特征工程？</a></li><li class="toc-item toc-h3"><a href="#常用特征类型">常用特征类型</a></li><li class="toc-item toc-h3"><a href="#特征选择">特征选择</a></li><li class="toc-item toc-h2"><a href="#四-模型评估">四、模型评估</a></li><li class="toc-item toc-h3"><a href="#评估指标">评估指标</a></li><li class="toc-item toc-h3"><a href="#过拟合检测">过拟合检测</a></li><li class="toc-item toc-h2"><a href="#五-机器学习策略">五、机器学习策略</a></li><li class="toc-item toc-h3"><a href="#生成交易信号">生成交易信号</a></li><li class="toc-item toc-h3"><a href="#策略回测">策略回测</a></li><li class="toc-item toc-h2"><a href="#六-注意事项">六、注意事项</a></li><li class="toc-item toc-h3"><a href="#机器学习的陷阱">机器学习的陷阱</a></li><li class="toc-item toc-h3"><a href="#避免陷阱的方法">避免陷阱的方法</a></li><li class="toc-item toc-h2"><a href="#try-it-now">🎯 Try It Now</a></li><li class="toc-item toc-h3"><a href="#练习-1-训练简单模型">练习 1：训练简单模型</a></li><li class="toc-item toc-h3"><a href="#练习-2-理解特征重要性">练习 2：理解特征重要性</a></li><li class="toc-item toc-h3"><a href="#练习-3-用ai优化模型">练习 3：用AI优化模型</a></li><li class="toc-item toc-h2"><a href="#常见问题">常见问题</a></li><li class="toc-item toc-h3"><a href="#q-机器学习模型准确率多少算好">Q: 机器学习模型准确率多少算好？</a></li><li class="toc-item toc-h3"><a href="#q-我不懂机器学习怎么办">Q: 我不懂机器学习怎么办？</a></li><li class="toc-item toc-h3"><a href="#q-机器学习策略一定比传统策略好吗">Q: 机器学习策略一定比传统策略好吗？</a></li><li class="toc-item toc-h2"><a href="#下一章预告">下一章预告</a></li></ul>
+        </div>
+      </aside>
+    
+        <div class="main-content">
+          <article>
+            <nav class="breadcrumb">
+              <a href="/index.html">首页</a> / <a href="/content/modules.html">教程</a> / 机器学习应用
+            </nav>
+
+            <div class="meta">
+              <span class="badge badge-advanced">
+                🔴 高级
+              </span>
+            </div>
+
+            <div class="content">
+              <blockquote>🔴 <strong>高级</strong> | ⏱ 120 分钟</blockquote>
+<strong>你将学会：</strong> 理解机器学习在量化中的应用，学会用AI预测价格方向，了解特征工程方法。
+<h1>机器学习应用</h1>
+<h2 id="机器学习是什么">机器学习是什么？</h2>
+<pre><code class="language-">传统策略：
+人设计规则 → 程序执行规则
+
+机器学习策略：
+程序从数据中学习规则 → 自动执行规则
+
+例子：
+传统：如果价格 &gt; 均线，则买入（人定义的规则）
+机器学习：根据历史数据，学习什么条件下买入更可能盈利
+</code></pre>
+<h2 id="一-机器学习基础">一、机器学习基础</h2>
+<h3 id="机器学习类型">机器学习类型</h3>
+<table>
+<thead>
+<tr>
+<th>类型</th>
+<th>说明</th>
+<th>应用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>监督学习</strong></td>
+<td>有标签的学习</td>
+<td>价格预测（涨/跌）</td>
+</tr>
+<tr>
+<td><strong>无监督学习</strong></td>
+<td>无标签的学习</td>
+<td>市场状态分类</td>
+</tr>
+<tr>
+<td><strong>强化学习</strong></td>
+<td>通过奖励学习</td>
+<td>交易策略优化</td>
+</tr>
+</tbody>
+</table>
+<h3 id="常用算法">常用算法</h3>
+<pre><code class="language-">分类问题（预测涨跌）：
+- 逻辑回归
+- 决策树
+- 随机森林
+- 支持向量机（SVM）
+- 神经网络
+
+回归问题（预测价格）：
+- 线性回归
+- 随机森林回归
+- 神经网络回归
+</code></pre>
+<h3 id="python机器学习库">Python机器学习库</h3>
+<pre><code class="language-python">&quot;&quot;&quot;
+常用机器学习库
+&quot;&quot;&quot;
+
+# 安装
+# pip install scikit-learn
+# pip install pandas numpy
+
+import numpy as np
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.metrics import accuracy_score, classification_report
+</code></pre>
+<h2 id="二-预测价格方向">二、预测价格方向</h2>
+<h3 id="问题定义">问题定义</h3>
+<pre><code class="language-">目标：预测明日价格涨跌
+
+特征（输入）：
+- 今日收盘价
+- 过去5日收益率
+- 过去20日收益率
+- 成交量变化
+- 均线偏离度
+
+标签（输出）：
+- 1：明日上涨
+- 0：明天下跌
+</code></pre>
+<h3 id="数据准备">数据准备</h3>
+<pre><code class="language-python">&quot;&quot;&quot;
+机器学习预测价格方向
+文件：ml_prediction.py
+&quot;&quot;&quot;
+
+import numpy as np
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.metrics import accuracy_score, classification_report
+
+class PriceDirectionPredictor:
+    &quot;&quot;&quot;价格方向预测器&quot;&quot;&quot;
+    
+    def __init__(self):
+        self.model = None
+        self.features = None
+    
+    def prepare_features(self, df):
+        &quot;&quot;&quot;
+        准备特征
+        
+        参数：
+        - df: 包含OHLCV的数据
+        
+        返回：
+        - 特征DataFrame
+        &quot;&quot;&quot;
+        features = pd.DataFrame()
+        
+        # 价格特征
+        features[&#039;收益率_1日&#039;] = df[&#039;收盘价&#039;].pct_change(1)
+        features[&#039;收益率_5日&#039;] = df[&#039;收盘价&#039;].pct_change(5)
+        features[&#039;收益率_20日&#039;] = df[&#039;收盘价&#039;].pct_change(20)
+        
+        # 均线偏离
+        features[&#039;MA5&#039;] = df[&#039;收盘价&#039;].rolling(5).mean()
+        features[&#039;MA20&#039;] = df[&#039;收盘价&#039;].rolling(20).mean()
+        features[&#039;偏离MA5&#039;] = (df[&#039;收盘价&#039;] - features[&#039;MA5&#039;]) / features[&#039;MA5&#039;]
+        features[&#039;偏离MA20&#039;] = (df[&#039;收盘价&#039;] - features[&#039;MA20&#039;]) / features[&#039;MA20&#039;]
+        
+        # 波动率
+        features[&#039;波动率_5日&#039;] = df[&#039;收盘价&#039;].pct_change().rolling(5).std()
+        features[&#039;波动率_20日&#039;] = df[&#039;收盘价&#039;].pct_change().rolling(20).std()
+        
+        # 成交量
+        features[&#039;成交量变化&#039;] = df[&#039;成交量&#039;].pct_change()
+        features[&#039;成交量MA5&#039;] = df[&#039;成交量&#039;].rolling(5).mean()
+        features[&#039;成交量比&#039;] = df[&#039;成交量&#039;] / features[&#039;成交量MA5&#039;]
+        
+        # 技术指标
+        features[&#039;RSI&#039;] = self._calculate_rsi(df[&#039;收盘价&#039;], 14)
+        
+        # 布林带
+        features[&#039;布林带上轨&#039;] = features[&#039;MA20&#039;] + 2 * df[&#039;收盘价&#039;].rolling(20).std()
+        features[&#039;布林带下轨&#039;] = features[&#039;MA20&#039;] - 2 * df[&#039;收盘价&#039;].rolling(20).std()
+        features[&#039;布林带位置&#039;] = (df[&#039;收盘价&#039;] - features[&#039;布林带下轨&#039;]) / (features[&#039;布林带上轨&#039;] - features[&#039;布林带下轨&#039;])
+        
+        return features
+    
+    def _calculate_rsi(self, prices, period=14):
+        &quot;&quot;&quot;计算RSI&quot;&quot;&quot;
+        delta = prices.diff()
+        gain = (delta.where(delta &gt; 0, 0)).rolling(window=period).mean()
+        loss = (-delta.where(delta &lt; 0, 0)).rolling(window=period).mean()
+        rs = gain / loss
+        rsi = 100 - (100 / (1 + rs))
+        return rsi
+    
+    def prepare_labels(self, df, forward_period=1):
+        &quot;&quot;&quot;
+        准备标签
+        
+        参数：
+        - df: 价格数据
+        - forward_period: 预测未来几期
+        
+        返回：
+        - 标签Series
+        &quot;&quot;&quot;
+        # 未来收益率
+        future_return = df[&#039;收盘价&#039;].pct_change(forward_period).shift(-forward_period)
+        
+        # 标签：上涨为1，下跌为0
+        labels = (future_return &gt; 0).astype(int)
+        
+        return labels
+    
+    def train(self, df):
+        &quot;&quot;&quot;
+        训练模型
+        
+        参数：
+        - df: 包含OHLCV的数据
+        &quot;&quot;&quot;
+        # 准备特征和标签
+        features = self.prepare_features(df)
+        labels = self.prepare_labels(df)
+        
+        # 去除NaN
+        valid_idx = features.dropna().index.intersection(labels.dropna().index)
+        X = features.loc[valid_idx]
+        y = labels.loc[valid_idx]
+        
+        # 分割训练集和测试集
+        X_train, X_test, y_train, y_test = train_test_split(
+            X, y, test_size=0.2, shuffle=False  # 时间序列不打乱
+        )
+        
+        # 训练模型
+        self.model = RandomForestClassifier(
+            n_estimators=100,
+            max_depth=5,
+            random_state=42
+        )
+        self.model.fit(X_train, y_train)
+        
+        # 评估
+        y_pred = self.model.predict(X_test)
+        accuracy = accuracy_score(y_test, y_pred)
+        
+        print(f&quot;模型准确率: {accuracy:.2%}&quot;)
+        print(&quot;\n分类报告:&quot;)
+        print(classification_report(y_test, y_pred))
+        
+        self.features = features.columns.tolist()
+        
+        return accuracy
+    
+    def predict(self, df):
+        &quot;&quot;&quot;
+        预测
+        
+        参数：
+        - df: 最新数据
+        
+        返回：
+        - 预测结果
+        &quot;&quot;&quot;
+        if self.model is None:
+            raise ValueError(&quot;模型未训练&quot;)
+        
+        features = self.prepare_features(df)
+        latest = features.iloc[[-1]]
+        
+        prediction = self.model.predict(latest)[0]
+        probability = self.model.predict_proba(latest)[0]
+        
+        return {
+            &#039;预测方向&#039;: &#039;上涨&#039; if prediction == 1 else &#039;下跌&#039;,
+            &#039;上涨概率&#039;: probability[1],
+            &#039;下跌概率&#039;: probability[0]
+        }
+
+# 使用示例
+if __name__ == &quot;__main__&quot;:
+    import akshare as ak
+    
+    # 获取数据
+    df = ak.futures_main_sina(symbol=&quot;RB0&quot;)
+    df.columns = [&#039;日期&#039;, &#039;开盘价&#039;, &#039;最高价&#039;, &#039;最低价&#039;, &#039;收盘价&#039;, &#039;成交量&#039;, &#039;持仓量&#039;]
+    
+    # 训练模型
+    predictor = PriceDirectionPredictor()
+    predictor.train(df)
+    
+    # 预测
+    result = predictor.predict(df)
+    print(f&quot;\n预测结果: {result}&quot;)
+</code></pre>
+<h2 id="三-特征工程">三、特征工程</h2>
+<h3 id="什么是特征工程">什么是特征工程？</h3>
+<pre><code class="language-">特征工程 = 把原始数据转换为更有信息量的特征
+
+好的特征可以让模型更容易学习规律
+</code></pre>
+<h3 id="常用特征类型">常用特征类型</h3>
+<table>
+<thead>
+<tr>
+<th>类型</th>
+<th>示例</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>价格特征</strong></td>
+<td>收益率、均线偏离</td>
+<td>基于价格计算</td>
+</tr>
+<tr>
+<td><strong>成交量特征</strong></td>
+<td>成交量变化、量价关系</td>
+<td>基于成交量计算</td>
+</tr>
+<tr>
+<td><strong>技术指标</strong></td>
+<td>RSI、MACD、布林带</td>
+<td>技术分析指标</td>
+</tr>
+<tr>
+<td><strong>统计特征</strong></td>
+<td>波动率、偏度、峰度</td>
+<td>统计指标</td>
+</tr>
+<tr>
+<td><strong>时间特征</strong></td>
+<td>星期几、月份</td>
+<td>时间相关信息</td>
+</tr>
+</tbody>
+</table>
+<h3 id="特征选择">特征选择</h3>
+<pre><code class="language-python">&quot;&quot;&quot;
+特征选择
+&quot;&quot;&quot;
+
+from sklearn.feature_selection import SelectKBest, f_classif
+
+def select_features(X, y, k=10):
+    &quot;&quot;&quot;
+    选择最重要的k个特征
+    
+    参数：
+    - X: 特征
+    - y: 标签
+    - k: 选择数量
+    
+    返回：
+    - 选择的特征索引
+    &quot;&quot;&quot;
+    selector = SelectKBest(score_func=f_classif, k=k)
+    selector.fit(X, y)
+    
+    # 获取得分
+    scores = pd.DataFrame({
+        &#039;特征&#039;: X.columns,
+        &#039;得分&#039;: selector.scores_
+    }).sort_values(&#039;得分&#039;, ascending=False)
+    
+    print(&quot;特征重要性排名:&quot;)
+    print(scores)
+    
+    return selector.get_support(indices=True)
+</code></pre>
+<h2 id="四-模型评估">四、模型评估</h2>
+<h3 id="评估指标">评估指标</h3>
+<pre><code class="language-python">&quot;&quot;&quot;
+模型评估
+&quot;&quot;&quot;
+
+from sklearn.metrics import accuracy_score, precision_score, recall_score, f1_score
+from sklearn.metrics import confusion_matrix, classification_report
+
+def evaluate_model(y_true, y_pred):
+    &quot;&quot;&quot;
+    评估模型
+    
+    参数：
+    - y_true: 真实标签
+    - y_pred: 预测标签
+    &quot;&quot;&quot;
+    print(&quot;=&quot; * 50)
+    print(&quot;模型评估结果&quot;)
+    print(&quot;=&quot; * 50)
+    
+    # 准确率
+    print(f&quot;准确率: {accuracy_score(y_true, y_pred):.2%}&quot;)
+    
+    # 精确率（预测上涨时实际上涨的比例）
+    print(f&quot;精确率: {precision_score(y_true, y_pred):.2%}&quot;)
+    
+    # 召回率（实际上涨时被预测上涨的比例）
+    print(f&quot;召回率: {recall_score(y_true, y_pred):.2%}&quot;)
+    
+    # F1分数
+    print(f&quot;F1分数: {f1_score(y_true, y_pred):.2%}&quot;)
+    
+    # 混淆矩阵
+    print(&quot;\n混淆矩阵:&quot;)
+    print(confusion_matrix(y_true, y_pred))
+    
+    # 分类报告
+    print(&quot;\n分类报告:&quot;)
+    print(classification_report(y_true, y_pred))
+</code></pre>
+<h3 id="过拟合检测">过拟合检测</h3>
+<pre><code class="language-python">def check_overfitting(model, X_train, y_train, X_test, y_test):
+    &quot;&quot;&quot;
+    检查过拟合
+    
+    过拟合表现：训练集准确率高，测试集准确率低
+    &quot;&quot;&quot;
+    train_score = model.score(X_train, y_train)
+    test_score = model.score(X_test, y_test)
+    
+    print(f&quot;训练集准确率: {train_score:.2%}&quot;)
+    print(f&quot;测试集准确率: {test_score:.2%}&quot;)
+    
+    if train_score - test_score &gt; 0.1:
+        print(&quot;\n⚠️ 可能存在过拟合&quot;)
+        print(&quot;建议：减少特征数量、正则化、增加数据量&quot;)
+    elif train_score &gt; 0.7 and test_score &gt; 0.55:
+        print(&quot;\n✅ 模型表现良好&quot;)
+    else:
+        print(&quot;\n⚠️ 模型表现不佳，可能需要改进特征&quot;)
+</code></pre>
+<h2 id="五-机器学习策略">五、机器学习策略</h2>
+<h3 id="生成交易信号">生成交易信号</h3>
+<pre><code class="language-python">class MLStrategy:
+    &quot;&quot;&quot;机器学习策略&quot;&quot;&quot;
+    
+    def __init__(self, predictor, confidence_threshold=0.6):
+        &quot;&quot;&quot;
+        参数：
+        - predictor: 预测器
+        - confidence_threshold: 信心阈值
+        &quot;&quot;&quot;
+        self.predictor = predictor
+        self.confidence_threshold = confidence_threshold
+    
+    def generate_signal(self, df):
+        &quot;&quot;&quot;
+        生成交易信号
+        
+        参数：
+        - df: 最新数据
+        
+        返回：
+        - 信号
+        &quot;&quot;&quot;
+        result = self.predictor.predict(df)
+        
+        # 根据概率生成信号
+        if result[&#039;上涨概率&#039;] &gt; self.confidence_threshold:
+            return &#039;买入&#039;
+        elif result[&#039;下跌概率&#039;] &gt; self.confidence_threshold:
+            return &#039;卖出&#039;
+        else:
+            return &#039;持有&#039;
+</code></pre>
+<h3 id="策略回测">策略回测</h3>
+<pre><code class="language-python">def backtest_ml_strategy(df, predictor, initial_capital=100000):
+    &quot;&quot;&quot;
+    回测机器学习策略
+    
+    参数：
+    - df: 历史数据
+    - predictor: 预测器
+    - initial_capital: 初始资金
+    &quot;&quot;&quot;
+    capital = initial_capital
+    position = 0
+    trades = []
+    
+    # 需要足够的历史数据
+    start_idx = 50
+    
+    for i in range(start_idx, len(df) - 1):
+        current_data = df.iloc[:i+1]
+        current_price = df[&#039;收盘价&#039;].iloc[i]
+        next_price = df[&#039;收盘价&#039;].iloc[i+1]
+        
+        # 预测
+        try:
+            prediction = predictor.predict(current_data)
+            
+            # 买入信号
+            if prediction[&#039;预测方向&#039;] == &#039;上涨&#039; and position == 0:
+                position = 1
+                entry_price = current_price
+            
+            # 卖出信号
+            elif prediction[&#039;预测方向&#039;] == &#039;下跌&#039; and position == 1:
+                profit = (current_price - entry_price) * 10
+                capital += profit
+                trades.append(profit)
+                position = 0
+        
+        except:
+            continue
+    
+    # 最后平仓
+    if position == 1:
+        final_price = df[&#039;收盘价&#039;].iloc[-1]
+        profit = (final_price - entry_price) * 10
+        capital += profit
+        trades.append(profit)
+    
+    print(f&quot;初始资金: {initial_capital}&quot;)
+    print(f&quot;最终资金: {capital:.2f}&quot;)
+    print(f&quot;收益率: {(capital - initial_capital) / initial_capital * 100:.2f}%&quot;)
+    print(f&quot;交易次数: {len(trades)}&quot;)
+    
+    if len(trades) &gt; 0:
+        win_trades = [t for t in trades if t &gt; 0]
+        print(f&quot;胜率: {len(win_trades) / len(trades) * 100:.2f}%&quot;)
+    
+    return capital, trades
+</code></pre>
+<h2 id="六-注意事项">六、注意事项</h2>
+<h3 id="机器学习的陷阱">机器学习的陷阱</h3>
+<pre><code class="language-">陷阱1：过拟合
+- 模型在历史数据表现很好，实盘很差
+- 原因：模型记住了历史数据的噪音
+
+陷阱2：数据泄露
+- 用了当时不可能知道的信息
+- 如用&quot;未来&quot;的数据预测&quot;现在&quot;
+
+陷阱3：幸存者偏差
+- 只测试成功的品种
+- 忽略了失败的品种
+
+陷阱4：忽略交易成本
+- 频繁交易，手续费吃掉利润
+- 机器学习策略往往交易频率高
+</code></pre>
+<h3 id="避免陷阱的方法">避免陷阱的方法</h3>
+<pre><code class="language-">方法1：简单模型优先
+- 先用简单模型（逻辑回归、决策树）
+- 效果好再尝试复杂模型
+
+方法2：样本外测试
+- 训练集：优化模型
+- 测试集：验证效果
+- 实盘前：小资金测试
+
+方法3：交叉验证
+- 多次分割数据验证
+- 确保模型稳定
+
+方法4：考虑交易成本
+- 回测时加入手续费
+- 控制交易频率
+</code></pre>
+<h2 id="try-it-now">🎯 Try It Now</h2>
+<h3 id="练习-1-训练简单模型">练习 1：训练简单模型</h3>
+<pre><code class="language-python">from ml_prediction import PriceDirectionPredictor
+import akshare as ak
+
+# 获取数据
+df = ak.futures_main_sina(symbol=&quot;RB0&quot;)
+df.columns = [&#039;日期&#039;, &#039;开盘价&#039;, &#039;最高价&#039;, &#039;最低价&#039;, &#039;收盘价&#039;, &#039;成交量&#039;, &#039;持仓量&#039;]
+
+# 训练
+predictor = PriceDirectionPredictor()
+predictor.train(df)
+
+# 预测
+result = predictor.predict(df)
+print(result)
+</code></pre>
+<h3 id="练习-2-理解特征重要性">练习 2：理解特征重要性</h3>
+<pre><code class="language-">请向AI解释：
+
+1. 什么是特征工程？
+2. 为什么特征工程重要？
+3. 常用的特征有哪些？
+</code></pre>
+<h3 id="练习-3-用ai优化模型">练习 3：用AI优化模型</h3>
+<pre><code class="language-">我的机器学习模型预测准确率只有52%，请帮我分析：
+
+1. 可能的原因是什么？
+2. 如何改进？
+3. 应该增加哪些特征？
+</code></pre>
+<h2 id="常见问题">常见问题</h2>
+<h3 id="q-机器学习模型准确率多少算好">Q: 机器学习模型准确率多少算好？</h3>
+<strong>A: 55%以上就算不错。</strong>
+<ul><li>50%是随机水平</li>
+<li>55%以上有实用价值</li>
+<li>60%以上非常好</li>
+
+</ul>
+<p>不要追求过高准确率，可能过拟合。</p>
+<h3 id="q-我不懂机器学习怎么办">Q: 我不懂机器学习怎么办？</h3>
+<strong>A: 可以让AI帮你。</strong>
+<ul><li>让AI解释概念</li>
+<li>让AI写代码</li>
+<li>让AI解释结果</li>
+
+</ul>
+<h3 id="q-机器学习策略一定比传统策略好吗">Q: 机器学习策略一定比传统策略好吗？</h3>
+<strong>A: 不一定。</strong>
+<ul><li>机器学习需要大量数据</li>
+<li>需要不断维护更新</li>
+<li>可能过拟合</li>
+
+</ul>
+<p>建议：先掌握传统策略，再学习机器学习。</p>
+<h2 id="下一章预告">下一章预告</h2>
+<p>你已经了解机器学习应用了。下一章学习如何实现自动化交易系统。</p>
+<p>下一章，我们学习 <strong>自动化交易系统</strong>：</p>
+<ul><li>系统架构设计</li>
+<li>数据流水线</li>
+<li>信号生成与执行</li>
+
+</ul>
+<p>继续 → <a href="25-auto-trading-system.html">自动化交易系统</a></p>
+            </div>
+
+            
+    <div class="nav-buttons">
+      <a href="/content/23-risk-management.html">← 风险管理</a>
+      <a href="/content/25-auto-trading-system.html">自动化交易系统 →</a>
+    </div>
+  
+          </article>
+        </div>
+      </div>
+    
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>© 2026 AI + 期货量化交易教程</p>
+    </div>
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-python.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-bash.min.js"></script>
+</body>
+</html>
